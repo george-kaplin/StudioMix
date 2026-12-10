@@ -226,7 +226,7 @@
                         <div class="flex items-center gap-1.5">
                             <h1 id="brand-title" class="font-serif text-lg sm:text-xl font-bold tracking-tight leading-none text-studio-ink">StudioMix</h1>
                             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-studio-accent border border-amber-500/30">Atelier</span>
-                            <span id="app-version-tag" class="text-[10px] font-mono text-studio-muted/80 tracking-tight">v0.3</span>
+                            <span id="app-version-tag" class="text-[10px] font-mono text-studio-muted/80 tracking-tight">v0.4</span>
                         </div>
                         <p id="header-brand-subtitle" class="text-[11px] text-studio-muted font-medium mt-0.5">Gamblin & Lukas Oil Palette</p>
                     </div>
@@ -442,7 +442,7 @@
                         <div class="flex items-center gap-2.5">
                             <span id="upgrade-tip-swatch" class="w-7 h-7 rounded-lg border border-black/15 shrink-0"></span>
                             <div>
-                                <p class="text-[11px] font-bold text-amber-950">Palette Upgrade Tip</p>
+                                <p class="text-[11px] font-bold text-amber-950">Suggested Paint to Improve Mix</p>
                                 <p id="upgrade-tip-text" class="text-[11px] text-amber-900"></p>
                             </div>
                         </div>
@@ -972,7 +972,8 @@
             const dL = c1.L - c2.L;
             const da = c1.a - c2.a;
             const db = c1.b - c2.b;
-            return (dL * dL * 1.35) + (da * da) + (db * db);
+            // Weight hue/chroma (a, b) strongly so neutral grays never drift into pink/magenta
+            return (dL * dL * 1.15) + (da * da * 2.4) + (db * db * 2.4);
         }
 
         function rgbToSpectrumKS(rgb) {
@@ -1062,7 +1063,8 @@
 
         /**
          * Solve closest physical pigment recipe for targetRgb using owned paints.
-         * Prefers clean 2-3 pigment mixes and avoids duplicate whites/blacks.
+         * Includes fine 1%-4% tinting steps for light grays/pastels and carries top 4 pairs
+         * into 3-color nuance refinement so strong dark pigments never get skipped.
          */
         function solvePaintRecipe(target, fastMode = false) {
             const catalog = getCatalogForMedium().map(preCachePaintSpectra);
@@ -1071,94 +1073,119 @@
             if (owned.length === 0) return { recipe: [], predictedRgb: target, accuracy: 0 };
 
             const targetLab = rgbToOklab(target);
-            let bestState = null;
-            let bestScore = Infinity;
+            const topCandidates = [];
 
-            // Step 1: Single paints & 2-paint pairs
+            function pushCandidate(state, score) {
+                if (topCandidates.length < 4 || score < topCandidates[topCandidates.length - 1].score) {
+                    topCandidates.push({ state, score });
+                    topCandidates.sort((a, b) => a.score - b.score);
+                    if (topCandidates.length > 4) topCandidates.pop();
+                }
+            }
+
+            // Step 1: Single paints & 2-paint pairs (including fine 1%-4% tinting ratios for strong pigments)
+            const steps = fastMode
+                ? [0.02, 0.08, 0.20, 0.38, 0.55, 0.72, 0.88, 0.96, 0.98]
+                : [0.01, 0.02, 0.04, 0.08, 0.14, 0.24, 0.36, 0.50, 0.64, 0.76, 0.86, 0.92, 0.96, 0.98, 0.99];
+
             for (let i = 0; i < owned.length; i++) {
                 const p1 = owned[i];
                 const d1 = oklabDistSq(p1._lab, targetLab);
-                if (d1 < bestScore) {
-                    bestScore = d1;
-                    bestState = [{ paint: p1, weight: 1.0 }];
-                }
+                pushCandidate([{ paint: p1, weight: 1.0 }], d1);
 
                 for (let j = i + 1; j < owned.length; j++) {
                     const p2 = owned[j];
-                    const dupPenalty = ((p1._isWhite && p2._isWhite) || (p1._isBlack && p2._isBlack)) ? 0.018 : 0;
+                    const dupPenalty = ((p1._isWhite && p2._isWhite) || (p1._isBlack && p2._isBlack)) ? 0.025 : 0;
 
-                    const steps = fastMode ? [0.15, 0.3, 0.5, 0.7, 0.85] : [0.08, 0.18, 0.3, 0.42, 0.55, 0.68, 0.8, 0.92];
+                    let pairBestScore = Infinity;
+                    let pairBestW1 = 0.5;
                     for (let s = 0; s < steps.length; s++) {
                         const w1 = steps[s];
                         const w2 = 1 - w1;
                         const mixRgb = mixWeightedPaints([{ paint: p1, weight: w1 }, { paint: p2, weight: w2 }]);
                         const score = oklabDistSq(rgbToOklab(mixRgb), targetLab) + dupPenalty;
-                        if (score < bestScore) {
-                            bestScore = score;
-                            bestState = [{ paint: p1, weight: w1 }, { paint: p2, weight: w2 }];
+                        if (score < pairBestScore) {
+                            pairBestScore = score;
+                            pairBestW1 = w1;
                         }
                     }
+                    pushCandidate([{ paint: p1, weight: pairBestW1 }, { paint: p2, weight: 1 - pairBestW1 }], pairBestScore);
                 }
             }
 
-            // Step 2: 3-to-4 pigment refinement (low penalty so a 3rd nuance pigment joins naturally when helpful)
-            if (!fastMode && owned.length >= 3 && bestState) {
-                let current = bestState.map(x => ({ ...x }));
+            let bestState = topCandidates[0] ? topCandidates[0].state : null;
+            let bestScore = topCandidates[0] ? topCandidates[0].score : Infinity;
 
-                for (let pass = 0; pass < 2; pass++) {
-                    let bestAdd = null;
-                    const complexityPenalty = pass === 0 ? 0.000035 : 0.00018;
-                    for (let k = 0; k < owned.length; k++) {
-                        const cand = owned[k];
-                        if (current.some(c => c.paint.id === cand.id)) continue;
-                        if (cand._isWhite && current.some(c => c.paint._isWhite)) continue;
-                        if (cand._isBlack && current.some(c => c.paint._isBlack)) continue;
+            // Step 2: Refine top 4 candidates with 3rd/4th nuance pigments + fine coordinate descent
+            if (!fastMode && owned.length >= 3 && topCandidates.length > 0) {
+                for (let cIdx = 0; cIdx < topCandidates.length; cIdx++) {
+                    let current = topCandidates[cIdx].state.map(x => ({ ...x }));
+                    let currentScore = topCandidates[cIdx].score;
 
-                        const testRatios = [0.04, 0.10, 0.18, 0.28];
-                        for (let r = 0; r < testRatios.length; r++) {
-                            const addW = testRatios[r];
-                            const scale = 1 - addW;
-                            const trial = current.map(c => ({ paint: c.paint, weight: c.weight * scale }));
-                            trial.push({ paint: cand, weight: addW });
-                            const mixRgb = mixWeightedPaints(trial);
-                            const score = oklabDistSq(rgbToOklab(mixRgb), targetLab) + complexityPenalty;
-                            if (score < bestScore) {
-                                bestScore = score;
-                                bestAdd = trial;
-                            }
-                        }
-                    }
-                    if (bestAdd) current = bestAdd;
-                }
+                    for (let pass = 0; pass < 2; pass++) {
+                        let bestAdd = null;
+                        let bestAddScore = currentScore;
+                        const complexityPenalty = pass === 0 ? 0.000025 : 0.00015;
 
-                // Coordinate descent fine-tuning
-                const deltas = [0.04, 0.02, 0.01];
-                for (let dIdx = 0; dIdx < deltas.length; dIdx++) {
-                    const step = deltas[dIdx];
-                    for (let iter = 0; iter < 6; iter++) {
-                        let improved = false;
-                        for (let i = 0; i < current.length; i++) {
-                            for (const dir of [step, -step]) {
-                                const trial = current.map(c => ({ ...c }));
-                                trial[i].weight = Math.max(0.01, trial[i].weight + dir);
-                                const sum = trial.reduce((acc, c) => acc + c.weight, 0);
-                                trial.forEach(c => c.weight /= sum);
+                        for (let k = 0; k < owned.length; k++) {
+                            const cand = owned[k];
+                            if (current.some(c => c.paint.id === cand.id)) continue;
+                            if (cand._isWhite && current.some(c => c.paint._isWhite)) continue;
+                            if (cand._isBlack && current.some(c => c.paint._isBlack)) continue;
+
+                            const testRatios = [0.01, 0.02, 0.05, 0.10, 0.18, 0.28];
+                            for (let r = 0; r < testRatios.length; r++) {
+                                const addW = testRatios[r];
+                                const scale = 1 - addW;
+                                const trial = current.map(c => ({ paint: c.paint, weight: c.weight * scale }));
+                                trial.push({ paint: cand, weight: addW });
                                 const mixRgb = mixWeightedPaints(trial);
-                                const score = oklabDistSq(rgbToOklab(mixRgb), targetLab);
-                                if (score < bestScore) {
-                                    bestScore = score;
-                                    current = trial;
-                                    improved = true;
+                                const score = oklabDistSq(rgbToOklab(mixRgb), targetLab) + complexityPenalty;
+                                if (score < bestAddScore) {
+                                    bestAddScore = score;
+                                    bestAdd = trial;
                                 }
                             }
                         }
-                        if (!improved) break;
+                        if (bestAdd) {
+                            current = bestAdd;
+                            currentScore = bestAddScore;
+                        }
+                    }
+
+                    // Coordinate descent fine-tuning down to 0.5% increments
+                    const deltas = [0.03, 0.01, 0.005];
+                    for (let dIdx = 0; dIdx < deltas.length; dIdx++) {
+                        const step = deltas[dIdx];
+                        for (let iter = 0; iter < 6; iter++) {
+                            let improved = false;
+                            for (let i = 0; i < current.length; i++) {
+                                for (const dir of [step, -step]) {
+                                    const trial = current.map(c => ({ ...c }));
+                                    trial[i].weight = Math.max(0.005, trial[i].weight + dir);
+                                    const sum = trial.reduce((acc, c) => acc + c.weight, 0);
+                                    trial.forEach(c => c.weight /= sum);
+                                    const mixRgb = mixWeightedPaints(trial);
+                                    const score = oklabDistSq(rgbToOklab(mixRgb), targetLab);
+                                    if (score < currentScore) {
+                                        currentScore = score;
+                                        current = trial;
+                                        improved = true;
+                                    }
+                                }
+                            }
+                            if (!improved) break;
+                        }
+                    }
+
+                    if (currentScore < bestScore) {
+                        bestScore = currentScore;
+                        bestState = current;
                     }
                 }
-                bestState = current;
             }
 
-            let filtered = (bestState || []).filter(x => x.weight >= 0.015);
+            let filtered = (bestState || []).filter(x => x.weight >= 0.008);
             if (filtered.length === 0 && bestState && bestState.length > 0) filtered = [bestState[0]];
 
             const totalW = filtered.reduce((s, x) => s + x.weight, 0);
@@ -1177,13 +1204,13 @@
 
             const predictedRgb = mixWeightedPaints(finalRecipe.map(r => ({ paint: r.paint, weight: r.pct / 100 })));
             const dist = Math.sqrt(oklabDistSq(rgbToOklab(predictedRgb), targetLab));
-            const accuracy = Math.max(60, Math.min(99.9, Math.round((1 - dist * 2.2) * 100)));
+            const accuracy = Math.max(55, Math.min(99.9, Math.round((1 - dist * 1.9) * 100)));
 
             return { recipe: finalRecipe, predictedRgb, accuracy };
         }
 
         function findUpgradeTip(target, currentAccuracy) {
-            if (currentAccuracy >= 95) return null;
+            if (currentAccuracy >= 97) return null;
             const catalog = getCatalogForMedium().map(preCachePaintSpectra);
             const ownedSet = ownedByMedium[currentMedium];
             const unowned = catalog.filter(p => !ownedSet.has(p.id));
@@ -1196,7 +1223,7 @@
                 ownedSet.add(candidate.id);
                 const test = solvePaintRecipe(target, true);
                 ownedSet.delete(candidate.id);
-                if (test.accuracy >= bestNewAcc + 4 && test.recipe.some(r => r.paint.id === candidate.id)) {
+                if (test.accuracy >= bestNewAcc + 2 && test.recipe.some(r => r.paint.id === candidate.id)) {
                     bestNewAcc = test.accuracy;
                     bestTube = candidate;
                 }
@@ -2663,7 +2690,7 @@
 
         const OFFLINE_SW_SOURCE = [
             "// StudioMix Offline Service Worker (Upload alongside index.html on GitHub Pages)",
-            "const CACHE_NAME = 'studiomix-offline-v0.3';",
+            "const CACHE_NAME = 'studiomix-offline-v0.4';",
             "const CORE_ASSETS = [",
             "  './',",
             "  './index.html',",
