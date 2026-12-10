@@ -59,12 +59,12 @@
         }
 
         body.theme-synthwave {
-            --bg-page: #0D0221;
-            --bg-card: #190933;
+            --bg-page: #0B021C;
+            --bg-card: #16072E;
             --text-ink: #F8FAFC;
-            --text-muted: #C084FC;
+            --text-muted: #C4B5FD;
             --accent: #FF2A85;
-            --border-col: #4C1D95;
+            --border-col: #6D28D9;
         }
 
         body {
@@ -74,91 +74,120 @@
             transition: background-color 0.25s ease, color 0.25s ease;
         }
 
-        /* Heritage Atelier ornate gilded border & warm parchment texture */
+        /* Heritage Atelier ornate gilded accents & warm parchment */
         body.theme-heritage {
             background-image:
-                radial-gradient(circle at 20% 10%, rgba(184, 134, 11, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 20% 10%, rgba(184, 134, 11, 0.09) 0%, transparent 45%),
                 radial-gradient(circle at 80% 90%, rgba(122, 28, 28, 0.08) 0%, transparent 45%);
         }
         body.theme-heritage .theme-card {
             background-color: #FAF4E6;
             border: 1px solid #C8B18B;
-            box-shadow: 0 4px 16px rgba(44, 30, 22, 0.07), inset 0 0 0 1px rgba(255, 250, 240, 0.8);
+            box-shadow: 0 4px 16px rgba(44, 30, 22, 0.07), inset 0 0 0 1px rgba(255, 250, 240, 0.85);
         }
         body.theme-heritage header {
-            background-color: rgba(250, 244, 230, 0.94);
+            background-color: rgba(250, 244, 230, 0.95);
             border-bottom: 2px solid #B8860B;
         }
 
-        /* Synthwave '84 neon grid & dark glass */
+        /* Clean Studio crisp modern cards */
+        body.theme-clean .theme-card {
+            background-color: #FFFFFF;
+            border: 1px solid #E7E5E4;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+        }
+        body.theme-clean header {
+            background-color: rgba(255, 255, 255, 0.94);
+            border-bottom: 1px solid #E7E5E4;
+        }
+
+        /* Synthwave '84 high-contrast neon grid & dark glass */
         body.theme-synthwave {
             background-image:
-                linear-gradient(rgba(255, 42, 133, 0.07) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 240, 255, 0.07) 1px, transparent 1px);
+                linear-gradient(rgba(255, 42, 133, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 240, 255, 0.08) 1px, transparent 1px);
             background-size: 28px 28px;
         }
         body.theme-synthwave header {
-            background-color: rgba(13, 2, 33, 0.94);
+            background-color: rgba(11, 2, 28, 0.95);
             border-bottom: 1px solid #FF2A85;
             box-shadow: 0 2px 20px rgba(255, 42, 133, 0.25);
         }
         body.theme-synthwave .theme-card {
-            background-color: #190933;
+            background-color: #16072E;
             border: 1px solid #6D28D9;
-            box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+            box-shadow: 0 0 22px rgba(0, 240, 255, 0.10);
         }
-        /* Override all light/semi-transparent Tailwind surfaces in Synthwave for 100% crisp legibility */
-        body.theme-synthwave .bg-white,
-        body.theme-synthwave .bg-\[\#FAF8F5\],
-        body.theme-synthwave .bg-\[\#FAF8F5\]\/70,
-        body.theme-synthwave .bg-\[\#F4F0E8\],
-        body.theme-synthwave .bg-\[\#EFE9DE\],
-        body.theme-synthwave .bg-\[\#EFE9DE\]\/80 {
-            background-color: #240E47 !important;
+        body.theme-synthwave .surface-subtle {
+            background-color: #210B42 !important;
+            border-color: #5B21B6 !important;
             color: #F8FAFC !important;
+        }
+        body.theme-synthwave .surface-card-item {
+            background-color: #240E47 !important;
+            border-color: #6D28D9 !important;
+            color: #F8FAFC !important;
+        }
+        body.theme-synthwave .surface-unowned {
+            background-color: #130626 !important;
+            border-color: #3B186E !important;
+            opacity: 0.88 !important;
+        }
+        body.theme-synthwave .nav-tray {
+            background-color: #1B0938 !important;
             border-color: #6D28D9 !important;
         }
-        body.theme-synthwave nav {
-            background-color: #120429 !important;
-            border-color: #6D28D9 !important;
-        }
-        body.theme-synthwave nav button.bg-white {
+        body.theme-synthwave .nav-tab-active {
             background-color: #FF2A85 !important;
             color: #FFFFFF !important;
-            box-shadow: 0 0 12px rgba(255, 42, 133, 0.5);
+            box-shadow: 0 0 12px rgba(255, 42, 133, 0.45);
         }
-        body.theme-synthwave #brand-filter-bar button.bg-studio-ink,
-        body.theme-synthwave .bg-studio-ink {
-            background-color: #00F0FF !important;
-            color: #0D0221 !important;
-            border-color: #00F0FF !important;
+        body.theme-synthwave .nav-tab-active i {
+            color: #FFFFFF !important;
         }
-        body.theme-synthwave #owned-count-badge {
-            background-color: #00F0FF !important;
-            color: #0D0221 !important;
-        }
-        body.theme-synthwave .text-studio-muted {
+        body.theme-synthwave .nav-tab-inactive {
             color: #D8B4FE !important;
         }
-        body.theme-synthwave input::placeholder {
-            color: #A855F7 !important;
+        body.theme-synthwave .nav-tab-inactive:hover {
+            color: #00F0FF !important;
         }
-        body.theme-synthwave .bg-emerald-50\/60,
-        body.theme-synthwave .bg-indigo-50\/75,
-        body.theme-synthwave .bg-amber-50\/80 {
-            background-color: #1E0B3B !important;
+        body.theme-synthwave .pill-active {
+            background-color: #00F0FF !important;
+            color: #0B021C !important;
             border-color: #00F0FF !important;
         }
-        body.theme-synthwave .text-indigo-950,
-        body.theme-synthwave .text-indigo-900\/90,
-        body.theme-synthwave .text-amber-950,
-        body.theme-synthwave .text-amber-900 {
+        body.theme-synthwave .pill-inactive {
+            background-color: #210B42 !important;
+            color: #E9D5FF !important;
+            border-color: #5B21B6 !important;
+        }
+        body.theme-synthwave .badge-dark {
+            background-color: #00F0FF !important;
+            color: #0B021C !important;
+        }
+        body.theme-synthwave .modal-panel {
+            background-color: #16072E !important;
+            border-color: #FF2A85 !important;
             color: #F8FAFC !important;
         }
-        body.theme-synthwave .bg-emerald-100,
-        body.theme-synthwave .bg-amber-100 {
-            background-color: #2E1065 !important;
-            color: #00F0FF !important;
+        body.theme-synthwave input,
+        body.theme-synthwave select,
+        body.theme-synthwave textarea {
+            background-color: #210B42 !important;
+            color: #F8FAFC !important;
+            border-color: #6D28D9 !important;
+        }
+        body.theme-synthwave .sync-banner {
+            background-color: #1A0A36 !important;
+            border-color: #00F0FF !important;
+        }
+        body.theme-synthwave .magic-banner {
+            background-color: #210B42 !important;
+            border-color: #FF2A85 !important;
+        }
+        body.theme-synthwave .magic-banner p,
+        body.theme-synthwave .magic-banner strong {
+            color: #F8FAFC !important;
         }
 
         /* Custom subtle scrollbars */
@@ -197,7 +226,7 @@
                         <div class="flex items-center gap-1.5">
                             <h1 id="brand-title" class="font-serif text-lg sm:text-xl font-bold tracking-tight leading-none text-studio-ink">StudioMix</h1>
                             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-amber-500/15 text-studio-accent border border-amber-500/30">Atelier</span>
-                            <span id="app-version-tag" class="text-[9px] font-mono text-studio-muted/75 tracking-tight">v0.1</span>
+                            <span id="app-version-tag" class="text-[10px] font-mono text-studio-muted/80 tracking-tight">v0.3</span>
                         </div>
                         <p id="header-brand-subtitle" class="text-[11px] text-studio-muted font-medium mt-0.5">Gamblin & Lukas Oil Palette</p>
                     </div>
@@ -205,13 +234,13 @@
 
                 <!-- Theme Skin + Paint Medium Selectors -->
                 <div class="flex items-center gap-1.5 sm:gap-2">
-                    <select id="theme-selector" onchange="switchTheme(this.value)" aria-label="Interface Skin" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-studio-border text-xs font-semibold text-studio-ink focus:outline-none focus:border-studio-accent cursor-pointer">
+                    <select id="theme-selector" onchange="switchTheme(this.value)" aria-label="Interface Skin" class="surface-subtle px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-studio-border text-xs font-semibold text-studio-ink focus:outline-none focus:border-studio-accent cursor-pointer">
                         <option value="heritage">🏛️ Heritage Atelier</option>
                         <option value="clean">🎨 Clean Studio</option>
                         <option value="synthwave">🌆 Synthwave '84</option>
                     </select>
 
-                    <select id="medium-selector" onchange="switchMedium(this.value)" aria-label="Paint Medium" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-studio-border text-xs font-semibold text-studio-ink focus:outline-none focus:border-studio-accent cursor-pointer">
+                    <select id="medium-selector" onchange="switchMedium(this.value)" aria-label="Paint Medium" class="surface-subtle px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] border border-studio-border text-xs font-semibold text-studio-ink focus:outline-none focus:border-studio-accent cursor-pointer">
                         <option value="oil">🖌️ Oil (All Brands Mix)</option>
                         <option value="acrylic">💧 Liquitex Acrylic</option>
                         <option value="watercolor">🌊 Watercolor</option>
@@ -221,20 +250,20 @@
             </div>
 
             <!-- Row 2: Equal-Width Full-Stretch Navigation Tabs (Mix / Paints / Board) -->
-            <nav class="grid grid-cols-3 w-full gap-1.5 p-1 rounded-xl bg-[#EFE9DE]/80 border border-studio-border" aria-label="Primary Tabs">
-                <button id="tab-btn-mixer" onclick="switchTab('mixer')" class="w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-studio-ink shadow-xs transition-all">
+            <nav class="nav-tray grid grid-cols-3 w-full gap-1.5 p-1 rounded-xl bg-[#EFE9DE]/80 border border-studio-border" aria-label="Primary Tabs">
+                <button id="tab-btn-mixer" onclick="switchTab('mixer')" class="nav-tab-active w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-studio-ink shadow-xs transition-all">
                     <i class="fa-solid fa-eye-dropper text-studio-accent"></i>
                     <span>Mix</span>
                 </button>
-                <button id="tab-btn-inventory" onclick="switchTab('inventory')" class="w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-studio-muted hover:text-studio-ink transition-all">
+                <button id="tab-btn-inventory" onclick="switchTab('inventory')" class="nav-tab-inactive w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-studio-muted hover:text-studio-ink transition-all">
                     <i class="fa-solid fa-swatchbook"></i>
                     <span>Paints</span>
-                    <span id="owned-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-studio-ink text-white">18</span>
+                    <span id="owned-count-badge" class="badge-dark px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-studio-ink text-white leading-none">18</span>
                 </button>
-                <button id="tab-btn-saved" onclick="switchTab('saved')" class="w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-studio-muted hover:text-studio-ink transition-all">
+                <button id="tab-btn-saved" onclick="switchTab('saved')" class="nav-tab-inactive w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-studio-muted hover:text-studio-ink transition-all">
                     <i class="fa-solid fa-bookmark"></i>
                     <span>Board</span>
-                    <span id="saved-count-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-studio-accent text-white">0</span>
+                    <span id="saved-count-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-studio-accent text-white leading-none">0</span>
                 </button>
             </nav>
         </div>
@@ -258,17 +287,17 @@
                         <p class="text-[11px] text-studio-muted">Tap or drag with 1 finger to sample · Pinch with 2 fingers to zoom & pan</p>
                     </div>
 
-                    <div class="flex items-center gap-1.5">
-                        <!-- Keep Screen Awake Toggle for Messy Easel Hands -->
-                        <button id="wake-lock-btn" onclick="toggleWakeLock()" class="px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink flex items-center gap-1.5 transition-colors" title="Keep screen awake while painting">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <!-- Keep Screen Awake Toggle -->
+                        <button id="wake-lock-btn" onclick="toggleWakeLock()" class="surface-subtle px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink flex items-center gap-1.5 transition-colors" title="Keep screen awake while painting">
                             <i id="wake-lock-icon" class="fa-regular fa-sun text-studio-muted"></i>
                             <span id="wake-lock-label">Awake: Off</span>
                         </button>
 
-                        <!-- Push Current Reference Photo to Google Drive -->
-                        <button id="push-photo-drive-btn" onclick="pushCurrentPhotoToDrive(true)" class="hidden px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink flex items-center gap-1.5 transition-colors" title="Save this reference photo into My Drive\David Apps and Websites\Paint Mixer App\Reference Photos">
-                            <i class="fa-brands fa-google-drive text-emerald-600"></i>
-                            <span class="hidden sm:inline">Save Photo</span>
+                        <!-- Push Uploaded Photo to Google Drive -->
+                        <button id="save-photo-drive-btn" onclick="pushCurrentPhotoToDrive(true)" class="hidden surface-subtle px-2.5 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink flex items-center gap-1.5 transition-colors" title="Save this reference photo into Google Drive Reference Photos folder">
+                            <i class="fa-solid fa-cloud-arrow-up text-emerald-500"></i>
+                            <span>Save Photo</span>
                         </button>
 
                         <!-- Camera / Photo Upload Button -->
@@ -282,24 +311,22 @@
 
                 <!-- Sample Subjects + Patch Size + White Balance Toolbar -->
                 <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                    <!-- Built-in Practice Subjects -->
                     <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                         <span class="text-[11px] font-semibold text-studio-muted shrink-0">Subjects:</span>
-                        <button onclick="loadSampleSubject('banana')" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-[11px] font-semibold text-studio-ink shrink-0">🍌 Banana</button>
-                        <button onclick="loadSampleSubject('landscape')" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-[11px] font-semibold text-studio-ink shrink-0">🏔️ Sky & Lake</button>
-                        <button onclick="loadSampleSubject('portrait')" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-[11px] font-semibold text-studio-ink shrink-0">🎨 Portrait</button>
+                        <button onclick="loadSampleSubject('banana')" class="surface-subtle px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-[11px] font-semibold text-studio-ink shrink-0">🍌 Banana</button>
+                        <button onclick="loadSampleSubject('landscape')" class="surface-subtle px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-[11px] font-semibold text-studio-ink shrink-0">🏔️ Sky & Lake</button>
+                        <button onclick="loadSampleSubject('portrait')" class="surface-subtle px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-[11px] font-semibold text-studio-ink shrink-0">🎨 Portrait</button>
                     </div>
 
-                    <!-- Sample Patch Size (3x3 / 9x9 / 17x17) + White Balance -->
                     <div class="flex items-center gap-1.5">
-                        <div class="inline-flex rounded-lg border border-studio-border bg-[#FAF8F5] p-0.5 text-[10px] font-bold">
-                            <button id="patch-btn-3" onclick="setSamplePatchSize(3)" class="px-1.5 py-0.5 rounded bg-studio-ink text-white">3×3</button>
+                        <div class="surface-subtle inline-flex rounded-lg border border-studio-border bg-[#FAF8F5] p-0.5 text-[10px] font-bold">
+                            <button id="patch-btn-3" onclick="setSamplePatchSize(3)" class="pill-active px-1.5 py-0.5 rounded bg-studio-ink text-white">3×3</button>
                             <button id="patch-btn-9" onclick="setSamplePatchSize(9)" class="px-1.5 py-0.5 rounded text-studio-muted">9×9</button>
                             <button id="patch-btn-17" onclick="setSamplePatchSize(17)" class="px-1.5 py-0.5 rounded text-studio-muted">17×17</button>
                         </div>
 
-                        <button id="wb-btn" onclick="toggleWhiteBalanceMode()" class="px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-[11px] font-semibold text-studio-ink flex items-center gap-1" title="Tap a white paper area in your photo to fix warm/cool indoor lighting">
-                            <i class="fa-solid fa-wand-sparkles text-amber-600"></i>
+                        <button id="wb-btn" onclick="toggleWhiteBalanceMode()" class="surface-subtle px-2.5 py-1 rounded-lg bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-[11px] font-semibold text-studio-ink flex items-center gap-1" title="Tap a white paper area in your photo to fix warm/cool indoor lighting">
+                            <i class="fa-solid fa-wand-sparkles text-amber-500"></i>
                             <span id="wb-btn-label">WB</span>
                         </button>
                         <button id="wb-reset-btn" onclick="resetWhiteBalance()" class="hidden px-2 py-1 rounded-lg bg-amber-100 text-amber-900 text-[10px] font-bold">Reset WB</button>
@@ -341,7 +368,7 @@
                 <div class="theme-card rounded-2xl p-4 space-y-3.5">
                     <div class="grid grid-cols-2 gap-3">
                         <!-- Photo Target Swatch -->
-                        <div class="rounded-xl border border-studio-border overflow-hidden bg-white">
+                        <div class="surface-card-item rounded-xl border border-studio-border overflow-hidden bg-white">
                             <div id="target-swatch" class="h-24 sm:h-28 w-full transition-colors duration-150" style="background-color: #E3B938;"></div>
                             <div class="p-2.5 text-center">
                                 <p class="text-xs font-bold text-studio-ink">Photo Target</p>
@@ -353,7 +380,7 @@
                         </div>
 
                         <!-- Predicted Paint Mix Swatch (with Wet vs Dry Split for Acrylic/Citadel) -->
-                        <div class="rounded-xl border border-studio-border overflow-hidden bg-white">
+                        <div class="surface-card-item rounded-xl border border-studio-border overflow-hidden bg-white">
                             <div class="relative h-24 sm:h-28 w-full flex">
                                 <div id="predicted-swatch" class="h-full flex-1 transition-colors duration-150" style="background-color: #E2B737;"></div>
                                 <div id="predicted-dry-swatch" class="hidden h-full w-1/3 border-l border-white/40 relative" style="background-color: #CFA42B;">
@@ -363,7 +390,7 @@
                             <div class="p-2.5 text-center">
                                 <div class="flex items-center justify-center gap-1.5">
                                     <p class="text-xs font-bold text-studio-ink">Predicted Mix</p>
-                                    <span id="match-accuracy-badge" class="text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-900">99%</span>
+                                    <span id="match-accuracy-badge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 leading-none">99%</span>
                                 </div>
                                 <p id="predicted-hex" class="text-[11px] font-mono text-studio-muted mt-0.5">#E2B737</p>
                             </div>
@@ -392,12 +419,12 @@
 
                         <div class="flex items-center gap-1.5">
                             <!-- Toggle % vs Studio Parts / Drops -->
-                            <div class="inline-flex rounded-xl border border-studio-border bg-[#FAF8F5] p-0.5 text-[11px] font-bold">
-                                <button id="unit-btn-pct" onclick="setRecipeUnitMode('pct')" class="px-2 py-1 rounded-lg bg-studio-ink text-white">%</button>
+                            <div class="surface-subtle inline-flex rounded-xl border border-studio-border bg-[#FAF8F5] p-0.5 text-[11px] font-bold">
+                                <button id="unit-btn-pct" onclick="setRecipeUnitMode('pct')" class="pill-active px-2 py-1 rounded-lg bg-studio-ink text-white">%</button>
                                 <button id="unit-btn-parts" onclick="setRecipeUnitMode('parts')" class="px-2 py-1 rounded-lg text-studio-muted">Parts</button>
                             </div>
 
-                            <button onclick="saveCurrentSwatch()" class="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-bold text-studio-ink flex items-center gap-1.5 transition-colors">
+                            <button onclick="saveCurrentSwatch()" class="surface-subtle px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-bold text-studio-ink flex items-center gap-1.5 transition-colors">
                                 <i class="fa-regular fa-bookmark text-studio-accent"></i>
                                 <span>Save</span>
                             </button>
@@ -410,7 +437,7 @@
                     <!-- Ingredient List with Interactive Nudge Buttons -->
                     <div id="recipe-list" class="space-y-2"></div>
 
-                    <!-- Palette Upgrade Tip (Shown when an unowned tube would significantly improve accuracy) -->
+                    <!-- Palette Upgrade Tip -->
                     <div id="upgrade-tip-box" class="hidden p-3 rounded-xl bg-amber-50/80 border border-amber-300/80 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2.5">
                             <span id="upgrade-tip-swatch" class="w-7 h-7 rounded-lg border border-black/15 shrink-0"></span>
@@ -425,7 +452,7 @@
                     </div>
 
                     <!-- Studio Medium Tip -->
-                    <div class="p-3 rounded-xl bg-[#FAF8F5] border border-studio-border text-[11px] text-studio-muted leading-relaxed">
+                    <div class="surface-subtle p-3 rounded-xl bg-[#FAF8F5] border border-studio-border text-[11px] text-studio-muted leading-relaxed">
                         <i class="fa-solid fa-paintbrush text-studio-accent mr-1"></i>
                         <span id="medium-tip-text"><strong>Oil Tip:</strong> Start with a pile of your lightest pigment (Titanium White or Cadmium Yellow) and mix tiny dabs of dark pigments into it gradually.</span>
                     </div>
@@ -498,7 +525,7 @@
                         <h2 class="font-serif text-lg font-bold text-studio-ink">12-Color Studio Physics Audit</h2>
                         <p class="text-xs text-studio-muted">Tests 12 real-world benchmark colors against your checked paints to verify realistic pigment ratios</p>
                     </div>
-                    <button onclick="runTwelveColorAudit()" class="px-3.5 py-2 rounded-xl bg-studio-ink hover:opacity-95 text-white text-xs font-bold flex items-center gap-1.5">
+                    <button onclick="runTwelveColorAudit()" class="px-3.5 py-2 rounded-xl bg-studio-accent hover:opacity-95 text-white text-xs font-bold flex items-center gap-1.5">
                         <i class="fa-solid fa-flask-vial"></i>
                         <span>Run 12-Color Audit</span>
                     </button>
@@ -514,21 +541,21 @@
                         <p class="text-xs text-studio-muted">Keep Stephanie's iPhone & iPad synced and ready for offline studio painting</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <button onclick="exportBackupJson()" class="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink">
+                        <button onclick="exportBackupJson()" class="surface-subtle px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink">
                             <i class="fa-solid fa-file-export mr-1 text-studio-accent"></i>Export .JSON
                         </button>
-                        <label class="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink cursor-pointer">
+                        <label class="surface-subtle px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink cursor-pointer">
                             <i class="fa-solid fa-file-import mr-1 text-studio-accent"></i>Import .JSON
                             <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
                         </label>
-                        <button onclick="exportSheetsCsv()" class="px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink">
-                            <i class="fa-solid fa-table mr-1 text-emerald-700"></i>Export .CSV
+                        <button onclick="exportSheetsCsv()" class="surface-subtle px-3 py-1.5 rounded-xl bg-[#FAF8F5] hover:bg-[#EFE9DE] border border-studio-border text-xs font-semibold text-studio-ink">
+                            <i class="fa-solid fa-table mr-1 text-emerald-600"></i>Export .CSV
                         </button>
                     </div>
                 </div>
 
                 <!-- Live Google Sheets Auto-Sync Card -->
-                <div class="p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
+                <div class="sync-banner p-4 rounded-xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-2">
                             <span id="sync-status-dot" class="w-2.5 h-2.5 rounded-full bg-neutral-400"></span>
@@ -548,12 +575,12 @@
                         </div>
                     </div>
                     <p class="text-[11px] text-studio-muted leading-relaxed">
-                        Protected with a private <strong class="text-studio-ink">Secret Sync Key</strong> and routed to <strong class="text-studio-ink">My Drive\David Apps and Websites\Paint Mixer App</strong>. Set it up once—no daily logins needed on her iPhone or iPad.
+                        Protected with a private <strong class="text-studio-ink">Secret Sync Key</strong> and routed to <strong class="text-studio-ink">My Drive\David Apps and Websites\Paint Mixer App</strong> (including a <strong class="text-studio-ink">Reference Photos</strong> subfolder for uploaded images).
                     </p>
                 </div>
 
                 <!-- GitHub Pages Offline Readiness Card -->
-                <div class="p-4 rounded-xl bg-[#FAF8F5] border border-studio-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="surface-subtle p-4 rounded-xl bg-[#FAF8F5] border border-studio-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div class="space-y-1">
                         <div class="flex flex-wrap items-center gap-2">
                             <span id="offline-status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
@@ -564,7 +591,7 @@
                             Rename this file to <code class="font-mono font-semibold text-studio-ink">index.html</code> and place <code class="font-mono font-semibold text-studio-ink">sw.js</code> beside it in GitHub so iOS Safari caches everything for 100% offline painting.
                         </p>
                     </div>
-                    <button onclick="downloadServiceWorkerFile()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFE9DE] border border-studio-border text-studio-ink text-xs font-semibold transition-colors shrink-0 flex items-center justify-center gap-1.5 shadow-2xs">
+                    <button onclick="downloadServiceWorkerFile()" class="surface-card-item px-3.5 py-2 rounded-xl bg-white hover:bg-[#EFE9DE] border border-studio-border text-studio-ink text-xs font-semibold transition-colors shrink-0 flex items-center justify-center gap-1.5 shadow-2xs">
                         <i class="fa-solid fa-download text-studio-accent"></i>
                         <span>Download sw.js</span>
                     </button>
@@ -577,11 +604,11 @@
     <!-- ========================================== -->
     <!-- MODAL 1: GOOGLE APPS SCRIPT AUTO-SYNC      -->
     <!-- ========================================== -->
-    <div id="sync-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-studio-border max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="sync-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="modal-panel bg-white rounded-2xl border border-studio-border max-w-lg w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h3 class="font-serif text-lg font-bold text-studio-ink flex items-center gap-2">
-                    <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                    <i class="fa-solid fa-shield-halved text-emerald-500"></i>
                     <span>Secure Auto-Sync & Device Pairing</span>
                 </h3>
                 <button onclick="closeSyncSetupModal()" class="text-studio-muted hover:text-studio-ink p-1">
@@ -590,10 +617,10 @@
             </div>
 
             <!-- Quick Pair Section for Stephanie's iPhone / iPad -->
-            <div class="p-3.5 rounded-xl bg-indigo-50/75 border border-indigo-200 space-y-2.5">
+            <div class="magic-banner p-3.5 rounded-xl bg-indigo-50/75 border border-indigo-200 space-y-2.5">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-xs font-bold text-indigo-950 flex items-center gap-1.5">
-                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i>
+                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-500"></i>
                         <span>One-Tap Device Setup (iPhone & iPad)</span>
                     </p>
                     <button id="modal-copy-magic-btn" onclick="copyMagicSetupLink()" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition-colors flex items-center gap-1">
@@ -605,14 +632,14 @@
                 </p>
                 <div class="flex items-center gap-1.5">
                     <input id="magic-import-input" type="text" placeholder="Paste Magic Setup Link or #setup=... code here" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-indigo-200 bg-white focus:outline-none focus:border-indigo-500">
-                    <button onclick="applyMagicSetupInput()" class="px-3 py-1.5 rounded-lg bg-studio-ink hover:opacity-95 text-white text-xs font-semibold shrink-0">
+                    <button onclick="applyMagicSetupInput()" class="px-3 py-1.5 rounded-lg bg-studio-accent hover:opacity-95 text-white text-xs font-semibold shrink-0">
                         Link
                     </button>
                 </div>
             </div>
 
             <!-- Step-by-Step First-Time Setup -->
-            <ol class="text-xs text-studio-muted space-y-1.5 list-decimal list-inside bg-[#FAF8F5] p-3.5 rounded-xl border border-studio-border">
+            <ol class="surface-subtle text-xs text-studio-muted space-y-1.5 list-decimal list-inside bg-[#FAF8F5] p-3.5 rounded-xl border border-studio-border">
                 <li>Pick a private <strong class="text-studio-ink">Secret Sync Key</strong> below (it auto-inserts into the script).</li>
                 <li>Create a Google Sheet inside <strong class="text-studio-ink">My Drive\David Apps and Websites\Paint Mixer App</strong> and open <strong class="text-studio-ink">Extensions &rarr; Apps Script</strong>.</li>
                 <li>Paste the script below, click <strong class="text-studio-ink">Save</strong>, then <strong class="text-studio-ink">Deploy &rarr; New deployment &rarr; Web app</strong> (<em>Execute as: Me</em>, <em>Who has access: Anyone</em>).</li>
@@ -629,7 +656,7 @@
                 </div>
                 <div class="flex items-center gap-1.5">
                     <input id="sync-secret-input" type="password" oninput="refreshAppsScriptPreview()" placeholder="e.g. StudioMix-8492" class="flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-studio-border bg-[#FAF8F5] focus:outline-none focus:border-studio-accent">
-                    <button onclick="toggleSecretVisibility()" id="toggle-secret-btn" class="px-3 py-2 rounded-xl border border-studio-border bg-[#FAF8F5] hover:bg-[#EFE9DE] text-studio-ink text-xs" title="Show or Hide Secret Key">
+                    <button onclick="toggleSecretVisibility()" id="toggle-secret-btn" class="surface-subtle px-3 py-2 rounded-xl border border-studio-border bg-[#FAF8F5] hover:bg-[#EFE9DE] text-studio-ink text-xs" title="Show or Hide Secret Key">
                         <i class="fa-regular fa-eye"></i>
                     </button>
                 </div>
@@ -639,7 +666,7 @@
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                     <label class="text-xs font-semibold text-studio-ink">Google Apps Script Code (Pre-Filled with Your Key)</label>
-                    <button onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded-lg bg-[#F4F0E8] hover:bg-[#E8E2D5] text-studio-ink text-[11px] font-semibold transition-colors flex items-center gap-1">
+                    <button onclick="copyAppsScriptCode()" class="surface-subtle px-2.5 py-1 rounded-lg bg-[#F4F0E8] hover:bg-[#E8E2D5] text-studio-ink text-[11px] font-semibold transition-colors flex items-center gap-1">
                         <i class="fa-regular fa-copy"></i> Copy Script
                     </button>
                 </div>
@@ -653,11 +680,11 @@
             </div>
 
             <div class="flex items-center justify-between gap-2 pt-1">
-                <button onclick="disconnectGoogleSync()" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold">
+                <button onclick="disconnectGoogleSync()" class="px-3 py-2 rounded-xl border border-rose-300 text-rose-500 hover:bg-rose-500/10 text-xs font-semibold">
                     Disconnect
                 </button>
                 <div class="flex items-center gap-2">
-                    <button onclick="closeSyncSetupModal()" class="px-3.5 py-2 rounded-xl border border-studio-border text-xs font-semibold text-studio-ink hover:bg-[#FAF8F5]">Cancel</button>
+                    <button onclick="closeSyncSetupModal()" class="surface-subtle px-3.5 py-2 rounded-xl border border-studio-border text-xs font-semibold text-studio-ink">Cancel</button>
                     <button onclick="saveSyncUrl()" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold">Save & Sync Now</button>
                 </div>
             </div>
@@ -667,8 +694,8 @@
     <!-- ========================================== -->
     <!-- MODAL 2: ADD CUSTOM PAINT                  -->
     <!-- ========================================== -->
-    <div id="custom-paint-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl border border-studio-border max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div id="custom-paint-modal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="modal-panel bg-white rounded-2xl border border-studio-border max-w-md w-full p-5 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between">
                 <h3 class="font-serif text-lg font-bold text-studio-ink">Add Custom Paint Tube</h3>
                 <button onclick="closeCustomPaintModal()" class="text-studio-muted hover:text-studio-ink p-1"><i class="fa-solid fa-xmark"></i></button>
@@ -698,12 +725,12 @@
                     </div>
                 </div>
 
-                <div class="p-3 rounded-xl bg-[#FAF8F5] border border-studio-border space-y-2.5">
+                <div class="surface-subtle p-3 rounded-xl bg-[#FAF8F5] border border-studio-border space-y-2.5">
                     <label class="block font-semibold text-studio-ink">Paint Swatch Color</label>
                     <div class="flex items-center gap-2.5">
                         <input id="cp-color-picker" type="color" value="#2B7A9B" oninput="document.getElementById('cp-hex').value = this.value.toUpperCase()" class="w-11 h-10 rounded-lg cursor-pointer border border-studio-border">
                         <input id="cp-hex" type="text" value="#2B7A9B" oninput="syncCustomHexInput(this.value)" class="flex-1 px-3 py-2 font-mono rounded-xl border border-studio-border bg-white uppercase">
-                        <label class="px-3 py-2 rounded-xl bg-studio-ink text-white font-semibold cursor-pointer shrink-0">
+                        <label class="px-3 py-2 rounded-xl bg-studio-accent text-white font-semibold cursor-pointer shrink-0">
                             <i class="fa-solid fa-camera mr-1"></i>Sample Tube
                             <input type="file" accept="image/*" onchange="sampleCustomPaintFromPhoto(event)" class="hidden">
                         </label>
@@ -712,7 +739,7 @@
             </div>
 
             <div class="flex items-center justify-end gap-2 pt-1">
-                <button onclick="closeCustomPaintModal()" class="px-3.5 py-2 rounded-xl border border-studio-border text-xs font-semibold text-studio-ink">Cancel</button>
+                <button onclick="closeCustomPaintModal()" class="surface-subtle px-3.5 py-2 rounded-xl border border-studio-border text-xs font-semibold text-studio-ink">Cancel</button>
                 <button onclick="saveCustomPaint()" class="px-4 py-2 rounded-xl bg-studio-accent text-white text-xs font-bold">Add & Check Off</button>
             </div>
         </div>
@@ -732,7 +759,6 @@
          */
         const PAINT_CATALOGS = {
             oil: [
-                // Stephanie's Checked Oil Tubes (Gamblin 1980, Gamblin Artist's, Lukas Studio)
                 { id: 'lukas_208_tw', brand: 'Lukas Studio', name: 'Titanium White (208)', pigment: 'PW6/PW4', hex: '#F7F5EE', strength: 0.72, ownedDefault: true },
                 { id: 'gamb_art_tzw', brand: "Gamblin Artist's", name: 'Titanium Zinc White', pigment: 'PW6/PW4', hex: '#F6F4EC', strength: 0.70, ownedDefault: true },
                 { id: 'lukas_382_ib', brand: 'Lukas Studio', name: 'Ivory Black (382)', pigment: 'PBk9', hex: '#1E1D1B', strength: 1.25, ownedDefault: true },
@@ -752,7 +778,7 @@
                 { id: 'gamb_1980_tq', brand: 'Gamblin 1980', name: 'Turquoise', pigment: 'PB15:3/PG7', hex: '#007C91', strength: 1.38, ownedDefault: true },
                 { id: 'lukas_320_cb', brand: 'Lukas Studio', name: 'Cyan Blue Primary (320)', pigment: 'PW6/PB15:3', hex: '#0E6EB8', strength: 1.32, ownedDefault: true },
 
-                // Additional Expandable Tubes (Unchecked by Default — Great for Wishlist/Expansion)
+                // Expandable Tubes (Unchecked by Default)
                 { id: 'gamb_1980_yo', brand: 'Gamblin 1980', name: 'Yellow Ochre', pigment: 'PY42', hex: '#C98E2B', strength: 0.92, ownedDefault: false },
                 { id: 'gamb_1980_ru', brand: 'Gamblin 1980', name: 'Raw Umber', pigment: 'PBr7', hex: '#483928', strength: 1.08, ownedDefault: false },
                 { id: 'gamb_1980_pg', brand: 'Gamblin 1980', name: 'Phthalo Green', pigment: 'PG7', hex: '#0A5438', strength: 1.48, ownedDefault: false },
@@ -866,8 +892,7 @@
 
         // Canvas & Zoom/Pan State
         let loadedImg = null;
-        let currentPhotoDataUrl = null;
-        let currentPhotoName = '';
+        let currentUploadedPhotoName = '';
         let viewZoom = 1;
         let viewPanX = 0;
         let viewPanY = 0;
@@ -923,7 +948,6 @@
             return Math.round(s * 255);
         }
 
-        // Convert RGB to perceptual OKLab for human-eye color difference scoring
         function rgbToOklab(rgb) {
             const r = srgbToLinear(rgb.r);
             const g = srgbToLinear(rgb.g);
@@ -951,8 +975,6 @@
             return (dL * dL * 1.35) + (da * da) + (db * db);
         }
 
-        // Convert RGB into a smooth 16-band visible light reflectance spectrum (400nm–700nm)
-        // Uses damped Kubelka-Munk K/S curves so dark pigments (Phthalo/Dioxazine) never cause exaggerated 90% white ratios
         function rgbToSpectrumKS(rgb) {
             const lr = Math.max(0.012, Math.min(0.985, srgbToLinear(rgb.r)));
             const lg = Math.max(0.012, Math.min(0.985, srgbToLinear(rgb.g)));
@@ -960,14 +982,13 @@
 
             const ks = new Float32Array(SPECTRUM_BANDS);
             for (let i = 0; i < SPECTRUM_BANDS; i++) {
-                const t = i / (SPECTRUM_BANDS - 1); // 0 = violet/blue (400nm), 1 = deep red (700nm)
+                const t = i / (SPECTRUM_BANDS - 1);
                 const wB = Math.exp(-Math.pow((t - 0.16) / 0.24, 2));
                 const wG = Math.exp(-Math.pow((t - 0.50) / 0.24, 2));
                 const wR = Math.exp(-Math.pow((t - 0.82) / 0.25, 2));
                 const wSum = wB + wG + wR;
 
                 const R = Math.max(0.012, Math.min(0.985, (lb * wB + lg * wG + lr * wR) / wSum));
-                // Kubelka-Munk K/S = (1 - R)^2 / (2R), gently damped on ultra-dark masstones
                 const rawKS = Math.pow(1 - R, 2) / (2 * R);
                 ks[i] = Math.pow(rawKS, 0.78);
             }
@@ -981,7 +1002,6 @@
             for (let i = 0; i < SPECTRUM_BANDS; i++) {
                 const t = i / (SPECTRUM_BANDS - 1);
                 const kOverS = Math.pow(Math.max(0, ks[i]), 1 / 0.78);
-                // Inverse Kubelka-Munk: R = 1 + (K/S) - sqrt((K/S)^2 + 2*(K/S))
                 const R = 1 + kOverS - Math.sqrt(kOverS * kOverS + 2 * kOverS);
 
                 const wB = Math.exp(-Math.pow((t - 0.16) / 0.24, 2));
@@ -1042,8 +1062,7 @@
 
         /**
          * Solve closest physical pigment recipe for targetRgb using owned paints.
-         * fastMode = true runs a snappy 2-paint search at 60fps during finger dragging;
-         * fastMode = false runs full 4-paint coordinate refinement on touch release.
+         * Prefers clean 2-3 pigment mixes and avoids duplicate whites/blacks.
          */
         function solvePaintRecipe(target, fastMode = false) {
             const catalog = getCatalogForMedium().map(preCachePaintSpectra);
@@ -1052,11 +1071,10 @@
             if (owned.length === 0) return { recipe: [], predictedRgb: target, accuracy: 0 };
 
             const targetLab = rgbToOklab(target);
-
-            // Step 1: Score single paints & best 2-paint pairs
             let bestState = null;
             let bestScore = Infinity;
 
+            // Step 1: Single paints & 2-paint pairs
             for (let i = 0; i < owned.length; i++) {
                 const p1 = owned[i];
                 const d1 = oklabDistSq(p1._lab, targetLab);
@@ -1067,8 +1085,7 @@
 
                 for (let j = i + 1; j < owned.length; j++) {
                     const p2 = owned[j];
-                    // Penalty for splitting between two nearly identical whites or two blacks
-                    const dupPenalty = ((p1._isWhite && p2._isWhite) || (p1._isBlack && p2._isBlack)) ? 0.015 : 0;
+                    const dupPenalty = ((p1._isWhite && p2._isWhite) || (p1._isBlack && p2._isBlack)) ? 0.018 : 0;
 
                     const steps = fastMode ? [0.15, 0.3, 0.5, 0.7, 0.85] : [0.08, 0.18, 0.3, 0.42, 0.55, 0.68, 0.8, 0.92];
                     for (let s = 0; s < steps.length; s++) {
@@ -1084,28 +1101,27 @@
                 }
             }
 
-            // Step 2: Full 3-to-4 paint refinement when not actively dragging
+            // Step 2: 3-to-4 pigment refinement (low penalty so a 3rd nuance pigment joins naturally when helpful)
             if (!fastMode && owned.length >= 3 && bestState) {
                 let current = bestState.map(x => ({ ...x }));
-                // Try adding up to 2 nuance pigments (3rd/4th color for realistic temperature & chroma control)
+
                 for (let pass = 0; pass < 2; pass++) {
                     let bestAdd = null;
-                    const complexityPenalty = pass === 0 ? 0.00003 : 0.00022;
+                    const complexityPenalty = pass === 0 ? 0.000035 : 0.00018;
                     for (let k = 0; k < owned.length; k++) {
                         const cand = owned[k];
                         if (current.some(c => c.paint.id === cand.id)) continue;
-                        // Avoid adding a duplicate white or duplicate black
                         if (cand._isWhite && current.some(c => c.paint._isWhite)) continue;
                         if (cand._isBlack && current.some(c => c.paint._isBlack)) continue;
 
-                        const testRatios = [0.03, 0.07, 0.13, 0.22];
+                        const testRatios = [0.04, 0.10, 0.18, 0.28];
                         for (let r = 0; r < testRatios.length; r++) {
                             const addW = testRatios[r];
                             const scale = 1 - addW;
                             const trial = current.map(c => ({ paint: c.paint, weight: c.weight * scale }));
                             trial.push({ paint: cand, weight: addW });
                             const mixRgb = mixWeightedPaints(trial);
-                            const score = oklabDistSq(rgbToOklab(mixRgb), targetLab) + (trial.length * complexityPenalty);
+                            const score = oklabDistSq(rgbToOklab(mixRgb), targetLab) + complexityPenalty;
                             if (score < bestScore) {
                                 bestScore = score;
                                 bestAdd = trial;
@@ -1115,7 +1131,7 @@
                     if (bestAdd) current = bestAdd;
                 }
 
-                // Coordinate descent fine-tuning of weights
+                // Coordinate descent fine-tuning
                 const deltas = [0.04, 0.02, 0.01];
                 for (let dIdx = 0; dIdx < deltas.length; dIdx++) {
                     const step = deltas[dIdx];
@@ -1142,7 +1158,6 @@
                 bestState = current;
             }
 
-            // Convert weights to clean whole percentages summing to 100%
             let filtered = (bestState || []).filter(x => x.weight >= 0.015);
             if (filtered.length === 0 && bestState && bestState.length > 0) filtered = [bestState[0]];
 
@@ -1174,7 +1189,6 @@
             const unowned = catalog.filter(p => !ownedSet.has(p.id));
             if (unowned.length === 0) return null;
 
-            const targetLab = rgbToOklab(target);
             let bestTube = null;
             let bestNewAcc = currentAccuracy;
 
@@ -1213,7 +1227,6 @@
             document.getElementById('predicted-swatch').style.backgroundColor = predHex;
             document.getElementById('predicted-hex').textContent = predHex;
 
-            // Show Dry finish preview for Acrylic & Citadel
             const dryEl = document.getElementById('predicted-dry-swatch');
             if (currentMedium === 'acrylic' || currentMedium === 'citadel') {
                 dryEl.classList.remove('hidden');
@@ -1226,13 +1239,11 @@
             const acc = accuracyOverride !== null ? accuracyOverride : Math.max(60, Math.min(99.9, Math.round((1 - dist * 2.2) * 100)));
             document.getElementById('match-accuracy-badge').textContent = `${acc}% Match`;
 
-            // Proportional bar
             const bar = document.getElementById('recipe-bar');
             bar.innerHTML = currentRecipe.map(item =>
                 `<div style="width:${item.pct}%; background-color:${item.paint.hex};" title="${item.paint.name}: ${item.pct}%"></div>`
             ).join('');
 
-            // Compute Studio Parts / Drops ratios
             const minPct = Math.max(1, Math.min(...currentRecipe.map(r => r.pct)));
             const unitLabel = currentMedium === 'citadel' ? 'drops' : 'parts';
 
@@ -1245,7 +1256,7 @@
                     : `${item.pct}%`;
 
                 return `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF8F5] border border-studio-border">
+                <div class="surface-subtle flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF8F5] border border-studio-border">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-8 h-8 rounded-lg border border-black/15 shrink-0 shadow-2xs" style="background-color:${item.paint.hex};"></span>
                         <div class="min-w-0">
@@ -1254,14 +1265,13 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                        <button onclick="nudgeIngredient(${idx}, -2)" class="w-6 h-6 rounded-lg bg-white border border-studio-border text-studio-ink hover:bg-[#EFE9DE] text-xs font-bold" title="Decrease amount">-</button>
-                        <span class="px-2 py-1 rounded-lg bg-white border border-studio-border text-xs font-bold text-studio-ink min-w-[54px] text-center">${amountDisplay}</span>
-                        <button onclick="nudgeIngredient(${idx}, 2)" class="w-6 h-6 rounded-lg bg-white border border-studio-border text-studio-ink hover:bg-[#EFE9DE] text-xs font-bold" title="Increase amount">+</button>
+                        <button onclick="nudgeIngredient(${idx}, -2)" class="surface-card-item w-6 h-6 rounded-lg bg-white border border-studio-border text-studio-ink hover:opacity-80 text-xs font-bold" title="Decrease amount">-</button>
+                        <span class="surface-card-item px-2 py-1 rounded-lg bg-white border border-studio-border text-xs font-bold text-studio-ink min-w-[54px] text-center">${amountDisplay}</span>
+                        <button onclick="nudgeIngredient(${idx}, 2)" class="surface-card-item w-6 h-6 rounded-lg bg-white border border-studio-border text-studio-ink hover:opacity-80 text-xs font-bold" title="Increase amount">+</button>
                     </div>
                 </div>`;
             }).join('');
 
-            // Palette Upgrade Tip
             const tipBox = document.getElementById('upgrade-tip-box');
             if (checkUpgrade) {
                 const tip = findUpgradeTip(targetRgb, acc);
@@ -1302,10 +1312,10 @@
         function setRecipeUnitMode(mode) {
             recipeUnitMode = mode;
             document.getElementById('unit-btn-pct').className = mode === 'pct'
-                ? 'px-2 py-1 rounded-lg bg-studio-ink text-white'
+                ? 'pill-active px-2 py-1 rounded-lg bg-studio-ink text-white'
                 : 'px-2 py-1 rounded-lg text-studio-muted';
             document.getElementById('unit-btn-parts').className = mode === 'parts'
-                ? 'px-2 py-1 rounded-lg bg-studio-ink text-white'
+                ? 'pill-active px-2 py-1 rounded-lg bg-studio-ink text-white'
                 : 'px-2 py-1 rounded-lg text-studio-muted';
             persistAllState(false);
             renderRecipeFromCurrent(null, false);
@@ -1320,7 +1330,6 @@
             const container = document.getElementById('value-trio-container');
             container.classList.remove('hidden');
 
-            // Highlight (warm light lift), Midtone (current), Shadow (cool/deep complementary shift)
             const lightTarget = {
                 r: Math.min(252, targetRgb.r + (255 - targetRgb.r) * 0.42 + 6),
                 g: Math.min(252, targetRgb.g + (255 - targetRgb.g) * 0.40 + 4),
@@ -1343,7 +1352,7 @@
                 const hex = rgbToHex(solved.predictedRgb.r, solved.predictedRgb.g, solved.predictedRgb.b);
                 const top2 = solved.recipe.slice(0, 2).map(r => `${r.pct}% ${r.paint.name.split(' ')[0]}`).join(' + ');
                 return `
-                <button onclick="setManualTargetHex('${rgbToHex(v.rgb.r, v.rgb.g, v.rgb.b)}')" class="p-2 rounded-xl border border-studio-border bg-[#FAF8F5] hover:border-studio-accent text-left transition-colors">
+                <button onclick="setManualTargetHex('${rgbToHex(v.rgb.r, v.rgb.g, v.rgb.b)}')" class="surface-subtle p-2 rounded-xl border border-studio-border bg-[#FAF8F5] hover:border-studio-accent text-left transition-colors">
                     <div class="h-8 w-full rounded-lg border border-black/10 mb-1.5" style="background-color:${hex};"></div>
                     <p class="text-[11px] font-bold text-studio-ink">${v.label}</p>
                     <p class="text-[10px] text-studio-muted truncate">${top2}</p>
@@ -1375,7 +1384,7 @@
                 const predHex = rgbToHex(res.predictedRgb.r, res.predictedRgb.g, res.predictedRgb.b);
                 const summary = res.recipe.map(r => `${r.pct}% ${r.paint.name}`).join(' · ');
                 return `
-                <div onclick="setManualTargetHex('${b.hex}'); switchTab('mixer');" class="p-2.5 rounded-xl bg-[#FAF8F5] border border-studio-border hover:border-studio-accent cursor-pointer space-y-1.5">
+                <div onclick="setManualTargetHex('${b.hex}'); switchTab('mixer');" class="surface-subtle p-2.5 rounded-xl bg-[#FAF8F5] border border-studio-border hover:border-studio-accent cursor-pointer space-y-1.5">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-studio-ink">${b.name}</span>
                         <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">${res.accuracy}%</span>
@@ -1392,30 +1401,31 @@
 
         /**
          * =========================================================================
-         * 5. PHOTO CANVAS, SAMPLE SUBJECTS, PINCH-TO-ZOOM & LOUPE
+         * 5. PHOTO CANVAS, SAMPLE SUBJECTS, PINCH-TO-ZOOM, LOUPE & DRIVE BACKUP
          * =========================================================================
          */
         function loadSampleSubject(type) {
+            currentUploadedPhotoName = '';
+            const savePhotoBtn = document.getElementById('save-photo-drive-btn');
+            if (savePhotoBtn) savePhotoBtn.classList.add('hidden');
+
             const off = document.createElement('canvas');
             off.width = 800;
             off.height = 540;
             const ctx = off.getContext('2d');
 
             if (type === 'banana') {
-                // Warm studio table + realistic shaded banana
                 const bg = ctx.createLinearGradient(0, 0, 800, 540);
                 bg.addColorStop(0, '#EDE6DA');
                 bg.addColorStop(1, '#D5CBB8');
                 ctx.fillStyle = bg;
                 ctx.fillRect(0, 0, 800, 540);
 
-                // Soft cast shadow
                 ctx.fillStyle = 'rgba(65, 52, 38, 0.22)';
                 ctx.beginPath();
                 ctx.ellipse(410, 395, 250, 42, -0.06, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Banana body gradient
                 const bGrad = ctx.createLinearGradient(180, 140, 620, 390);
                 bGrad.addColorStop(0, '#9BB328');
                 bGrad.addColorStop(0.25, '#F4D42A');
@@ -1430,7 +1440,6 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Highlight ridge
                 ctx.strokeStyle = 'rgba(255, 249, 196, 0.72)';
                 ctx.lineWidth = 10;
                 ctx.lineCap = 'round';
@@ -1439,7 +1448,6 @@
                 ctx.quadraticCurveTo(400, 335, 605, 250);
                 ctx.stroke();
 
-                // Brown spots & stem tip
                 ctx.fillStyle = '#4B3219';
                 ctx.beginPath();
                 ctx.ellipse(175, 200, 18, 10, 0.5, 0, Math.PI * 2);
@@ -1447,7 +1455,6 @@
                 ctx.ellipse(435, 325, 11, 6, 0.2, 0, Math.PI * 2);
                 ctx.fill();
             } else if (type === 'landscape') {
-                // Alpine sky, sunlit mountain, pine forest & lake
                 const sky = ctx.createLinearGradient(0, 0, 0, 280);
                 sky.addColorStop(0, '#2C63A6');
                 sky.addColorStop(0.65, '#3E78B9');
@@ -1455,7 +1462,6 @@
                 ctx.fillStyle = sky;
                 ctx.fillRect(0, 0, 800, 280);
 
-                // Distant mountain
                 ctx.fillStyle = '#536A8A';
                 ctx.beginPath();
                 ctx.moveTo(0, 280); ctx.lineTo(220, 125); ctx.lineTo(430, 280); ctx.closePath();
@@ -1466,24 +1472,20 @@
                 ctx.moveTo(290, 280); ctx.lineTo(560, 105); ctx.lineTo(800, 280); ctx.closePath();
                 ctx.fill();
 
-                // Snow highlights
                 ctx.fillStyle = '#F2F5FA';
                 ctx.beginPath();
                 ctx.moveTo(560, 105); ctx.lineTo(505, 165); ctx.lineTo(555, 155); ctx.lineTo(605, 175); ctx.closePath();
                 ctx.fill();
 
-                // Meadow & Pine band
                 ctx.fillStyle = '#33592D';
                 ctx.fillRect(0, 275, 800, 55);
 
-                // Lake reflection
                 const lake = ctx.createLinearGradient(0, 330, 0, 540);
                 lake.addColorStop(0, '#27657A');
                 lake.addColorStop(1, '#163D52');
                 ctx.fillStyle = lake;
                 ctx.fillRect(0, 330, 800, 210);
             } else {
-                // Warm portrait skin tones & drapery study
                 ctx.fillStyle = '#362D2A';
                 ctx.fillRect(0, 0, 800, 540);
 
@@ -1496,7 +1498,6 @@
                 ctx.ellipse(400, 260, 145, 185, 0, 0, Math.PI * 2);
                 ctx.fill();
 
-                // Warm cheek blush & crimson scarf
                 ctx.fillStyle = 'rgba(195, 72, 62, 0.28)';
                 ctx.beginPath();
                 ctx.ellipse(340, 280, 38, 25, 0, 0, Math.PI * 2);
@@ -1510,10 +1511,6 @@
             const img = new Image();
             img.onload = () => {
                 loadedImg = img;
-                currentPhotoDataUrl = null;
-                currentPhotoName = '';
-                const driveBtn = document.getElementById('push-photo-drive-btn');
-                if (driveBtn) driveBtn.classList.add('hidden');
                 resetZoomAndPan();
                 samplePin = { nx: 0.48, ny: 0.56 };
                 sampleAtNormalized(samplePin.nx, samplePin.ny, false);
@@ -1524,34 +1521,21 @@
         function handlePhotoUpload(event) {
             const file = event.target.files && event.target.files[0];
             if (!file) return;
+            currentUploadedPhotoName = file.name || `StudioMix-Photo-${Date.now()}.jpg`;
             const reader = new FileReader();
             reader.onload = e => {
                 const img = new Image();
                 img.onload = () => {
                     loadedImg = img;
-                    currentPhotoName = file.name || `StudioMix-Photo-${Date.now()}.jpg`;
-
-                    // Create a crisp, Drive-friendly JPEG copy (max 1400px) so it syncs fast
-                    const c = document.createElement('canvas');
-                    const maxDim = 1400;
-                    const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-                    c.width = Math.max(1, Math.round(img.width * scale));
-                    c.height = Math.max(1, Math.round(img.height * scale));
-                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-                    currentPhotoDataUrl = c.toDataURL('image/jpeg', 0.84);
-
-                    const driveBtn = document.getElementById('push-photo-drive-btn');
-                    if (driveBtn) driveBtn.classList.remove('hidden');
-
                     resetZoomAndPan();
                     samplePin = { nx: 0.5, ny: 0.5 };
                     sampleAtNormalized(0.5, 0.5, false);
-
+                    const saveBtn = document.getElementById('save-photo-drive-btn');
+                    if (saveBtn) saveBtn.classList.remove('hidden');
                     if (syncWebAppUrl) {
-                        showToast('Photo loaded & backing up to Google Drive...');
                         pushCurrentPhotoToDrive(false);
                     } else {
-                        showToast('Photo loaded! Connect Auto-Sync in Board to back up photos to Drive.');
+                        showToast('Photo loaded! Connect Auto-Sync to back up photos to Drive.');
                     }
                 };
                 img.src = e.target.result;
@@ -1559,36 +1543,41 @@
             reader.readAsDataURL(file);
         }
 
-        async function pushCurrentPhotoToDrive(manualClick = false) {
-            if (!currentPhotoDataUrl) {
-                if (manualClick) showToast('Upload or snap a reference photo first');
-                return;
-            }
+        async function pushCurrentPhotoToDrive(showAlert = true) {
+            if (!loadedImg) return;
             if (!syncWebAppUrl) {
-                showToast('Connect Google Sheets Auto-Sync in Board first to save photos to Drive');
-                openSyncSetupModal();
+                if (showAlert) showToast('Connect Google Sheets Auto-Sync in Board tab first!');
                 return;
             }
             try {
-                updateSyncStatusUI('syncing', 'Uploading photo to Drive...');
+                // Compress photo to crisp 1280px max JPEG for fast Google Drive upload
+                const maxSide = 1280;
+                const scale = Math.min(1, maxSide / Math.max(loadedImg.width, loadedImg.height));
+                const off = document.createElement('canvas');
+                off.width = Math.max(1, Math.round(loadedImg.width * scale));
+                off.height = Math.max(1, Math.round(loadedImg.height * scale));
+                off.getContext('2d').drawImage(loadedImg, 0, 0, off.width, off.height);
+                const dataUrl = off.toDataURL('image/jpeg', 0.82);
+                const base64 = dataUrl.split(',')[1];
+                const safeName = (currentUploadedPhotoName || `Reference-${Date.now()}.jpg`).replace(/[^a-zA-Z0-9._-]/g, '_');
+
                 const payload = {
                     action: 'uploadPhoto',
-                    secret: syncSecretKey || '',
-                    filename: currentPhotoName || `StudioMix-Ref-${Date.now()}.jpg`,
-                    imageBase64: currentPhotoDataUrl
+                    fileName: safeName.endsWith('.jpg') ? safeName : `${safeName}.jpg`,
+                    mimeType: 'image/jpeg',
+                    base64
                 };
+                if (syncSecretKey) payload.secret = syncSecretKey;
+
                 await fetch(syncWebAppUrl, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(payload)
                 });
-                const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                updateSyncStatusUI('ok', `Photo saved to Drive at ${time}`);
-                if (manualClick) showToast('Saved to My Drive\\...\\Paint Mixer App\\Reference Photos!');
+                showToast('Reference photo backed up to Google Drive!');
             } catch (e) {
-                updateSyncStatusUI('error', 'Photo upload failed (offline)');
-                if (manualClick) showToast('Could not upload photo right now — check connection');
+                if (showAlert) showToast('Offline — could not push photo to Drive right now');
             }
         }
 
@@ -1632,7 +1621,6 @@
             const m = getImageDrawMetrics(canvas);
             ctx.drawImage(loadedImg, m.x, m.y, m.w, m.h);
 
-            // Draw target crosshair pin
             const px = m.x + samplePin.nx * m.w;
             const py = m.y + samplePin.ny * m.h;
             ctx.save();
@@ -1855,7 +1843,7 @@
             samplePatchSize = size;
             [3, 9, 17].forEach(s => {
                 document.getElementById(`patch-btn-${s}`).className = s === size
-                    ? 'px-1.5 py-0.5 rounded bg-studio-ink text-white'
+                    ? 'pill-active px-1.5 py-0.5 rounded bg-studio-ink text-white'
                     : 'px-1.5 py-0.5 rounded text-studio-muted';
             });
             persistAllState(false);
@@ -1884,14 +1872,13 @@
             const ownedSet = ownedByMedium[currentMedium];
             const query = (document.getElementById('paint-search-input')?.value || '').trim().toLowerCase();
 
-            // Render Brand Filter Pills
             const brands = ['ALL', ...new Set(catalog.map(p => p.brand))];
             if (!brands.includes(activeBrandFilter)) activeBrandFilter = 'ALL';
 
             const filterBar = document.getElementById('brand-filter-bar');
             filterBar.innerHTML = brands.map(b => {
                 const active = b === activeBrandFilter;
-                return `<button onclick="setBrandFilter('${b.replace(/'/g, "\\'")}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 border transition-colors ${active ? 'bg-studio-ink text-white border-studio-ink' : 'bg-[#FAF8F5] text-studio-ink border-studio-border hover:bg-[#EFE9DE]'}">${b === 'ALL' ? 'All Brands' : b}</button>`;
+                return `<button onclick="setBrandFilter('${b.replace(/'/g, "\\'")}')" class="${active ? 'pill-active bg-studio-ink text-white border-studio-ink' : 'pill-inactive bg-[#FAF8F5] text-studio-ink border-studio-border hover:bg-[#EFE9DE]'} px-2.5 py-1.5 rounded-xl text-xs font-semibold shrink-0 border transition-colors">${b === 'ALL' ? 'All Brands' : b}</button>`;
             }).join('');
 
             const filtered = catalog.filter(p => {
@@ -1907,7 +1894,7 @@
                 const isOwned = ownedSet.has(p.id);
                 const isCustom = p.id.startsWith('custom_');
                 return `
-                <div onclick="toggleOwnedPaint('${p.id}')" class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all ${isOwned ? 'bg-white border-studio-accent shadow-2xs' : 'bg-[#FAF8F5]/70 border-studio-border opacity-75 hover:opacity-100'}">
+                <div onclick="toggleOwnedPaint('${p.id}')" class="${isOwned ? 'surface-card-item bg-white border-studio-accent shadow-2xs' : 'surface-unowned bg-[#FAF8F5]/70 border-studio-border opacity-75 hover:opacity-100'} flex items-center justify-between gap-2.5 p-2.5 rounded-xl border cursor-pointer transition-all">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-8 h-8 rounded-lg border border-black/15 shrink-0" style="background-color:${p.hex};"></span>
                         <div class="min-w-0">
@@ -1916,8 +1903,8 @@
                         </div>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        ${isCustom ? `<button onclick="event.stopPropagation(); deleteCustomPaint('${p.id}')" class="p-1 text-rose-600 hover:bg-rose-50 rounded" title="Remove custom paint"><i class="fa-solid fa-trash-can text-xs"></i></button>` : ''}
-                        <span class="w-6 h-6 rounded-lg flex items-center justify-center border ${isOwned ? 'bg-studio-accent border-studio-accent text-white' : 'bg-white border-studio-border text-transparent'}">
+                        ${isCustom ? `<button onclick="event.stopPropagation(); deleteCustomPaint('${p.id}')" class="p-1 text-rose-500 hover:bg-rose-500/10 rounded" title="Remove custom paint"><i class="fa-solid fa-trash-can text-xs"></i></button>` : ''}
+                        <span class="w-6 h-6 rounded-lg flex items-center justify-center border ${isOwned ? 'bg-studio-accent border-studio-accent text-white' : 'surface-subtle bg-white border-studio-border text-transparent'}">
                             <i class="fa-solid fa-check text-xs"></i>
                         </span>
                     </div>
@@ -2060,7 +2047,7 @@
                 return;
             }
             grid.innerHTML = savedSwatches.map(sw => `
-                <div class="p-3 rounded-xl bg-[#FAF8F5] border border-studio-border space-y-2">
+                <div class="surface-subtle p-3 rounded-xl bg-[#FAF8F5] border border-studio-border space-y-2">
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 cursor-pointer" onclick="loadSavedSwatch('${sw.id}')">
                             <span class="w-8 h-8 rounded-lg border border-black/15" style="background-color:${sw.targetHex};"></span>
@@ -2069,7 +2056,7 @@
                                 <p class="text-[10px] text-studio-muted">Tap to load</p>
                             </div>
                         </div>
-                        <button onclick="deleteSavedSwatch('${sw.id}')" class="text-studio-muted hover:text-rose-600 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        <button onclick="deleteSavedSwatch('${sw.id}')" class="text-studio-muted hover:text-rose-500 p-1"><i class="fa-solid fa-trash-can text-xs"></i></button>
                     </div>
                     <div class="space-y-1">
                         ${sw.ingredients.map(i => `<p class="text-[11px] text-studio-ink flex justify-between"><span>${i.name}</span><strong>${i.pct}%</strong></p>`).join('')}
@@ -2113,7 +2100,7 @@
                 return;
             }
             box.innerHTML = paintWishlist.map(w => `
-                <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF8F5] border border-studio-border">
+                <div class="surface-subtle flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF8F5] border border-studio-border">
                     <div class="flex items-center gap-2.5 min-w-0">
                         <span class="w-7 h-7 rounded-lg border border-black/15 shrink-0" style="background-color:${w.hex};"></span>
                         <div class="min-w-0">
@@ -2121,7 +2108,7 @@
                             <p class="text-[11px] text-studio-muted truncate">${w.brand}</p>
                         </div>
                     </div>
-                    <button onclick="removeWishlistItem('${w.id}')" class="text-studio-muted hover:text-rose-600 p-1"><i class="fa-solid fa-xmark"></i></button>
+                    <button onclick="removeWishlistItem('${w.id}')" class="text-studio-muted hover:text-rose-500 p-1"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             `).join('');
         }
@@ -2176,9 +2163,9 @@
                 document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-btn-${t}`);
                 if (t === tab) {
-                    btn.className = 'w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-studio-ink shadow-xs transition-all';
+                    btn.className = 'nav-tab-active w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-white text-studio-ink shadow-xs transition-all';
                 } else {
-                    btn.className = 'w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-studio-muted hover:text-studio-ink transition-all';
+                    btn.className = 'nav-tab-inactive w-full py-2 px-2 rounded-lg text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 text-studio-muted hover:text-studio-ink transition-all';
                 }
             });
             if (tab === 'mixer') setTimeout(redrawPhotoCanvas, 30);
@@ -2192,78 +2179,75 @@
          */
         function buildAppsScriptCode(secret) {
             const safeSecret = String(secret || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-            return `const TARGET_PATH = ['David Apps and Websites', 'Paint Mixer App'];
-const SYNC_SECRET = '${safeSecret}';
-
-function getOrCreateTargetFolder() {
-  let folder = DriveApp.getRootFolder();
-  for (let i = 0; i < TARGET_PATH.length; i++) {
-    const name = TARGET_PATH[i];
-    const it = folder.getFoldersByName(name);
-    folder = it.hasNext() ? it.next() : folder.createFolder(name);
-  }
-  return folder;
-}
-
-function jsonOut(obj) {
-  return ContentService.createTextOutput(typeof obj === 'string' ? obj : JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
-
-function doGet(e) {
-  const key = (e && e.parameter && e.parameter.key) ? e.parameter.key : '';
-  if (SYNC_SECRET && key !== SYNC_SECRET) {
-    return jsonOut({ ok: false, error: 'Unauthorized' });
-  }
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName('SyncData') || ss.insertSheet('SyncData');
-  const raw = sheet.getRange('A1').getValue();
-  return jsonOut(raw || '{}');
-}
-
-function doPost(e) {
-  const data = JSON.parse(e.postData.contents);
-  if (SYNC_SECRET && data.secret !== SYNC_SECRET) {
-    return jsonOut({ ok: false, error: 'Unauthorized' });
-  }
-  delete data.secret;
-  const folder = getOrCreateTargetFolder();
-
-  // Save uploaded reference photos into Reference Photos subfolder
-  if (data.action === 'uploadPhoto' && data.imageBase64) {
-    const subIt = folder.getFoldersByName('Reference Photos');
-    const photoFolder = subIt.hasNext() ? subIt.next() : folder.createFolder('Reference Photos');
-    const parts = data.imageBase64.split(',');
-    const rawBase64 = parts.length > 1 ? parts[1] : parts[0];
-    const bytes = Utilities.base64Decode(rawBase64);
-    const safeName = (data.filename || ('StudioMix-' + Date.now() + '.jpg')).replace(/[^a-zA-Z0-9._-]/g, '_');
-    const blob = Utilities.newBlob(bytes, 'image/jpeg', safeName);
-    photoFolder.createFile(blob);
-    return jsonOut({ ok: true, savedPhoto: safeName });
-  }
-
-  const cleanStr = JSON.stringify(data);
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-
-  try { DriveApp.getFileById(ss.getId()).moveTo(folder); } catch (err) {}
-  const existing = folder.getFilesByName('StudioMix-Latest-Backup.json');
-  if (existing.hasNext()) {
-    existing.next().setContent(cleanStr);
-  } else {
-    folder.createFile('StudioMix-Latest-Backup.json', cleanStr, MimeType.PLAIN_TEXT);
-  }
-
-  const syncSheet = ss.getSheetByName('SyncData') || ss.insertSheet('SyncData');
-  syncSheet.getRange('A1').setValue(cleanStr);
-  syncSheet.getRange('A2').setValue(new Date().toISOString());
-
-  if (data.summaryRows && data.summaryRows.length > 0) {
-    const sumSheet = ss.getSheetByName('Readable Summary') || ss.insertSheet('Readable Summary');
-    sumSheet.clearContents();
-    sumSheet.getRange(1, 1, data.summaryRows.length, data.summaryRows[0].length).setValues(data.summaryRows);
-  }
-  return jsonOut({ ok: true });
-}`;
+            return [
+                "const TARGET_PATH = ['David Apps and Websites', 'Paint Mixer App'];",
+                "const SYNC_SECRET = '" + safeSecret + "';",
+                "",
+                "function getOrCreateFolderPath(pathArr) {",
+                "  let folder = DriveApp.getRootFolder();",
+                "  for (let i = 0; i < pathArr.length; i++) {",
+                "    const name = pathArr[i];",
+                "    const it = folder.getFoldersByName(name);",
+                "    folder = it.hasNext() ? it.next() : folder.createFolder(name);",
+                "  }",
+                "  return folder;",
+                "}",
+                "",
+                "function jsonOut(obj) {",
+                "  return ContentService.createTextOutput(typeof obj === 'string' ? obj : JSON.stringify(obj))",
+                "    .setMimeType(ContentService.MimeType.JSON);",
+                "}",
+                "",
+                "function doGet(e) {",
+                "  const key = (e && e.parameter && e.parameter.key) ? e.parameter.key : '';",
+                "  if (SYNC_SECRET && key !== SYNC_SECRET) {",
+                "    return jsonOut({ ok: false, error: 'Unauthorized' });",
+                "  }",
+                "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+                "  const sheet = ss.getSheetByName('SyncData') || ss.insertSheet('SyncData');",
+                "  const raw = sheet.getRange('A1').getValue();",
+                "  return jsonOut(raw || '{}');",
+                "}",
+                "",
+                "function doPost(e) {",
+                "  const data = JSON.parse(e.postData.contents);",
+                "  if (SYNC_SECRET && data.secret !== SYNC_SECRET) {",
+                "    return jsonOut({ ok: false, error: 'Unauthorized' });",
+                "  }",
+                "  delete data.secret;",
+                "",
+                "  // Save uploaded Reference Photo into Reference Photos subfolder",
+                "  if (data.action === 'uploadPhoto' && data.base64) {",
+                "    const photoFolder = getOrCreateFolderPath(TARGET_PATH.concat(['Reference Photos']));",
+                "    const blob = Utilities.newBlob(Utilities.base64Decode(data.base64), data.mimeType || 'image/jpeg', data.fileName || 'Reference.jpg');",
+                "    photoFolder.createFile(blob);",
+                "    return jsonOut({ ok: true, savedPhoto: data.fileName });",
+                "  }",
+                "",
+                "  const cleanStr = JSON.stringify(data);",
+                "  const ss = SpreadsheetApp.getActiveSpreadsheet();",
+                "  const folder = getOrCreateFolderPath(TARGET_PATH);",
+                "",
+                "  try { DriveApp.getFileById(ss.getId()).moveTo(folder); } catch (err) {}",
+                "  const existing = folder.getFilesByName('StudioMix-Latest-Backup.json');",
+                "  if (existing.hasNext()) {",
+                "    existing.next().setContent(cleanStr);",
+                "  } else {",
+                "    folder.createFile('StudioMix-Latest-Backup.json', cleanStr, MimeType.PLAIN_TEXT);",
+                "  }",
+                "",
+                "  const syncSheet = ss.getSheetByName('SyncData') || ss.insertSheet('SyncData');",
+                "  syncSheet.getRange('A1').setValue(cleanStr);",
+                "  syncSheet.getRange('A2').setValue(new Date().toISOString());",
+                "",
+                "  if (data.summaryRows && data.summaryRows.length > 0) {",
+                "    const sumSheet = ss.getSheetByName('Readable Summary') || ss.insertSheet('Readable Summary');",
+                "    sumSheet.clearContents();",
+                "    sumSheet.getRange(1, 1, data.summaryRows.length, data.summaryRows[0].length).setValues(data.summaryRows);",
+                "  }",
+                "  return jsonOut({ ok: true });",
+                "}"
+            ].join('\n');
         }
 
         function createRandomKeyString() {
@@ -2677,7 +2661,151 @@ function doPost(e) {
             }
         }
 
-        const OFFLINE_SW_SOURCE = `// StudioMix Offline Service Worker (Upload alongside index.html on GitHub Pages)
-const CACHE_NAME = 'studiomix-offline-v0.1';
-const CORE_ASSETS = [
-// ... existing code ... -->
+        const OFFLINE_SW_SOURCE = [
+            "// StudioMix Offline Service Worker (Upload alongside index.html on GitHub Pages)",
+            "const CACHE_NAME = 'studiomix-offline-v0.3';",
+            "const CORE_ASSETS = [",
+            "  './',",
+            "  './index.html',",
+            "  'https://cdn.tailwindcss.com',",
+            "  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',",
+            "  'https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&family=Orbitron:wght@600;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap'",
+            "];",
+            "",
+            "self.addEventListener('install', event => {",
+            "  event.waitUntil(",
+            "    caches.open(CACHE_NAME).then(cache =>",
+            "      Promise.allSettled(CORE_ASSETS.map(url => cache.add(url)))",
+            "    )",
+            "  );",
+            "  self.skipWaiting();",
+            "});",
+            "",
+            "self.addEventListener('activate', event => {",
+            "  event.waitUntil(",
+            "    caches.keys().then(keys =>",
+            "      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))",
+            "    )",
+            "  );",
+            "  self.clients.claim();",
+            "});",
+            "",
+            "self.addEventListener('fetch', event => {",
+            "  const req = event.request;",
+            "  if (req.method !== 'GET') return;",
+            "  if (req.url.includes('script.google.com') || req.url.includes('script.googleusercontent.com')) return;",
+            "",
+            "  if (req.mode === 'navigate' || req.url.endsWith('.html')) {",
+            "    event.respondWith(",
+            "      fetch(req).then(res => {",
+            "        const copy = res.clone();",
+            "        caches.open(CACHE_NAME).then(c => c.put(req, copy));",
+            "        return res;",
+            "      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))",
+            "    );",
+            "    return;",
+            "  }",
+            "",
+            "  event.respondWith(",
+            "    caches.match(req).then(cached => {",
+            "      if (cached) return cached;",
+            "      return fetch(req).then(res => {",
+            "        if (res && (res.status === 200 || res.type === 'opaque')) {",
+            "          const copy = res.clone();",
+            "          caches.open(CACHE_NAME).then(c => c.put(req, copy));",
+            "        }",
+            "        return res;",
+            "      }).catch(() => cached);",
+            "    })",
+            "  );",
+            "});"
+        ].join('\n');
+
+        function downloadServiceWorkerFile() {
+            downloadFile('sw.js', OFFLINE_SW_SOURCE, 'application/javascript;charset=utf-8;');
+            showToast('Downloaded sw.js — upload it next to index.html on GitHub!');
+        }
+
+        function setOfflineBadge(isReady, text) {
+            const dot = document.getElementById('offline-status-dot');
+            const label = document.getElementById('offline-status-label');
+            if (!dot || !label) return;
+            if (isReady) {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                label.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900';
+                label.textContent = text || 'Offline Ready';
+            } else {
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400';
+                label.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900';
+                label.textContent = text || 'Upload sw.js to enable';
+            }
+        }
+
+        function registerOfflinePWA() {
+            try {
+                const manifest = {
+                    name: 'StudioMix — Artist Color Mixer',
+                    short_name: 'StudioMix',
+                    start_url: '.',
+                    display: 'standalone',
+                    background_color: '#EFE5D1',
+                    theme_color: '#7A1C1C'
+                };
+                const mBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const mLink = document.createElement('link');
+                mLink.rel = 'manifest';
+                mLink.href = URL.createObjectURL(mBlob);
+                document.head.appendChild(mLink);
+
+                const isHostable = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+                if ('serviceWorker' in navigator && isHostable) {
+                    navigator.serviceWorker.register('./sw.js')
+                        .then(() => setOfflineBadge(true, 'Offline Ready (Airplane Mode Active)'))
+                        .catch(() => setOfflineBadge(false, 'Upload sw.js next to index.html'));
+                } else {
+                    setOfflineBadge(false, 'Local / Preview · Upload sw.js to GitHub');
+                }
+            } catch (e) {}
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2600);
+        }
+
+        /**
+         * =========================================================================
+         * 10. INITIALIZE APPLICATION ON WINDOW LOAD
+         * =========================================================================
+         */
+        window.onload = function() {
+            try {
+                preCacheAllCatalogs();
+                switchTheme(currentTheme);
+                setRecipeUnitMode(recipeUnitMode);
+                setSamplePatchSize(samplePatchSize);
+                updateMediumUI();
+                setupCanvasEvents();
+                loadSampleSubject('banana');
+                renderPaintInventory();
+                renderSavedSwatches();
+                renderWishlist();
+                updateSyncStatusUI();
+                registerOfflinePWA();
+
+                const linkedViaHash = checkMagicSetupHash();
+                if (!linkedViaHash && syncWebAppUrl) {
+                    pullFromGoogleSheet(true);
+                }
+            } catch (err) {
+                console.error('StudioMix init error:', err);
+            }
+        };
+    </script>
+</body>
+</html>
