@@ -1,5 +1,5 @@
-// StudioMix Offline Service Worker (Upload alongside index.html on GitHub Pages)
-const CACHE_NAME = 'studiomix-offline-v0.9';
+// StudioMix Offline Service Worker (v1.0.2 — rename to sw.js when uploading to GitHub Pages)
+const CACHE_NAME = 'studiomix-offline-v1.0.2';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v0.9)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.2)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="StudioMix" />
   <meta name="theme-color" content="#7A1C1C" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
 
-  <!-- Tailwind CSS & Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,187 +21,230 @@
 
   <style>
     :root {
-      --bg-canvas: #EFE5D1;
+      --bg-linen: #EFE5D1;
       --bg-card: #FAF5EB;
-      --border-soft: #DFD1B8;
-      --text-main: #2D241E;
-      --text-muted: #6E5D4F;
+      --border-warm: #DFD1B8;
+      --ink: #2D241E;
+      --muted: #6E5D4F;
       --accent: #7A1C1C;
-      --accent-hover: #5D1518;
     }
-    body {
+    html, body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
+      background: var(--bg-linen);
+      color: var(--ink);
       -webkit-tap-highlight-color: transparent;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
+      overscroll-behavior-y: none;
     }
-    .font-serif-title {
-      font-family: 'Playfair Display', Georgia, serif;
-    }
-    .tab-btn.active {
-      background-color: #2D241E;
-      color: #FAF5EB;
-      box-shadow: 0 2px 6px rgba(45, 36, 30, 0.18);
-    }
+    .font-serif-title { font-family: 'Playfair Display', Georgia, serif; }
     .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-soft);
+      background: var(--bg-card);
+      border: 1px solid var(--border-warm);
       border-radius: 1rem;
-      box-shadow: 0 4px 14px rgba(45, 36, 30, 0.06);
+      box-shadow: 0 2px 10px rgba(45, 36, 30, 0.06);
     }
+    .safe-top { padding-top: max(0.65rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    canvas#sampler-canvas { touch-action: none; cursor: crosshair; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
-  <!-- Main App Container -->
-  <div class="w-full max-w-2xl mx-auto px-3 sm:px-5 pt-3 pb-16 flex-1 flex flex-col gap-3">
-
-    <!-- Header -->
-    <header class="card px-3.5 py-2.5 flex items-center justify-between gap-2">
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#FAF5EB]/95 backdrop-blur border-b border-[#DFD1B8] safe-top px-3 pb-2.5">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <!-- Auto-loads ./icon-192.png from GitHub Pages; falls back to drawn palette canvas -->
-        <img id="header-logo-img" src="./icon-192.png" alt="StudioMix"
-             class="w-10 h-10 rounded-xl shadow-sm shrink-0 border border-black/15 object-cover bg-[#5D1518]"
-             onerror="this.classList.add('hidden'); document.getElementById('header-logo-mini').classList.remove('hidden');" />
-        <canvas id="header-logo-mini" width="40" height="40"
-                class="hidden w-10 h-10 rounded-xl shadow-sm shrink-0 border border-black/15"></canvas>
+        <div class="relative w-10 h-10 rounded-xl overflow-hidden border border-[#DFD1B8] bg-[#EFE5D1] shrink-0 shadow-sm">
+          <img id="header-logo-img" src="./icon-192.png" alt="StudioMix"
+               class="w-full h-full object-cover"
+               onerror="this.classList.add('hidden'); document.getElementById('header-logo-mini').classList.remove('hidden');" />
+          <canvas id="header-logo-mini" width="80" height="80" class="hidden w-full h-full"></canvas>
+        </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#E6D6BC] text-[#7A1C1C]">Atelier</span>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v0.9</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.2</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btn-how-it-works" type="button"
-                class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] text-[#2D241E] border border-[#DFD1B8] transition">
-          How It Works
-        </button>
-        <select id="medium-select" aria-label="Paint Medium"
-                class="text-xs font-semibold px-2 py-1.5 rounded-lg bg-white border border-[#DFD1B8] text-[#2D241E] focus:outline-none focus:ring-2 focus:ring-[#7A1C1C]/30">
+        <select id="medium-select" aria-label="Select paint medium"
+                class="text-xs font-semibold bg-[#EFE5D1] border border-[#DFD1B8] rounded-lg px-2 py-1.5 text-[#2D241E]">
           <option value="oil">Oil</option>
           <option value="acrylic">Acrylic</option>
           <option value="watercolor">Watercolor</option>
           <option value="citadel">Citadel</option>
         </select>
+        <button id="btn-open-drive" type="button" title="Google Drive Sync"
+                class="relative text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
+          Drive
+          <span id="drive-dot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-600 border-2 border-[#FAF5EB]"></span>
+        </button>
+        <button id="btn-open-info" type="button" title="How StudioMix Works"
+                class="text-xs font-bold w-7 h-7 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] flex items-center justify-center">
+          ?
+        </button>
       </div>
-    </header>
+    </div>
 
     <!-- Navigation Tabs -->
-    <nav class="flex items-center gap-1.5 bg-[#E6D9C2]/70 p-1 rounded-xl border border-[#DFD1B8]">
-      <button type="button" data-tab="mix" class="tab-btn active flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold transition">
-        Mix
-      </button>
-      <button type="button" data-tab="paints" class="tab-btn flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-[#5B4B3E] hover:bg-white/50 transition">
-        Paints (<span id="owned-count-badge">0</span>)
-      </button>
-      <button type="button" data-tab="board" class="tab-btn flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-[#5B4B3E] hover:bg-white/50 transition">
-        Board (<span id="saved-count-badge">0</span>)
-      </button>
+    <nav class="max-w-2xl mx-auto mt-2.5 grid grid-cols-3 gap-1.5 bg-[#EFE5D1] p-1 rounded-xl border border-[#DFD1B8]">
+      <button type="button" data-tab="mix" class="tab-btn text-xs font-semibold py-1.5 rounded-lg bg-[#2D241E] text-white transition">Mix</button>
+      <button type="button" data-tab="paints" class="tab-btn text-xs font-semibold py-1.5 rounded-lg text-[#5B4B3E] transition">Paints (<span id="owned-count-badge">22</span>)</button>
+      <button type="button" data-tab="board" class="tab-btn text-xs font-semibold py-1.5 rounded-lg text-[#5B4B3E] transition">Board (<span id="board-count-badge">0</span>)</button>
     </nav>
+  </header>
 
-    <!-- TAB 1: MIX -->
+  <!-- Main Content -->
+  <div class="flex-1 w-full max-w-2xl mx-auto px-3 py-3 safe-bottom">
+
+    <!-- ==================== TAB 1: MIX ==================== -->
     <main id="tab-mix" class="flex flex-col gap-3">
-      <!-- Photo / Sample Toolbar + Canvas -->
+
+      <!-- Photo Sampler Card -->
       <section class="card p-3 flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <label class="cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] hover:bg-[#5D1518] text-white shadow-sm transition">
-              Photo
-              <input id="photo-input" type="file" accept="image/*" class="hidden" />
+              + Photo
+              <input id="photo-upload" type="file" accept="image/*" class="hidden" />
             </label>
+            <button id="btn-toggle-gallery" type="button"
+                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
+              Photos (<span id="photo-count-badge">0</span>)
+            </button>
             <button id="btn-sample-demo" type="button"
-                    class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] text-[#2D241E] border border-[#DFD1B8] transition">
-              Sample
+                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
+              Demo
             </button>
           </div>
-          <div class="flex items-center gap-1.5">
+
+          <div class="flex items-center gap-1 flex-wrap">
             <button id="btn-wb" type="button" title="White Balance Calibration"
-                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] text-[#2D241E] border border-[#DFD1B8] transition">
+                    class="text-xs font-semibold px-2 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
               WB
             </button>
             <button id="btn-reset-wb" type="button" class="hidden text-[11px] font-semibold px-2 py-1.5 rounded-lg bg-amber-100 text-amber-900 border border-amber-300">
               Reset WB
             </button>
-            <button id="btn-bw" type="button" title="Black & White Value Checker"
-                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] text-[#2D241E] border border-[#DFD1B8] transition">
+            <button id="btn-bw" type="button" title="Black &amp; White Value Checker"
+                    class="text-xs font-semibold px-2 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
               B&amp;W
             </button>
             <button id="btn-pin" type="button" title="Tap to Drop Painting Map Pins"
-                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] text-[#2D241E] border border-[#DFD1B8] transition">
+                    class="text-xs font-semibold px-2 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
               Pin
+            </button>
+            <button id="btn-wake-lock" type="button" title="Keep Screen Awake While Painting"
+                    class="text-xs font-semibold px-2 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
+              Awake
             </button>
           </div>
         </div>
 
-        <p id="wb-hint" class="hidden text-[11px] font-medium bg-amber-50 text-amber-900 border border-amber-200 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
-          <span>Tap a neutral white spot (paper or highlight) to calibrate lighting.</span>
-          <button id="btn-wb-cancel" type="button" class="font-bold underline ml-2">Cancel</button>
-        </p>
+        <div id="wb-hint" class="hidden text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
+          Tap a white or neutral gray spot in the photo to neutralize warm indoor lighting.
+        </div>
 
-        <!-- Interactive Canvas Container -->
-        <div id="canvas-wrap" class="relative w-full aspect-[4/3] bg-[#21262D] rounded-xl overflow-hidden border border-[#DFD1B8] touch-none select-none">
-          <canvas id="sampler-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+        <!-- Saved Reference Photos Drawer -->
+        <div id="photo-gallery-drawer" class="hidden flex-col gap-2 p-2 rounded-xl bg-[#EFE5D1]/70 border border-[#DFD1B8]">
+          <div class="flex items-center justify-between text-[11px] text-[#5B4B3E]">
+            <span id="photo-sync-status" class="font-medium">Saved on device</span>
+            <button id="btn-pull-drive-photos" type="button" class="font-semibold text-[#7A1C1C] underline">Refresh Drive</button>
+          </div>
+          <div id="photo-gallery-list" class="flex gap-2 overflow-x-auto no-scrollbar py-0.5"></div>
+        </div>
+
+        <!-- Canvas Viewport -->
+        <div class="relative w-full h-64 sm:h-72 rounded-xl overflow-hidden bg-[#1E2228] border border-[#DFD1B8]">
+          <canvas id="sampler-canvas" class="w-full h-full block"></canvas>
+          <div id="active-photo-badge" class="hidden absolute top-2 right-2 bg-black/65 text-white text-[10px] font-medium px-2 py-1 rounded-lg max-w-[60%] truncate"></div>
+          <button id="btn-clear-pins" type="button" class="hidden absolute top-2 left-2 bg-black/65 text-white text-[10px] font-semibold px-2 py-1 rounded-lg">
+            Clear Pins
+          </button>
+
+          <!-- Patch Size Selector -->
+          <div class="absolute bottom-2 left-2 flex items-center gap-0.5 bg-black/65 text-white p-0.5 rounded-lg text-[10px] font-semibold">
+            <button type="button" data-patch="3" class="patch-btn px-1.5 py-0.5 rounded">3×3</button>
+            <button type="button" data-patch="9" class="patch-btn px-1.5 py-0.5 rounded">9×9</button>
+            <button type="button" data-patch="17" class="patch-btn px-1.5 py-0.5 rounded">17×17</button>
+          </div>
+
+          <!-- Zoom & Pan Controls -->
           <div class="absolute bottom-2 right-2 flex items-center gap-1 bg-black/65 text-white px-2 py-1 rounded-lg text-[11px]">
+            <button id="btn-pan-mode" type="button" class="px-1.5 py-0.5 rounded bg-white/15 text-[10px] font-semibold" title="Drag to Pan Zoomed Photo">Pan</button>
             <button id="btn-zoom-out" type="button" class="px-1.5 font-bold" aria-label="Zoom out">−</button>
             <span id="zoom-label">1.0×</span>
             <button id="btn-zoom-in" type="button" class="px-1.5 font-bold" aria-label="Zoom in">+</button>
             <button id="btn-zoom-fit" type="button" class="ml-1 px-1.5 py-0.5 rounded bg-white/20 text-[10px]">Fit</button>
           </div>
-          <button id="btn-clear-pins" type="button" class="hidden absolute top-2 left-2 bg-black/65 text-white text-[10px] font-semibold px-2 py-1 rounded-lg">
-            Clear Pins
-          </button>
-        </div>
-
-        <!-- Sample Area Size -->
-        <div class="flex items-center justify-between gap-2 text-[11px] text-[#6E5D4F]">
-          <span>Sample area:</span>
-          <div class="flex items-center gap-1 bg-[#EFE5D1] p-0.5 rounded-lg border border-[#DFD1B8]">
-            <button type="button" data-patch="3" class="patch-btn px-2 py-1 rounded-md font-semibold">3×3</button>
-            <button type="button" data-patch="9" class="patch-btn px-2 py-1 rounded-md font-semibold">9×9</button>
-            <button type="button" data-patch="17" class="patch-btn px-2 py-1 rounded-md font-semibold">17×17</button>
-          </div>
         </div>
       </section>
 
       <!-- Mixing Recipe Card -->
-      <section class="card p-3.5 flex flex-col gap-3">
+      <section class="card p-3 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="font-serif-title font-bold text-base">Mixing Recipe</h2>
-          <span id="match-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-            —% Match
-          </span>
+          <div class="flex items-center gap-2">
+            <h2 class="font-serif-title font-bold text-base">Mixing Recipe</h2>
+            <span id="match-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">98% Match</span>
+          </div>
+          <span class="text-[10px] text-[#6E5D4F]">Tap swatch for full-screen knife check</span>
         </div>
 
-        <!-- Target vs Predicted Swatches -->
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-[#DFD1B8]">
-            <div id="swatch-target" class="w-10 h-10 rounded-lg border border-black/15 shrink-0" style="background:#323D46"></div>
+        <!-- Neutral Mid-Gray Swatch Surround (#808080) -->
+        <div class="grid grid-cols-2 gap-2 p-2 rounded-xl bg-[#808080] border border-[#686868]">
+          <button id="btn-check-target" type="button"
+                  class="flex items-center gap-2.5 p-2 rounded-lg bg-[#808080] hover:bg-[#767676] text-left transition">
+            <div id="swatch-target" class="w-11 h-11 rounded-lg border border-black/25 shrink-0 shadow-inner" style="background:#323D46"></div>
             <div class="min-w-0">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-[#6E5D4F]">Target</div>
-              <div id="hex-target" class="text-xs font-mono font-semibold">#323D46</div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-white/85">Target</div>
+              <div id="hex-target" class="text-xs font-mono font-semibold text-white">#323D46</div>
             </div>
-          </div>
-          <div class="flex items-center gap-2.5 p-2 rounded-xl bg-white border border-[#DFD1B8]">
-            <div id="swatch-predicted" class="w-10 h-10 rounded-lg border border-black/15 shrink-0" style="background:#303E45"></div>
+          </button>
+
+          <button id="btn-check-predicted" type="button"
+                  class="flex items-center gap-2.5 p-2 rounded-lg bg-[#808080] hover:bg-[#767676] text-left transition">
+            <div id="swatch-predicted" class="w-11 h-11 rounded-lg border border-black/25 shrink-0 relative overflow-hidden shadow-inner" style="background:#303E45">
+              <div id="swatch-dried-half" class="hidden absolute inset-y-0 right-0 w-1/2 border-l border-white/30" title="Estimated dried acrylic/Citadel finish"></div>
+            </div>
             <div class="min-w-0">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-[#6E5D4F]">Predicted</div>
-              <div id="hex-predicted" class="text-xs font-mono font-semibold">#303E45</div>
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-white/85">Predicted</span>
+                <span id="dried-badge" class="hidden text-[9px] font-semibold px-1 rounded bg-black/30 text-white">Wet|Dry</span>
+              </div>
+              <div id="hex-predicted" class="text-xs font-mono font-semibold text-white">#303E45</div>
             </div>
-          </div>
+          </button>
+        </div>
+
+        <!-- Out-of-Gamut ("Screen Glow") & Chalky Shadow Studio Notes -->
+        <div id="gamut-warning" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-950">
+          <strong>Beyond Pigment Gamut:</strong> This screen pixel is brighter/more neon than physical pigments can reach — showing the closest real-world mix.
+        </div>
+        <div id="chalky-warning" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950">
+          <strong>Chalky Shadow Tip:</strong> Heavy opaque white can make dark mixes look milky. Try <strong>Titanium-Zinc White</strong> or glazing a transparent dark instead.
         </div>
 
         <!-- Controls Row -->
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <button id="btn-avoid-black" type="button"
-                  class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] border border-[#DFD1B8] text-[#2D241E] transition">
-            No Black: <span id="avoid-black-state">Off</span>
-          </button>
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button id="btn-avoid-black" type="button"
+                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] border border-[#DFD1B8] text-[#2D241E] transition">
+              No Black: <span id="avoid-black-state">Off</span>
+            </button>
+            <button id="btn-lock-value" type="button" title="Prioritize exact light-vs-dark value over hue"
+                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] border border-[#DFD1B8] text-[#2D241E] transition">
+              Lock Value: <span id="lock-value-state">Off</span>
+            </button>
+            <button id="btn-value-trio" type="button" title="Generate Highlight, Midtone &amp; Shadow Recipes"
+                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] text-[#2D241E] transition">
+              Trio
+            </button>
+          </div>
           <div class="flex items-center gap-1.5">
             <div class="flex items-center bg-[#EFE5D1] p-0.5 rounded-lg border border-[#DFD1B8] text-xs font-semibold">
               <button id="btn-unit-pct" type="button" class="px-2.5 py-1 rounded-md">%</button>
@@ -215,225 +257,675 @@
           </div>
         </div>
 
+        <!-- Collapsible Highlight / Midtone / Shadow Value Trio -->
+        <div id="value-trio-panel" class="hidden grid grid-cols-3 gap-2 p-2 rounded-xl bg-[#EFE5D1]/70 border border-[#DFD1B8]"></div>
+
         <!-- Visual Mix Bar -->
         <div id="mix-bar" class="w-full h-3.5 rounded-full overflow-hidden flex border border-black/10 bg-[#E6D9C2]"></div>
 
         <!-- Recipe Ingredients List -->
         <div id="recipe-list" class="flex flex-col gap-2"></div>
+
+        <!-- Real-World Palette Quick-Nudge Feedback Loop -->
+        <div class="pt-1 border-t border-[#EFE5D1] flex flex-col gap-1.5">
+          <div class="flex items-center justify-between text-[10px] text-[#6E5D4F]">
+            <span class="font-semibold uppercase tracking-wider">Palette Knife Nudge (Adjust Mix)</span>
+            <button id="btn-reset-nudge" type="button" class="hidden font-semibold text-[#7A1C1C] underline">Reset Nudge</button>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5">
+            <button type="button" data-nudge="cooler" class="quick-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Too Warm</button>
+            <button type="button" data-nudge="warmer" class="quick-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Too Cool</button>
+            <button type="button" data-nudge="lighter" class="quick-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Too Dark</button>
+            <button type="button" data-nudge="darker" class="quick-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Too Light</button>
+          </div>
+        </div>
+
+        <!-- Smart Palette Upgrade Tip -->
+        <div id="upgrade-tip-banner" class="hidden items-center justify-between gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950">
+          <span id="upgrade-tip-text"></span>
+          <button id="btn-dismiss-tip" type="button" class="font-bold text-amber-800 px-1 shrink-0" aria-label="Dismiss tip">✕</button>
+        </div>
       </section>
     </main>
 
-    <!-- TAB 2: PAINTS (INVENTORY) -->
+    <!-- ==================== TAB 2: PAINTS ==================== -->
     <section id="tab-paints" class="hidden flex-col gap-3">
-      <div class="card p-3.5 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between gap-2">
+      <div class="card p-3 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <div>
-            <h2 class="font-serif-title font-bold text-base">My Paints</h2>
-            <p id="inventory-subtitle" class="text-[11px] text-[#6E5D4F]">Check off the tubes you own. Only checked tubes are used in recipes.</p>
+            <h2 class="font-serif-title font-bold text-base">My Paint Inventory</h2>
+            <p class="text-[11px] text-[#6E5D4F]">Check the tubes you own · ● Opaque · ◐ Semi · ○ Transparent</p>
           </div>
+          <button id="btn-open-add-paint" type="button"
+                  class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] hover:bg-[#5D1518] text-white shadow-sm">
+            + Add Paint
+          </button>
         </div>
-        <div class="flex flex-wrap gap-1.5" id="brand-filter-bar"></div>
-        <div id="paints-list" class="flex flex-col gap-1.5 max-h-[60vh] overflow-y-auto pr-1"></div>
+
+        <div class="flex items-center gap-2">
+          <input id="paint-search" type="search" placeholder="Search name, brand, or pigment (e.g. PB29)..."
+                 class="flex-1 text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+          <button id="btn-owned-only" type="button"
+                  class="text-xs font-semibold px-2.5 py-2 rounded-lg bg-[#EFE5D1] border border-[#DFD1B8] shrink-0">
+            Owned Only
+          </button>
+        </div>
+
+        <div id="brand-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
+
+      <div id="paints-buckets" class="flex flex-col gap-2.5"></div>
     </section>
 
-    <!-- TAB 3: BOARD (SAVED RECIPES) -->
+    <!-- ==================== TAB 3: BOARD ==================== -->
     <section id="tab-board" class="hidden flex-col gap-3">
-      <div class="card p-3.5 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
+      <div class="card p-3 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
           <div>
             <h2 class="font-serif-title font-bold text-base">Studio Board</h2>
-            <p class="text-[11px] text-[#6E5D4F]">Your saved named recipes for multi-day paintings.</p>
+            <p class="text-[11px] text-[#6E5D4F]">Saved recipes for your current painting</p>
           </div>
-          <button id="btn-clear-board" type="button" class="text-[11px] font-semibold text-[#7A1C1C] hover:underline">
+          <button id="btn-clear-board" type="button"
+                  class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] text-[#7A1C1C]">
             Clear All
           </button>
         </div>
-        <div id="board-list" class="flex flex-col gap-2.5">
-          <p class="text-xs text-[#6E5D4F] italic py-4 text-center">No saved recipes yet. Tap <strong>Save</strong> on any mix to pin it here.</p>
-        </div>
+        <div id="board-list" class="flex flex-col gap-2"></div>
       </div>
     </section>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Full-Screen Palette Knife Check Modal -->
+  <div id="knife-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-between p-6 select-none" style="background:#323D46">
+    <div class="bg-black/45 text-white text-xs font-semibold px-3 py-1.5 rounded-full backdrop-blur">
+      Hold your palette knife directly against the screen · Tap anywhere to close
+    </div>
+    <div class="flex items-center gap-2 bg-black/55 text-white px-4 py-2 rounded-2xl backdrop-blur" onclick="event.stopPropagation()">
+      <span id="knife-label" class="text-xs font-bold uppercase tracking-wider">Target</span>
+      <span id="knife-hex" class="text-xs font-mono">#323D46</span>
+      <button id="btn-knife-swap" type="button" class="ml-2 text-xs font-semibold px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30">
+        Swap Target / Predicted
+      </button>
+    </div>
   </div>
 
   <!-- Save Recipe Modal -->
   <div id="save-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="card w-full max-w-sm p-4 flex flex-col gap-3">
-      <h3 class="font-serif-title font-bold text-base">Save Recipe to Board</h3>
-      <div class="flex items-center gap-2.5">
-        <div id="save-modal-swatch" class="w-10 h-10 rounded-lg border border-black/15"></div>
-        <span id="save-modal-hex" class="text-xs font-mono font-semibold">#323D46</span>
-      </div>
-      <input id="save-recipe-name" type="text" placeholder="Recipe Name (e.g. Sky Midtone, Cherry Highlight)"
-             class="w-full px-3 py-2 rounded-lg border border-[#DFD1B8] bg-white text-xs focus:outline-none focus:ring-2 focus:ring-[#7A1C1C]/30" />
-      <div class="flex flex-wrap gap-1.5">
-        <button type="button" class="tag-chip text-[11px] px-2 py-1 rounded bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Highlight</button>
-        <button type="button" class="tag-chip text-[11px] px-2 py-1 rounded bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Midtone</button>
-        <button type="button" class="tag-chip text-[11px] px-2 py-1 rounded bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Shadow</button>
-        <button type="button" class="tag-chip text-[11px] px-2 py-1 rounded bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Sky</button>
-        <button type="button" class="tag-chip text-[11px] px-2 py-1 rounded bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Skin Tone</button>
-        <button type="button" class="tag-chip text-[11px] px-2 py-1 rounded bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Foliage</button>
-      </div>
-      <div class="flex justify-end gap-2 mt-1">
-        <button id="btn-cancel-save" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1] border border-[#DFD1B8]">Cancel</button>
+      <h3 class="font-serif-title font-bold text-base">Save to Studio Board</h3>
+      <input id="save-recipe-name" type="text" placeholder="e.g., Cherry Highlight, Sky Midtone..."
+             class="w-full text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-save" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1]">Cancel</button>
         <button id="btn-confirm-save" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] text-white">Save Recipe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Custom Paint Modal -->
+  <div id="add-paint-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-title font-bold text-base">Add Paint (<span id="add-paint-medium-label">oil</span>)</h3>
+        <button id="btn-close-add-paint" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1]">✕</button>
+      </div>
+      <input id="new-paint-name" type="text" placeholder="Paint name (e.g., Yellow Ochre, Cobalt Blue)"
+             class="w-full text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+      <input id="new-paint-brand" type="text" placeholder="Brand (e.g., Gamblin, Lukas, Winsor &amp; Newton)"
+             class="w-full text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="new-paint-group" class="text-xs px-2.5 py-2 rounded-lg bg-white border border-[#DFD1B8]">
+          <option value="Whites">Whites</option>
+          <option value="Yellows &amp; Oranges">Yellows &amp; Oranges</option>
+          <option value="Reds &amp; Magentas">Reds &amp; Magentas</option>
+          <option value="Purples &amp; Blues">Purples &amp; Blues</option>
+          <option value="Teals &amp; Greens">Teals &amp; Greens</option>
+          <option value="Earths &amp; Browns">Earths &amp; Browns</option>
+          <option value="Grays &amp; Blacks">Grays &amp; Blacks</option>
+        </select>
+        <select id="new-paint-opacity" class="text-xs px-2.5 py-2 rounded-lg bg-white border border-[#DFD1B8]">
+          <option value="O">● Opaque</option>
+          <option value="S">◐ Semi-Transparent</option>
+          <option value="T">○ Transparent</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-2">
+        <input id="new-paint-hex" type="color" value="#C89B3C" class="w-11 h-9 rounded border border-[#DFD1B8] bg-white cursor-pointer" />
+        <button id="btn-use-sampled-for-new" type="button"
+                class="flex-1 text-xs font-semibold py-2 px-2.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">
+          Use Sampled Photo Color
+        </button>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-add-paint" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1]">Cancel</button>
+        <button id="btn-save-new-paint" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] text-white">Add Tube</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tune / Calibrate Tube Modal -->
+  <div id="tune-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-4 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 id="tune-paint-title" class="font-serif-title font-bold text-base truncate">Tune Paint</h3>
+        <button id="btn-close-tune" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1]">✕</button>
+      </div>
+      <p class="text-[11px] text-[#6E5D4F]">Sample a dab of this tube on white paper (with WB on) or pick its exact real-world color below.</p>
+      <div class="flex items-center gap-2">
+        <input id="tune-hex-input" type="color" class="w-12 h-10 rounded border border-[#DFD1B8] bg-white cursor-pointer" />
+        <button id="btn-tune-use-sampled" type="button"
+                class="flex-1 text-xs font-semibold py-2 px-2.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">
+          Use Sampled Photo Color
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-1">
+        <button id="btn-tune-reset" type="button" class="text-xs font-semibold text-[#7A1C1C] underline">Reset Default</button>
+        <div class="flex gap-2">
+          <button id="btn-tune-cancel" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1]">Cancel</button>
+          <button id="btn-tune-save" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] text-white">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Google Drive Auto-Sync Modal -->
+  <div id="drive-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="card w-full max-w-lg p-4 flex flex-col gap-3 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-serif-title font-bold text-base">Google Drive Auto-Sync</h3>
+        <button id="btn-close-drive" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1]">✕</button>
+      </div>
+      <p class="text-[11px] text-[#4A3D32]">
+        Connect your Google Apps Script Web App once to automatically save reference photos into your <strong>Reference Photos</strong> Drive folder and sync paints, pins, and Board recipes across devices.
+      </p>
+      <div class="flex flex-col gap-2">
+        <input id="drive-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+               class="w-full text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+        <input id="drive-key-input" type="password" placeholder="Optional Secret Sync Key (if set in script)"
+               class="w-full text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+      </div>
+      <details class="text-xs bg-[#EFE5D1]/70 border border-[#DFD1B8] rounded-xl p-2.5">
+        <summary class="font-semibold cursor-pointer">View / Copy Google Apps Script Code</summary>
+        <textarea id="apps-script-code" readonly rows="8"
+                  class="w-full mt-2 p-2 text-[10px] font-mono bg-white border border-[#DFD1B8] rounded-lg"></textarea>
+        <button id="btn-copy-script" type="button" class="mt-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#2D241E] text-white">
+          Copy Apps Script
+        </button>
+      </details>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span id="drive-modal-status" class="text-[11px] font-medium text-[#6E5D4F]">Not connected yet</span>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btn-copy-magic-link" type="button" title="Copy a 1-tap setup link for Stephanie's phone"
+                  class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8] text-[#2D241E]">
+            Copy Phone Setup Link
+          </button>
+          <button id="btn-sync-now" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">
+            Sync Now
+          </button>
+          <button id="btn-save-drive" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] hover:bg-[#5D1518] text-white">
+            Save &amp; Sync
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- How It Works Modal -->
   <div id="info-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-    <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="font-serif-title font-bold text-base">How StudioMix Works (v0.9)</h3>
-        <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1]">✕</button>
+    <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.2</span></h3>
+          <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
+        </div>
+        <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
       </div>
-      <div class="text-xs text-[#4A3D32] flex flex-col gap-2 leading-relaxed">
-        <p><strong>1. Subtractive Color Mixing:</strong> Uses subtractive pigment blending so blue + yellow produces realistic green instead of muddy gray.</p>
-        <p><strong>2. Your Checked Tubes Only:</strong> Switch to the <strong>Paints</strong> tab to check off the tubes you own. Toggle <strong>No Black</strong> to mix luminous shadows from blues &amp; earths instead of black.</p>
-        <p><strong>3. Fast Photo Sampling:</strong> Photos are cached cleanly in memory for smooth dragging. Use <strong>WB</strong> to calibrate indoor lighting, <strong>B&amp;W</strong> to inspect values while still sampling true colors, or <strong>Pin</strong> to tap and mark numbered spots.</p>
-        <p><strong>4. Named Board Recipes:</strong> Tap <strong>Save</strong> to name and pin recipes to your <strong>Board</strong> tab for multi-day painting sessions.</p>
+
+      <div class="flex flex-col gap-2 text-xs text-[#3F342B] leading-relaxed">
+
+        <!-- 1. Photo Sampler & Pins -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">1. Photo Sampler, Zoom &amp; Pins</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Import a reference photo, pinch to zoom, and drag to sample any color.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>Patch Size (3×3 / 9×9 / 17×17):</strong> Use <strong>3×3</strong> for tiny highlights or eyes, <strong>9×9</strong> for everyday smooth sampling, and <strong>17×17</strong> to average out canvas texture or grainy phone photos.</p>
+              <p><strong>Loupe &amp; Pan:</strong> Dragging pops up a 2.6× magnifying loupe above your finger so your thumb never blocks the spot. Pinch with two fingers (or tap <strong>Pan</strong>) to reach zoomed edges.</p>
+              <p><strong>Pin (Painting Map):</strong> Turn on <strong>Pin</strong> and tap key areas to drop numbered markers (1, 2, 3…). They save with the photo so you can tap back to the exact same spots across multi-day paintings.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 2. White Balance & B&W Value Checker -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">2. White Balance (WB) &amp; B&amp;W Value Checker</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Neutralize warm indoor lighting and check light-vs-dark values.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>When to use WB:</strong> Indoor lamps make photos look overly yellow or orange. Tap <strong>WB</strong>, then tap something white or neutral gray in the photo (like paper or a white plate) to pull true colors.</p>
+              <p><strong>Why B&amp;W helps:</strong> Bright colors trick the eye into painting shadows too light. Toggle <strong>B&amp;W</strong> to check pure light-vs-dark values—the eyedropper still samples the true underlying color.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 3. Pigment Physics & Units -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">3. Real Pigment Physics (% / Parts / Drops)</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Subtractive light math tuned for real pigment strength and dark undertones.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>Tinting Strength &amp; Tiny Touch:</strong> Potent tubes (Phthalo Blue/Green, Dioxazine Purple, Quin Magenta) overpower earth tones and whites in real life. StudioMix scales them down to realistic brushloads and uses <strong>1%–2% ("tiny touch")</strong> micro-dosing so you don't over-tint a pile.</p>
+              <p><strong>Dark Undertones:</strong> Dark transparent tubes look nearly black straight from the tube, but shift color when mixed with white. Our 2-point model accounts for that tint shift automatically.</p>
+              <p><strong>% vs. Parts / Drops:</strong> Switch to <strong>Parts</strong> for easy palette-knife piles (or <strong>Drops</strong> in Citadel mode for wet palettes).</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 4. Easel Controls -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">4. Easel Controls (No Black, Lock Value, Trio, Awake)</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Customize how recipes mix and keep your screen lit while painting.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>No Black:</strong> Excludes Ivory/Mars Black so shadows mix from Ultramarine, Burnt Umber, and Burnt Sienna—great for rich, luminous oil shadows that never look muddy.</p>
+              <p><strong>Lock Value:</strong> Prioritizes exact lightness over hue. In realistic painting, getting the value dead-on matters more than a tiny hue shift.</p>
+              <p><strong>Trio:</strong> Generates matching <strong>Highlight, Midtone &amp; Shadow</strong> mixes for the sampled color in one tap—ideal for blocking in form quickly.</p>
+              <p><strong>Awake:</strong> Prevents your phone/iPad from auto-locking when your hands have paint on them.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 5. Palette Knife Check & Quick-Nudge -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">5. Palette Knife Check &amp; Quick-Nudge</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Tap any swatch for full-screen matching, or nudge mixes if lighting shifts.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>Mid-Gray Swatch Surround:</strong> Framing swatches in neutral gray (#808080) stops white backgrounds from making colors look darker than they really are.</p>
+              <p><strong>Full-Screen Knife Check:</strong> Tap the <strong>Target</strong> or <strong>Predicted</strong> swatch to fill the whole screen with that color, then hold your palette knife right up to the glass to verify the physical match.</p>
+              <p><strong>Too Warm / Cool / Dark / Light:</strong> If your real pile looks slightly off under studio lighting, tap a nudge button and StudioMix automatically recalculates using your owned tubes.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 6. Opacity & Medium Warnings -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">6. Opacity Tags &amp; Medium-Specific Guides</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">● Opaque · ◐ Semi · ○ Transparent, plus automatic Oil/Watercolor/Acrylic tips.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>Chalky Shadow Tip (Oil):</strong> Flags when a dark mix leans heavily on opaque Titanium White, suggesting <strong>Titanium-Zinc White</strong> or a transparent glaze instead.</p>
+              <p><strong>Beyond Pigment Gamut:</strong> Phone screens emit light, so neon/glowing pixels can't always be replicated with physical paint. This alert lets you know you're already at the closest real-world mix.</p>
+              <p><strong>Watercolor &amp; Acrylic/Citadel:</strong> Watercolor automatically lightens with <strong>Water (Paper White)</strong> instead of opaque white; Acrylic and Citadel show a <strong>Wet|Dry</strong> darkening preview.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- 7. Inventory, Tune & Google Drive Sync -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">7. My Paints, Calibration (Tune) &amp; Drive Sync</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Check off owned tubes, calibrate real swatches, and sync photos to Google Drive.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>Tune &amp; + Add Paint:</strong> If a real tube looks warmer/cooler than its default swatch (or you buy a brand-new color), smear a dab on white paper, snap a photo with <strong>WB</strong> on, and tap <strong>Use Sampled Photo Color</strong> inside <strong>Tune</strong> or <strong>+ Add Paint</strong>.</p>
+              <p><strong>Google Drive &amp; 1-Tap Phone Setup:</strong> Every photo saves locally so refreshes never lose it, and backs up to your <strong>Reference Photos</strong> Drive folder when connected. Tap <strong>Drive → Copy Phone Setup Link</strong> to configure another phone or iPad in one tap.</p>
+            </div>
+          </details>
+        </div>
+
       </div>
-      <button id="btn-got-it" type="button" class="self-end text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#2D241E] text-white">Got It</button>
+
+      <button id="btn-got-it" type="button" class="self-end text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#2D241E] text-white">Got It</button>
     </div>
   </div>
 
-  <!-- Toast Message Box -->
-  <div id="toast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 bg-[#2D241E] text-[#FAF5EB] text-xs font-semibold px-4 py-2 rounded-full shadow-lg"></div>
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2D241E] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg pointer-events-none"></div>
 
   <script>
     // =========================================================================
-    // 1. PAINT CATALOGS (Oil, Acrylic, Watercolor, Citadel)
+    // 1. PAINT CATALOGS (Pigment Codes, Opacity O/S/T, Tinting Strength & Undertones)
     // =========================================================================
+    function mk(arr) {
+      return arr.map(([id, name, brand, hex, group, pigment, owned, opacity = 'O', strength = 1.0, tintHex = null]) => ({
+        id, name, brand, hex, group, pigment, owned: !!owned, opacity, strength, tintHex
+      }));
+    }
+
     const PAINT_CATALOGS = {
       oil: {
         label: 'Gamblin & Lukas Oil Palette',
-        paints: [
-          { id: 'oil_tw', brand: 'Gamblin', name: 'Titanium White', hex: '#F7F6F0', owned: true },
-          { id: 'oil_cyl', brand: 'Gamblin', name: 'Cadmium Yellow Light', hex: '#F4E033', owned: true },
-          { id: 'oil_cym', brand: 'Gamblin', name: 'Cadmium Yellow Medium', hex: '#E8B31D', owned: true },
-          { id: 'oil_yo', brand: 'Gamblin', name: 'Yellow Ochre', hex: '#C68F34', owned: false },
-          { id: 'oil_cr', brand: 'Gamblin', name: 'Cadmium Red Medium', hex: '#C82822', owned: true },
-          { id: 'oil_ac', brand: 'Gamblin', name: 'Alizarin Permanent', hex: '#7C1A2A', owned: false },
-          { id: 'oil_qm', brand: 'Lukas', name: 'Quinacridone Magenta', hex: '#A82665', owned: true },
-          { id: 'oil_ub', brand: 'Gamblin', name: 'Ultramarine Blue', hex: '#1F3A8A', owned: true },
-          { id: 'oil_pb', brand: 'Gamblin', name: 'Phthalo Blue', hex: '#0F4C81', owned: true },
-          { id: 'oil_cb', brand: 'Gamblin', name: 'Cerulean Blue Hue', hex: '#2E86AB', owned: false },
-          { id: 'oil_sg', brand: 'Gamblin', name: 'Sap Green', hex: '#4D6B2A', owned: false },
-          { id: 'oil_bs', brand: 'Gamblin', name: 'Burnt Sienna', hex: '#8A3B1E', owned: true },
-          { id: 'oil_bu', brand: 'Gamblin', name: 'Burnt Umber', hex: '#4A2C1D', owned: true },
-          { id: 'oil_ru', brand: 'Gamblin', name: 'Raw Umber', hex: '#4E4130', owned: false },
-          { id: 'oil_ib', brand: 'Gamblin', name: 'Ivory Black', hex: '#1E1E1C', owned: true }
-        ]
+        paints: mk([
+          ['o_g1980_tw', 'Titanium White', 'Gamblin 1980', '#F5F4EE', 'Whites', 'PW6', true, 'O', 1.0],
+          ['o_ga_tzw', 'Titanium-Zinc White', 'Gamblin Artist', '#F6F5F0', 'Whites', 'PW6/PW4', true, 'S', 0.65],
+          ['o_lk_208', 'Titanium White #208', 'Lukas Studio', '#F4F3ED', 'Whites', 'PW6/PW4', true, 'O', 0.95],
+          ['o_g1980_fw', 'Flake White Replacement', 'Gamblin 1980', '#F2EFE4', 'Whites', 'PW6', false, 'S', 0.7],
+          ['o_g1980_zw', 'Zinc White', 'Gamblin 1980', '#F7F8F5', 'Whites', 'PW4', false, 'T', 0.45],
+          ['o_g1980_ww', 'Warm White', 'Gamblin 1980', '#F3ECD8', 'Whites', 'PW6/PY42', false, 'O', 0.95],
+
+          ['o_g1980_cyl', 'Cadmium Yellow Light', 'Gamblin 1980', '#F7E02A', 'Yellows & Oranges', 'PY35', true, 'O', 1.2],
+          ['o_g1980_cym', 'Cadmium Yellow Medium', 'Gamblin 1980', '#F6B81A', 'Yellows & Oranges', 'PY35', true, 'O', 1.25],
+          ['o_lk_210', 'Lemon Yellow #210', 'Lukas Studio', '#F5E838', 'Yellows & Oranges', 'PY3', true, 'S', 1.1],
+          ['o_g1980_hy', 'Hansa Yellow Light', 'Gamblin 1980', '#F7E336', 'Yellows & Oranges', 'PY3', false, 'S', 1.2],
+          ['o_g1980_hym', 'Hansa Yellow Medium', 'Gamblin 1980', '#F6C623', 'Yellows & Oranges', 'PY74', false, 'S', 1.3],
+          ['o_g1980_nyh', 'Naples Yellow Hue', 'Gamblin 1980', '#ECCB7C', 'Yellows & Oranges', 'PW6/PY42', false, 'O', 0.85],
+          ['o_g1980_iy', 'Indian Yellow', 'Gamblin 1980', '#D98C12', 'Yellows & Oranges', 'PY83', false, 'T', 1.8, '#F6C84C'],
+          ['o_g1980_co', 'Cadmium Orange', 'Gamblin 1980', '#EB611B', 'Yellows & Oranges', 'PO20', false, 'O', 1.5],
+          ['o_g1980_po', 'Permanent Orange', 'Gamblin 1980', '#E85A19', 'Yellows & Oranges', 'PO73', false, 'S', 1.6],
+
+          ['o_ga_ns', 'Naphthol Scarlet', 'Gamblin Artist', '#D92E20', 'Reds & Magentas', 'PR188', true, 'S', 1.7],
+          ['o_g1980_crm', 'Cadmium Red Medium', 'Gamblin 1980', '#C92522', 'Reds & Magentas', 'PR108', true, 'O', 1.6],
+          ['o_g1980_qm', 'Quinacridone Magenta', 'Gamblin 1980', '#96194E', 'Reds & Magentas', 'PR122', true, 'T', 2.8, '#DF6C9E'],
+          ['o_lk_250', 'Magenta #250', 'Lukas Studio', '#9E1B54', 'Reds & Magentas', 'PR122', true, 'T', 2.6, '#E274A4'],
+          ['o_g1980_crl', 'Cadmium Red Light', 'Gamblin 1980', '#DE3522', 'Reds & Magentas', 'PR108', false, 'O', 1.5],
+          ['o_g1980_ac', 'Alizarin Crimson', 'Gamblin 1980', '#6E1320', 'Reds & Magentas', 'PR83', false, 'T', 2.2, '#C8566D'],
+          ['o_g1980_ap', 'Alizarin Permanent', 'Gamblin 1980', '#791423', 'Reds & Magentas', 'PR177', false, 'T', 2.2, '#CE5A70'],
+          ['o_g1980_vr', 'Venetian Red', 'Gamblin 1980', '#8F3227', 'Reds & Magentas', 'PR101', false, 'O', 1.4],
+          ['o_g1980_qr', 'Quinacridone Red', 'Gamblin 1980', '#BA1E3F', 'Reds & Magentas', 'PV19', false, 'T', 2.4, '#EA7692'],
+
+          ['o_g1980_dp', 'Dioxazine Purple', 'Gamblin 1980', '#2B163A', 'Purples & Blues', 'PV23', true, 'T', 4.0, '#7D58A6'],
+          ['o_g1980_ub', 'Ultramarine Blue', 'Gamblin 1980', '#1E2C7E', 'Purples & Blues', 'PB29', true, 'T', 1.7, '#5874D1'],
+          ['o_g1980_pb', 'Phthalo Blue', 'Gamblin 1980', '#0F2557', 'Purples & Blues', 'PB15:3', true, 'T', 4.2, '#2B77C7'],
+          ['o_lk_320', 'Cyan Blue #320', 'Lukas Studio', '#13579C', 'Purples & Blues', 'PB15:3/PW6', true, 'S', 2.2, '#4FA3DE'],
+          ['o_g1980_cbh', 'Cerulean Blue Hue', 'Gamblin 1980', '#2E79B5', 'Purples & Blues', 'PB15:3/PW6', false, 'O', 1.1],
+          ['o_g1980_cob', 'Cobalt Blue', 'Gamblin 1980', '#204CA3', 'Purples & Blues', 'PB28', false, 'S', 1.2],
+          ['o_g1980_prb', 'Prussian Blue', 'Gamblin 1980', '#10223B', 'Purples & Blues', 'PB27', false, 'T', 3.6, '#366996'],
+          ['o_g1980_uv', 'Ultramarine Violet', 'Gamblin 1980', '#4A3378', 'Purples & Blues', 'PV15', false, 'T', 1.1],
+          ['o_g1980_mv', 'Manganese Violet', 'Gamblin 1980', '#5E346E', 'Purples & Blues', 'PV16', false, 'S', 1.1],
+          ['o_g1980_kb', 'Kings Blue', 'Gamblin 1980', '#6E95CE', 'Purples & Blues', 'PB29/PW6', false, 'O', 0.9],
+
+          ['o_g1980_tq', 'Turquoise', 'Gamblin 1980', '#137E87', 'Teals & Greens', 'PB15:3/PG7/PW6', true, 'S', 2.0, '#4AB6BE'],
+          ['o_g1980_pgl', 'Permanent Green Light', 'Gamblin 1980', '#3BA33A', 'Teals & Greens', 'PY3/PG7', true, 'O', 1.5],
+          ['o_g1980_pg', 'Phthalo Green', 'Gamblin 1980', '#0B4730', 'Teals & Greens', 'PG7', true, 'T', 4.2, '#2B9A6E'],
+          ['o_g1980_ct', 'Cobalt Teal', 'Gamblin 1980', '#22A8AD', 'Teals & Greens', 'PG50', false, 'O', 1.1],
+          ['o_g1980_vir', 'Viridian', 'Gamblin 1980', '#1B614B', 'Teals & Greens', 'PG18', false, 'T', 1.3, '#4E9E84'],
+          ['o_g1980_sap', 'Sap Green', 'Gamblin 1980', '#365222', 'Teals & Greens', 'PY110/PG7', false, 'T', 1.8, '#7A9946'],
+          ['o_g1980_cog', 'Chromium Oxide Green', 'Gamblin 1980', '#4F6E42', 'Teals & Greens', 'PG17', false, 'O', 1.3],
+          ['o_g1980_te', 'Terre Verte', 'Gamblin 1980', '#5B6B53', 'Teals & Greens', 'PG23', false, 'T', 0.7],
+
+          ['o_g1980_bs', 'Burnt Sienna', 'Gamblin 1980', '#7B341E', 'Earths & Browns', 'PBr7', true, 'T', 1.3, '#C27457'],
+          ['o_lk_309', 'Burnt Sienna #309', 'Lukas Studio', '#823822', 'Earths & Browns', 'PR101/PBk7', true, 'S', 1.3, '#C67A5E'],
+          ['o_g1980_bu', 'Burnt Umber', 'Gamblin 1980', '#3D271D', 'Earths & Browns', 'PBr7', true, 'T', 1.5, '#8A7062'],
+          ['o_g1980_yo', 'Yellow Ochre', 'Gamblin 1980', '#C49133', 'Earths & Browns', 'PY42', false, 'O', 1.0],
+          ['o_g1980_rs', 'Raw Sienna', 'Gamblin 1980', '#9E682B', 'Earths & Browns', 'PBr7', false, 'T', 1.0, '#D4A566'],
+          ['o_g1980_ru', 'Raw Umber', 'Gamblin 1980', '#453A2B', 'Earths & Browns', 'PBr7', false, 'T', 1.3, '#8D8472'],
+          ['o_g1980_tro', 'Transparent Red Oxide', 'Gamblin 1980', '#6E2719', 'Earths & Browns', 'PR101', false, 'T', 1.8, '#BD6D57'],
+          ['o_g1980_ir', 'Indian Red', 'Gamblin 1980', '#702A28', 'Earths & Browns', 'PR101', false, 'O', 1.7],
+
+          ['o_g1980_mb', 'Mars Black', 'Gamblin 1980', '#1C1C1B', 'Grays & Blacks', 'PBk11', true, 'O', 2.2],
+          ['o_lk_382', 'Ivory Black #382', 'Lukas Studio', '#21201E', 'Grays & Blacks', 'PBk9', true, 'S', 1.8],
+          ['o_g1980_ib', 'Ivory Black', 'Gamblin 1980', '#201F1D', 'Grays & Blacks', 'PBk9', false, 'S', 1.8],
+          ['o_g1980_pgy', "Payne's Gray", 'Gamblin 1980', '#27313D', 'Grays & Blacks', 'PB29/PBk9', false, 'S', 2.0, '#627385'],
+          ['o_g1980_cg', 'Chromatic Black', 'Gamblin 1980', '#1D1D20', 'Grays & Blacks', 'PB29/PR101', false, 'T', 1.9],
+          ['o_g1980_pg5', 'Portland Gray Medium', 'Gamblin 1980', '#7F7E7A', 'Grays & Blacks', 'PW6/PBk9', false, 'O', 1.0]
+        ])
       },
+
       acrylic: {
-        label: 'Liquitex Acrylic Palette',
-        paints: [
-          { id: 'ac_tw', brand: 'Liquitex', name: 'Titanium White', hex: '#F6F6F2', owned: true },
-          { id: 'ac_cy', brand: 'Liquitex', name: 'Cadmium Yellow Medium', hex: '#F0B71E', owned: true },
-          { id: 'ac_yo', brand: 'Liquitex', name: 'Yellow Oxide', hex: '#C49038', owned: true },
-          { id: 'ac_nr', brand: 'Liquitex', name: 'Naphthol Crimson', hex: '#BD2428', owned: true },
-          { id: 'ac_ub', brand: 'Liquitex', name: 'Ultramarine Blue', hex: '#203E8A', owned: true },
-          { id: 'ac_pb', brand: 'Liquitex', name: 'Phthalocyanine Blue', hex: '#10497D', owned: true },
-          { id: 'ac_hg', brand: 'Liquitex', name: 'Hooker’s Green', hex: '#2F5E36', owned: true },
-          { id: 'ac_bu', brand: 'Liquitex', name: 'Burnt Umber', hex: '#4E3122', owned: true },
-          { id: 'ac_mb', brand: 'Liquitex', name: 'Mars Black', hex: '#1C1C1B', owned: true }
-        ]
+        label: 'Liquitex, Golden & W&N Acrylics',
+        paints: mk([
+          ['a_liq_tw', 'Titanium White', 'Liquitex', '#F5F5F0', 'Whites', 'PW6', true, 'O', 1.0],
+          ['a_gld_tw', 'Titanium White', 'Golden', '#F6F5F1', 'Whites', 'PW6', false, 'O', 1.0],
+          ['a_gld_zw', 'Zinc White', 'Golden', '#F7F8F6', 'Whites', 'PW4', false, 'T', 0.45],
+          ['a_liq_cyl', 'Cadmium Yellow Light', 'Liquitex', '#F7DF2C', 'Yellows & Oranges', 'PY35', true, 'O', 1.2],
+          ['a_liq_cym', 'Cadmium Yellow Medium', 'Liquitex', '#F6B81A', 'Yellows & Oranges', 'PY35', true, 'O', 1.25],
+          ['a_gld_hym', 'Hansa Yellow Medium', 'Golden', '#F5C922', 'Yellows & Oranges', 'PY74', false, 'S', 1.3],
+          ['a_liq_co', 'Cadmium Orange', 'Liquitex', '#EB601A', 'Yellows & Oranges', 'PO20', false, 'O', 1.5],
+          ['a_liq_nrl', 'Naphthol Crimson', 'Liquitex', '#C11E2B', 'Reds & Magentas', 'PR112', true, 'S', 1.7],
+          ['a_liq_qm', 'Quinacridone Magenta', 'Liquitex', '#981A52', 'Reds & Magentas', 'PR122', true, 'T', 2.7, '#DF6FA0'],
+          ['a_gld_pr', 'Pyrrole Red', 'Golden', '#CC2420', 'Reds & Magentas', 'PR254', false, 'O', 1.8],
+          ['a_liq_ac', 'Alizarin Crimson Hue', 'Liquitex', '#6F1422', 'Reds & Magentas', 'PR177', false, 'T', 2.2, '#C85870'],
+          ['a_liq_dp', 'Dioxazine Purple', 'Liquitex', '#2A163B', 'Purples & Blues', 'PV23', true, 'T', 3.8, '#7A56A3'],
+          ['a_liq_ub', 'Ultramarine Blue', 'Liquitex', '#1F2E80', 'Purples & Blues', 'PB29', true, 'T', 1.7, '#5875D2'],
+          ['a_liq_pb', 'Phthalo Blue (Green Shade)', 'Liquitex', '#102659', 'Purples & Blues', 'PB15:3', true, 'T', 4.0, '#2C7AC9'],
+          ['a_gld_cb', 'Cerulean Blue Chromium', 'Golden', '#2B79B6', 'Purples & Blues', 'PB36', false, 'O', 1.1],
+          ['a_gld_ct', 'Cobalt Teal', 'Golden', '#23A9AE', 'Teals & Greens', 'PG50', false, 'O', 1.1],
+          ['a_liq_pg', 'Phthalo Green', 'Liquitex', '#0C4932', 'Teals & Greens', 'PG7', true, 'T', 4.0, '#2E9B70'],
+          ['a_liq_hg', 'Hookers Green', 'Liquitex', '#264F2C', 'Teals & Greens', 'PG7/PY42', false, 'T', 1.8],
+          ['a_wn_sap', 'Sap Green', 'Winsor & Newton', '#375424', 'Teals & Greens', 'PG7/PY110', false, 'T', 1.7],
+          ['a_liq_yo', 'Yellow Ochre', 'Liquitex', '#C59234', 'Earths & Browns', 'PY42', true, 'O', 1.0],
+          ['a_liq_bs', 'Burnt Sienna', 'Liquitex', '#7C351F', 'Earths & Browns', 'PBr7', true, 'T', 1.3, '#C27457'],
+          ['a_liq_bu', 'Burnt Umber', 'Liquitex', '#3E281E', 'Earths & Browns', 'PBr7', true, 'T', 1.5, '#8A7062'],
+          ['a_gld_ru', 'Raw Umber', 'Golden', '#463B2C', 'Earths & Browns', 'PBr7', false, 'T', 1.3],
+          ['a_liq_mb', 'Mars Black', 'Liquitex', '#1B1B1B', 'Grays & Blacks', 'PBk11', true, 'O', 2.2],
+          ['a_gld_pg', "Payne's Gray", 'Golden', '#28323E', 'Grays & Blacks', 'PB29/PBk7', false, 'S', 2.0]
+        ])
       },
+
       watercolor: {
-        label: 'Daniel Smith Watercolor Palette',
-        paints: [
-          { id: 'wc_tw', brand: 'Daniel Smith', name: 'Titanium White', hex: '#F8F7F2', owned: true },
-          { id: 'wc_hy', brand: 'Daniel Smith', name: 'Hansa Yellow Medium', hex: '#F2CA27', owned: true },
-          { id: 'wc_yo', brand: 'Daniel Smith', name: 'Yellow Ochre', hex: '#C89235', owned: true },
-          { id: 'wc_qr', brand: 'Daniel Smith', name: 'Quinacridone Rose', hex: '#B8295E', owned: true },
-          { id: 'wc_fu', brand: 'Daniel Smith', name: 'French Ultramarine', hex: '#25428E', owned: true },
-          { id: 'wc_pg', brand: 'Daniel Smith', name: 'Phthalo Green BS', hex: '#145E48', owned: true },
-          { id: 'wc_bs', brand: 'Daniel Smith', name: 'Burnt Sienna', hex: '#8E3E22', owned: true },
-          { id: 'wc_bu', brand: 'Daniel Smith', name: 'Burnt Umber', hex: '#4E3224', owned: true }
-        ]
+        label: 'Daniel Smith, W&N & Schmincke Watercolors',
+        paints: mk([
+          ['w_ds_cw', 'Chinese White', 'Daniel Smith', '#F6F5F0', 'Whites', 'PW4', false, 'S', 0.5],
+          ['w_ds_hyl', 'Hansa Yellow Light', 'Daniel Smith', '#F7E336', 'Yellows & Oranges', 'PY3', true, 'T', 1.2],
+          ['w_ds_hym', 'Hansa Yellow Medium', 'Daniel Smith', '#F5C422', 'Yellows & Oranges', 'PY97', true, 'T', 1.3],
+          ['w_ds_ny', 'New Gamboge', 'Daniel Smith', '#E5A31A', 'Yellows & Oranges', 'PY97/PY110', false, 'T', 1.5],
+          ['w_ds_ps', 'Pyrrol Scarlet', 'Daniel Smith', '#DC3122', 'Reds & Magentas', 'PR255', true, 'S', 1.7],
+          ['w_ds_qr', 'Quinacridone Rose', 'Daniel Smith', '#B82158', 'Reds & Magentas', 'PV19', true, 'T', 2.4, '#EB7EA6'],
+          ['w_wn_pac', 'Permanent Alizarin Crimson', 'Winsor & Newton', '#7A1628', 'Reds & Magentas', 'PR206', false, 'T', 2.2, '#CE5D74'],
+          ['w_ds_fu', 'French Ultramarine', 'Daniel Smith', '#1E3085', 'Purples & Blues', 'PB29', true, 'T', 1.7, '#5E7AD4'],
+          ['w_ds_pb', 'Phthalo Blue (GS)', 'Daniel Smith', '#0E295E', 'Purples & Blues', 'PB15:3', true, 'T', 3.8, '#307ECC'],
+          ['w_ds_cb', 'Cerulean Blue Chromium', 'Daniel Smith', '#2D7BB8', 'Purples & Blues', 'PB36', true, 'S', 1.1],
+          ['w_ds_ind', 'Indigo', 'Daniel Smith', '#1D293D', 'Purples & Blues', 'PB60/PBk6', false, 'S', 2.5, '#596C8A'],
+          ['w_sch_dv', 'Dioxazine Violet', 'Schmincke', '#2E1842', 'Purples & Blues', 'PV23', false, 'T', 3.5, '#805CA8'],
+          ['w_ds_pg', 'Phthalo Green (BS)', 'Daniel Smith', '#0B4C34', 'Teals & Greens', 'PG7', true, 'T', 3.8, '#2FA075'],
+          ['w_ds_sg', 'Sap Green', 'Daniel Smith', '#3A5925', 'Teals & Greens', 'PO48/PG7', true, 'T', 1.6],
+          ['w_ds_ct', 'Cobalt Teal Blue', 'Daniel Smith', '#28AEB2', 'Teals & Greens', 'PG50', false, 'S', 1.1],
+          ['w_ds_yo', 'Yellow Ochre', 'Daniel Smith', '#C69436', 'Earths & Browns', 'PY43', true, 'S', 1.0],
+          ['w_ds_rs', 'Raw Sienna', 'Daniel Smith', '#A46D2E', 'Earths & Browns', 'PBr7', false, 'T', 1.0],
+          ['w_ds_bs', 'Burnt Sienna', 'Daniel Smith', '#803821', 'Earths & Browns', 'PBr7', true, 'T', 1.3, '#C77A5D'],
+          ['w_ds_bu', 'Burnt Umber', 'Daniel Smith', '#422B20', 'Earths & Browns', 'PBr7', true, 'T', 1.5, '#8E7466'],
+          ['w_ds_ru', 'Raw Umber', 'Daniel Smith', '#4B4030', 'Earths & Browns', 'PBr7', false, 'T', 1.3],
+          ['w_ds_pgy', "Payne's Gray", 'Daniel Smith', '#293440', 'Grays & Blacks', 'PB29/PBk9', true, 'S', 2.0, '#66788C'],
+          ['w_ds_nt', 'Neutral Tint', 'Daniel Smith', '#27262A', 'Grays & Blacks', 'PBk6/PV19', false, 'T', 2.2]
+        ])
       },
+
       citadel: {
-        label: 'Citadel Miniature Paints',
-        paints: [
-          { id: 'ct_cw', brand: 'Citadel', name: 'Corax White', hex: '#EFEFE8', owned: true },
-          { id: 'ct_ay', brand: 'Citadel', name: 'Averland Sunset', hex: '#DDA226', owned: true },
-          { id: 'ct_mr', brand: 'Citadel', name: 'Mephiston Red', hex: '#9A1D22', owned: true },
-          { id: 'ct_mb', brand: 'Citadel', name: 'Macragge Blue', hex: '#1E467A', owned: true },
-          { id: 'ct_cg', brand: 'Citadel', name: 'Caliban Green', hex: '#184A32', owned: true },
-          { id: 'ct_mh', brand: 'Citadel', name: 'Mournfang Brown', hex: '#633720', owned: true },
-          { id: 'ct_ab', brand: 'Citadel', name: 'Abaddon Black', hex: '#1A1A1B', owned: true }
-        ]
+        label: 'Citadel, Vallejo & Army Painter',
+        paints: mk([
+          ['c_corax', 'Corax White', 'Citadel', '#EFEFED', 'Whites', 'Base', true, 'O', 1.0],
+          ['c_wscar', 'White Scar', 'Citadel', '#F7F7F7', 'Whites', 'Layer', true, 'O', 1.0],
+          ['c_wbone', 'Wraithbone', 'Citadel', '#DFD8C4', 'Whites', 'Base', true, 'O', 0.95],
+          ['c_aver', 'Averland Sunset', 'Citadel', '#E2A61E', 'Yellows & Oranges', 'Base', true, 'O', 1.2],
+          ['c_yriel', 'Yriel Yellow', 'Citadel', '#F5CF1E', 'Yellows & Oranges', 'Layer', true, 'O', 1.2],
+          ['c_joka', 'Jokaero Orange', 'Citadel', '#DF5424', 'Yellows & Oranges', 'Base', false, 'O', 1.4],
+          ['c_meph', 'Mephiston Red', 'Citadel', '#991B1E', 'Reds & Magentas', 'Base', true, 'O', 1.6],
+          ['c_khorne', 'Khorne Red', 'Citadel', '#66141A', 'Reds & Magentas', 'Base', true, 'O', 1.6],
+          ['c_evil', 'Evil Sunz Scarlet', 'Citadel', '#C62420', 'Reds & Magentas', 'Layer', false, 'O', 1.5],
+          ['c_scream', 'Screamer Pink', 'Citadel', '#7B1A43', 'Reds & Magentas', 'Base', true, 'O', 1.8],
+          ['c_nag', 'Naggaroth Night', 'Citadel', '#3A284C', 'Purples & Blues', 'Base', true, 'O', 1.8],
+          ['c_macr', 'Macragge Blue', 'Citadel', '#1C3E73', 'Purples & Blues', 'Base', true, 'O', 1.6],
+          ['c_kantor', 'Kantor Blue', 'Citadel', '#14264A', 'Purples & Blues', 'Base', false, 'O', 1.8],
+          ['c_calgar', 'Calgar Blue', 'Citadel', '#3D6FA8', 'Purples & Blues', 'Layer', false, 'O', 1.2],
+          ['c_tsons', 'Thousand Sons Blue', 'Citadel', '#165F7D', 'Teals & Greens', 'Base', true, 'O', 1.6],
+          ['c_waaagh', 'Waaagh! Flesh', 'Citadel', '#264A36', 'Teals & Greens', 'Base', true, 'O', 1.6],
+          ['c_caliban', 'Caliban Green', 'Citadel', '#123A24', 'Teals & Greens', 'Base', true, 'O', 1.8],
+          ['c_moot', 'Moot Green', 'Citadel', '#53A834', 'Teals & Greens', 'Layer', false, 'O', 1.3],
+          ['c_mourn', 'Mournfang Brown', 'Citadel', '#66341D', 'Earths & Browns', 'Base', true, 'O', 1.4],
+          ['c_rhinox', 'Rhinox Hide', 'Citadel', '#3D261E', 'Earths & Browns', 'Base', true, 'O', 1.6],
+          ['c_zandri', 'Zandri Dust', 'Citadel', '#9D8E62', 'Earths & Browns', 'Base', true, 'O', 1.0],
+          ['c_bugman', "Bugman's Glow", 'Citadel', '#864C42', 'Earths & Browns', 'Base', false, 'O', 1.2],
+          ['c_abaddon', 'Abaddon Black', 'Citadel', '#18191B', 'Grays & Blacks', 'Base', true, 'O', 2.2],
+          ['c_mech', 'Mechanicus Standard Grey', 'Citadel', '#464C4F', 'Grays & Blacks', 'Base', true, 'O', 1.3],
+          ['v_deadw', 'Dead White', 'Vallejo', '#F7F7F5', 'Whites', 'Game Color', false, 'O', 1.0],
+          ['v_bloody', 'Bloody Red', 'Vallejo', '#BD2025', 'Reds & Magentas', 'Game Color', false, 'O', 1.6],
+          ['ap_mattb', 'Matt Black', 'Army Painter', '#1A1A1A', 'Grays & Blacks', 'Warpaints', false, 'O', 2.2]
+        ])
       }
     };
+
+    const WATER_DILUTION_PAINT = {
+      id: '__water_paper__',
+      name: 'Water (Paper White)',
+      brand: 'Dilution',
+      hex: '#FAF7F0',
+      group: 'Whites',
+      pigment: 'H2O',
+      owned: true,
+      opacity: 'T',
+      strength: 0.75,
+      isWater: true
+    };
+
+    const COLOR_GROUPS = [
+      'Whites',
+      'Yellows & Oranges',
+      'Reds & Magentas',
+      'Purples & Blues',
+      'Teals & Greens',
+      'Earths & Browns',
+      'Grays & Blacks'
+    ];
+
+    const AUTO_PIGMENT_HINTS = [
+      { re: /titanium.*white|white/i, hex: '#F5F4EE', group: 'Whites', opacity: 'O' },
+      { re: /lemon|hansa.*light|cad.*yellow.*light/i, hex: '#F7E02A', group: 'Yellows & Oranges', opacity: 'O' },
+      { re: /yellow.*ochre|ochre/i, hex: '#C49133', group: 'Earths & Browns', opacity: 'O' },
+      { re: /naples/i, hex: '#ECCB7C', group: 'Yellows & Oranges', opacity: 'O' },
+      { re: /yellow/i, hex: '#F6B81A', group: 'Yellows & Oranges', opacity: 'O' },
+      { re: /orange/i, hex: '#EB611B', group: 'Yellows & Oranges', opacity: 'O' },
+      { re: /alizarin|crimson/i, hex: '#751524', group: 'Reds & Magentas', opacity: 'T' },
+      { re: /magenta|rose|quinacridone/i, hex: '#981A52', group: 'Reds & Magentas', opacity: 'T' },
+      { re: /scarlet|vermilion|red/i, hex: '#C92522', group: 'Reds & Magentas', opacity: 'O' },
+      { re: /dioxazine|purple|violet/i, hex: '#341A4A', group: 'Purples & Blues', opacity: 'T' },
+      { re: /cerulean/i, hex: '#2E79B5', group: 'Purples & Blues', opacity: 'O' },
+      { re: /cobalt.*blue/i, hex: '#204CA3', group: 'Purples & Blues', opacity: 'S' },
+      { re: /phthalo.*blue|prussian/i, hex: '#0F2557', group: 'Purples & Blues', opacity: 'T' },
+      { re: /ultramarine|blue/i, hex: '#1E2C7E', group: 'Purples & Blues', opacity: 'T' },
+      { re: /teal|turquoise/i, hex: '#188A91', group: 'Teals & Greens', opacity: 'S' },
+      { re: /sap.*green|olive/i, hex: '#385423', group: 'Teals & Greens', opacity: 'T' },
+      { re: /viridian|phthalo.*green/i, hex: '#0E4C34', group: 'Teals & Greens', opacity: 'T' },
+      { re: /green/i, hex: '#348838', group: 'Teals & Greens', opacity: 'O' },
+      { re: /raw.*sienna/i, hex: '#9E682B', group: 'Earths & Browns', opacity: 'T' },
+      { re: /burnt.*sienna/i, hex: '#7B341E', group: 'Earths & Browns', opacity: 'T' },
+      { re: /raw.*umber/i, hex: '#453A2B', group: 'Earths & Browns', opacity: 'T' },
+      { re: /burnt.*umber|umber|brown/i, hex: '#3D271D', group: 'Earths & Browns', opacity: 'T' },
+      { re: /payne|gray|grey/i, hex: '#37414D', group: 'Grays & Blacks', opacity: 'S' },
+      { re: /black/i, hex: '#1D1D1C', group: 'Grays & Blacks', opacity: 'O' }
+    ];
 
     // =========================================================================
     // 2. STATE & STORAGE
     // =========================================================================
+    function safeJsonParse(str, fallback) {
+      try { return str ? JSON.parse(str) : fallback; } catch { return fallback; }
+    }
+
     let currentMedium = localStorage.getItem('studiomix_medium') || 'oil';
+    if (!PAINT_CATALOGS[currentMedium]) currentMedium = 'oil';
     let recipeUnitMode = localStorage.getItem('studiomix_unit_mode') || 'pct';
-    let samplePatchSize = parseInt(localStorage.getItem('studiomix_patch_size') || '3', 10);
+    let samplePatchSize = parseInt(localStorage.getItem('studiomix_patch_size') || '9', 10) || 9;
     let avoidBlack = localStorage.getItem('studiomix_avoid_black') === 'true';
-    let activeBrandFilter = 'ALL';
-    let customPaintsByMedium = safeJsonParse(localStorage.getItem('studiomix_custom_paints'), {});
+    let lockValueMode = localStorage.getItem('studiomix_lock_value') === 'true';
+    let customPaintsByMedium = safeJsonParse(localStorage.getItem('studiomix_custom_paints'), { oil: [], acrylic: [], watercolor: [], citadel: [] });
     let ownedOverrides = safeJsonParse(localStorage.getItem('studiomix_owned_overrides'), {});
+    let calibratedHexOverrides = safeJsonParse(localStorage.getItem('studiomix_hex_overrides'), {});
     let savedBoard = safeJsonParse(localStorage.getItem('studiomix_saved_board'), []);
+    let pinsByPhoto = safeJsonParse(localStorage.getItem('studiomix_photo_pins'), {});
+    let driveSyncUrl = localStorage.getItem('studiomix_drive_url') || '';
+    let driveSyncKey = localStorage.getItem('studiomix_drive_key') || '';
+    let activePhotoId = localStorage.getItem('studiomix_active_photo_id') || '';
 
     let targetRgb = { r: 50, g: 61, b: 70 };
-    let currentRecipe = [];
+    let baseSampledRgb = { r: 50, g: 61, b: 70 };
+    let hasQuickNudge = false;
     let lastPredictedHex = '#303E45';
-    let wbMultiplier = { r: 1, g: 1, b: 1 };
+    let currentRecipe = [];
+    let loadedImg = null;
+    let activePhotoName = '';
+    let viewZoom = 1;
+    let viewPan = { x: 0, y: 0 };
+    let isPanMode = false;
+    let samplePin = { nx: 0.5, ny: 0.48 };
+    let photoPins = [];
     let isWbMode = false;
+    let wbMultiplier = { r: 1, g: 1, b: 1 };
     let isGrayscaleView = false;
     let isPinMode = false;
-    let photoPins = [];
-    let loadedImg = null;
     let cachedPhotoBuffer = null;
-    let viewZoom = 1;
-    let samplePin = { nx: 0.5, ny: 0.5 };
     let clearBoardArmed = false;
+    let savedPhotos = [];
+    let stateSyncTimer = null;
+    let showValueTrio = false;
+    let tipDismissedForHex = '';
+    let wakeLockSentinel = null;
+    let isWakeLockOn = false;
+    let isDraggingSample = false;
+    let loupeScreenPos = null;
+    let dragRafPending = false;
+    let pendingPointerEvent = null;
+    let activeBrandFilter = 'ALL';
+    let ownedOnlyFilter = false;
+    let openBuckets = new Set(['Whites', 'Yellows & Oranges']);
+    let calibratingPaint = null;
+    let knifeModeShowing = 'target';
 
-    function safeJsonParse(raw, fallback) {
-      try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    function persistAllState(pushCloud = true) {
+      try {
+        localStorage.setItem('studiomix_medium', currentMedium);
+        localStorage.setItem('studiomix_unit_mode', recipeUnitMode);
+        localStorage.setItem('studiomix_patch_size', String(samplePatchSize));
+        localStorage.setItem('studiomix_avoid_black', String(avoidBlack));
+        localStorage.setItem('studiomix_lock_value', String(lockValueMode));
+        localStorage.setItem('studiomix_custom_paints', JSON.stringify(customPaintsByMedium));
+        localStorage.setItem('studiomix_owned_overrides', JSON.stringify(ownedOverrides));
+        localStorage.setItem('studiomix_hex_overrides', JSON.stringify(calibratedHexOverrides));
+        localStorage.setItem('studiomix_saved_board', JSON.stringify(savedBoard));
+        localStorage.setItem('studiomix_photo_pins', JSON.stringify(pinsByPhoto));
+        localStorage.setItem('studiomix_active_photo_id', activePhotoId || '');
+      } catch {}
+      if (pushCloud && driveSyncUrl) {
+        clearTimeout(stateSyncTimer);
+        stateSyncTimer = setTimeout(() => pushStateToDrive(), 1500);
+      }
     }
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2400);
-    }
-
-    function getCatalogForMedium(medium = currentMedium) {
-      const base = (PAINT_CATALOGS[medium] || PAINT_CATALOGS.oil).paints;
-      const custom = customPaintsByMedium[medium] || [];
+    function getCatalogForMedium(med = currentMedium) {
+      const base = (PAINT_CATALOGS[med] || PAINT_CATALOGS.oil).paints;
+      const custom = customPaintsByMedium[med] || [];
       return [...base, ...custom].map(p => ({
         ...p,
-        owned: ownedOverrides[p.id] !== undefined ? ownedOverrides[p.id] : p.owned
+        owned: ownedOverrides.hasOwnProperty(p.id) ? !!ownedOverrides[p.id] : !!p.owned,
+        hex: calibratedHexOverrides[p.id] || p.hex,
+        isTuned: !!calibratedHexOverrides[p.id],
+        isCustom: custom.some(c => c.id === p.id)
       }));
     }
 
-    function persistAllState() {
-      localStorage.setItem('studiomix_medium', currentMedium);
-      localStorage.setItem('studiomix_unit_mode', recipeUnitMode);
-      localStorage.setItem('studiomix_patch_size', String(samplePatchSize));
-      localStorage.setItem('studiomix_avoid_black', String(avoidBlack));
-      localStorage.setItem('studiomix_custom_paints', JSON.stringify(customPaintsByMedium));
-      localStorage.setItem('studiomix_owned_overrides', JSON.stringify(ownedOverrides));
-      localStorage.setItem('studiomix_saved_board', JSON.stringify(savedBoard));
-    }
-
-    // =========================================================================
-    // 3. COLOR & SUBTRACTIVE MIXING MATH
-    // =========================================================================
     function hexToRgb(hex) {
-      const h = hex.replace('#', '');
-      return {
-        r: parseInt(h.slice(0, 2), 16),
-        g: parseInt(h.slice(2, 4), 16),
-        b: parseInt(h.slice(4, 6), 16)
-      };
+      const h = (hex || '#808080').replace('#', '');
+      const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16) || 0;
+      return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
     }
 
     function rgbToHex(r, g, b) {
@@ -441,95 +933,720 @@
       return `#${c(r)}${c(g)}${c(b)}`.toUpperCase();
     }
 
-    // Subtractive pigment blend (weighted geometric mean in normalized reflectance space)
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function drawFallbackPaletteLogo(cvs) {
+      if (!cvs) return;
+      const c = cvs.getContext('2d');
+      c.fillStyle = '#EFE5D1';
+      c.fillRect(0, 0, 80, 80);
+      c.fillStyle = '#7A1C1C';
+      c.beginPath(); c.arc(40, 40, 28, 0, Math.PI * 2); c.fill();
+      const dots = [['#F6B81A', 28, 30], ['#1E2C7E', 50, 28], ['#3BA33A', 52, 48], ['#F5F4EE', 30, 50]];
+      dots.forEach(([col, x, y]) => {
+        c.fillStyle = col;
+        c.beginPath(); c.arc(x, y, 7, 0, Math.PI * 2); c.fill();
+      });
+    }
+
+    // =========================================================================
+    // 3. INDEXEDDB LOCAL REFERENCE PHOTO STORAGE
+    // =========================================================================
+    const DB_NAME = 'studiomix_photos_db';
+    const STORE_NAME = 'photos';
+    function openPhotoDb() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function dbGetAllPhotos() {
+      try {
+        const db = await openPhotoDb();
+        return await new Promise(res => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => res((req.result || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+          req.onerror = () => res([]);
+        });
+      } catch { return []; }
+    }
+    async function dbPutPhoto(photoObj) {
+      try {
+        const db = await openPhotoDb();
+        await new Promise(res => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put(photoObj);
+          tx.oncomplete = res;
+          tx.onerror = res;
+        });
+      } catch {}
+    }
+    async function dbDeletePhoto(id) {
+      try {
+        const db = await openPhotoDb();
+        await new Promise(res => {
+          const tx = db.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).delete(id);
+          tx.oncomplete = res;
+          tx.onerror = res;
+        });
+      } catch {}
+    }
+
+    // =========================================================================
+    // 4. GOOGLE DRIVE AUTO-SYNC (Reference Photos + App State)
+    // =========================================================================
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.2)
+// Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
+const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
+
+function getRootFolder_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const file = DriveApp.getFileById(ss.getId());
+  const parents = file.getParents();
+  return parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
+}
+function getPhotoFolder_() {
+  const root = getRootFolder_();
+  const it = root.getFoldersByName('Reference Photos');
+  return it.hasNext() ? it.next() : root.createFolder('Reference Photos');
+}
+function getStateFile_() {
+  const root = getRootFolder_();
+  const it = root.getFilesByName('StudioMix_State.json');
+  return it.hasNext() ? it.next() : root.createFile('StudioMix_State.json', '{}', MimeType.PLAIN_TEXT);
+}
+function checkKey_(key) {
+  return !SECRET_KEY || key === SECRET_KEY;
+}
+function doGet(e) {
+  const key = (e && e.parameter && e.parameter.key) || '';
+  if (!checkKey_(key)) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized' })).setMimeType(ContentService.MimeType.JSON);
+  const action = (e && e.parameter && e.parameter.action) || 'sync';
+  if (action === 'photo' && e.parameter.id) {
+    const f = DriveApp.getFileById(e.parameter.id);
+    const b64 = Utilities.base64Encode(f.getBlob().getBytes());
+    const mime = f.getMimeType() || 'image/jpeg';
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, dataUrl: 'data:' + mime + ';base64,' + b64 })).setMimeType(ContentService.MimeType.JSON);
+  }
+  const stateText = getStateFile_().getBlob().getDataAsString() || '{}';
+  let state = {};
+  try { state = JSON.parse(stateText); } catch (err) {}
+  const photos = [];
+  const files = getPhotoFolder_().getFiles();
+  while (files.hasNext()) {
+    const f = files.next();
+    if (/^image\\//.test(f.getMimeType())) {
+      photos.push({ driveFileId: f.getId(), name: f.getName(), updatedAt: f.getLastUpdated().getTime() });
+    }
+  }
+  photos.sort((a, b) => b.updatedAt - a.updatedAt);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, state, photos })).setMimeType(ContentService.MimeType.JSON);
+}
+function doPost(e) {
+  const body = JSON.parse(e.postData.contents || '{}');
+  if (!checkKey_(body.key || '')) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized' })).setMimeType(ContentService.MimeType.JSON);
+  if (body.action === 'uploadPhoto' && body.dataUrl) {
+    const parts = body.dataUrl.split(',');
+    const mime = (parts[0].match(/data:(.*?);/) || [null, 'image/jpeg'])[1];
+    const bytes = Utilities.base64Decode(parts[1]);
+    const blob = Utilities.newBlob(bytes, mime, body.name || ('Photo_' + Date.now() + '.jpg'));
+    const f = getPhotoFolder_().createFile(blob);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true, driveFileId: f.getId() })).setMimeType(ContentService.MimeType.JSON);
+  }
+  if (body.action === 'saveState' && body.state) {
+    getStateFile_().setContent(JSON.stringify(body.state));
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: false })).setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    function setPhotoStatus(text) {
+      const el = document.getElementById('photo-sync-status');
+      if (el) el.textContent = text;
+    }
+
+    async function pushStateToDrive() {
+      if (!driveSyncUrl) return;
+      try {
+        await fetch(driveSyncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'saveState',
+            key: driveSyncKey,
+            state: {
+              ownedOverrides,
+              calibratedHexOverrides,
+              customPaintsByMedium,
+              savedBoard,
+              pinsByPhoto,
+              activePhotoId,
+              updatedAt: Date.now()
+            }
+          })
+        });
+      } catch {}
+    }
+
+    async function uploadPhotoToDrive(photoObj) {
+      if (!driveSyncUrl || photoObj.driveFileId) return;
+      setPhotoStatus('Uploading photo to Drive...');
+      try {
+        const res = await fetch(driveSyncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'uploadPhoto',
+            key: driveSyncKey,
+            name: photoObj.name,
+            dataUrl: photoObj.dataUrl
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.driveFileId) {
+          photoObj.driveFileId = data.driveFileId;
+          await dbPutPhoto(photoObj);
+          setPhotoStatus('Saved to Google Drive');
+          renderPhotoGallery();
+        }
+      } catch {
+        setPhotoStatus('Saved locally (offline)');
+      }
+    }
+
+    async function syncFromDrive(quiet = false) {
+      if (!driveSyncUrl) return;
+      const statusEl = document.getElementById('drive-modal-status');
+      if (statusEl) statusEl.textContent = 'Syncing with Google Drive...';
+      try {
+        const q = `${driveSyncUrl}?action=sync&key=${encodeURIComponent(driveSyncKey)}`;
+        const res = await fetch(q);
+        const data = await res.json();
+        if (!data || !data.ok) {
+          if (statusEl) statusEl.textContent = 'Sync failed (check URL / Key)';
+          return;
+        }
+        if (data.state) {
+          if (data.state.ownedOverrides) ownedOverrides = { ...data.state.ownedOverrides, ...ownedOverrides };
+          if (data.state.calibratedHexOverrides) calibratedHexOverrides = { ...data.state.calibratedHexOverrides, ...calibratedHexOverrides };
+          if (data.state.pinsByPhoto) pinsByPhoto = { ...data.state.pinsByPhoto, ...pinsByPhoto };
+          if (data.state.customPaintsByMedium) {
+            for (const m of Object.keys(data.state.customPaintsByMedium)) {
+              const localIds = new Set((customPaintsByMedium[m] || []).map(p => p.id));
+              for (const p of (data.state.customPaintsByMedium[m] || [])) {
+                if (!localIds.has(p.id)) (customPaintsByMedium[m] = customPaintsByMedium[m] || []).push(p);
+              }
+            }
+          }
+          if (Array.isArray(data.state.savedBoard)) {
+            const localKeys = new Set(savedBoard.map(b => `${b.hex}|${b.name}|${b.medium}`));
+            for (const item of data.state.savedBoard) {
+              const k = `${item.hex}|${item.name}|${item.medium}`;
+              if (!localKeys.has(k)) savedBoard.push(item);
+            }
+          }
+          persistAllState(false);
+          renderPaintsTab();
+          renderBoardTab();
+          solveRecipe(false);
+        }
+
+        const remotePhotos = Array.isArray(data.photos) ? data.photos : [];
+        const localByDriveId = new Map(savedPhotos.filter(p => p.driveFileId).map(p => [p.driveFileId, p]));
+        let downloadedCount = 0;
+
+        for (const rp of remotePhotos.slice(0, 30)) {
+          if (!localByDriveId.has(rp.driveFileId)) {
+            setPhotoStatus(`Pulling ${rp.name} from Drive...`);
+            const pRes = await fetch(`${driveSyncUrl}?action=photo&id=${encodeURIComponent(rp.driveFileId)}&key=${encodeURIComponent(driveSyncKey)}`);
+            const pData = await pRes.json();
+            if (pData && pData.ok && pData.dataUrl) {
+              const photoObj = {
+                id: 'drv_' + rp.driveFileId,
+                name: rp.name,
+                dataUrl: pData.dataUrl,
+                driveFileId: rp.driveFileId,
+                updatedAt: rp.updatedAt || Date.now()
+              };
+              await dbPutPhoto(photoObj);
+              savedPhotos.unshift(photoObj);
+              downloadedCount++;
+            }
+          }
+        }
+        renderPhotoGallery();
+        if (!loadedImg && savedPhotos.length > 0) {
+          await loadPhotoOntoCanvas(savedPhotos[0], false);
+        }
+        setPhotoStatus(downloadedCount > 0 ? `Pulled ${downloadedCount} photo(s) from Drive` : 'Drive synced');
+        if (statusEl) statusEl.textContent = 'Connected & synced';
+        document.getElementById('drive-dot').classList.remove('hidden');
+        if (!quiet) showToast('Synced with Google Drive!');
+      } catch {
+        if (statusEl) statusEl.textContent = 'Offline or unreachable';
+      }
+    }
+
+    function loadPhotoOntoCanvas(photoObj, persistActive = true) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImg = img;
+          activePhotoId = photoObj.id;
+          activePhotoName = photoObj.name || 'Reference Photo';
+          viewZoom = 1;
+          viewPan = { x: 0, y: 0 };
+          photoPins = Array.isArray(pinsByPhoto[activePhotoId]) ? [...pinsByPhoto[activePhotoId]] : [];
+          document.getElementById('btn-clear-pins').classList.toggle('hidden', photoPins.length === 0);
+          document.getElementById('zoom-label').textContent = '1.0×';
+          const badge = document.getElementById('active-photo-badge');
+          badge.textContent = activePhotoName;
+          badge.classList.remove('hidden');
+          if (persistActive) persistAllState(false);
+          renderCleanColorBuffer();
+          drawSamplerCanvas();
+          renderPhotoGallery();
+          resolve();
+        };
+        img.onerror = resolve;
+        img.src = photoObj.dataUrl;
+      });
+    }
+
+    function renderPhotoGallery() {
+      document.getElementById('photo-count-badge').textContent = String(savedPhotos.length);
+      const list = document.getElementById('photo-gallery-list');
+      list.innerHTML = '';
+      if (savedPhotos.length === 0) {
+        list.innerHTML = '<div class="text-[11px] text-[#6E5D4F] py-2">No saved photos yet. Tap <strong>+ Photo</strong> to import one.</div>';
+        return;
+      }
+      savedPhotos.forEach(p => {
+        const isActive = p.id === activePhotoId;
+        const wrap = document.createElement('div');
+        wrap.className = `relative shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 cursor-pointer ${isActive ? 'border-[#7A1C1C]' : 'border-[#DFD1B8]'}`;
+        wrap.innerHTML = `
+          <img src="${p.dataUrl}" alt="${p.name}" class="w-full h-full object-cover" />
+          <button type="button" class="del-photo absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black/70 text-white text-[9px] flex items-center justify-center">✕</button>
+          ${p.driveFileId ? '<span class="absolute bottom-0.5 left-0.5 w-2 h-2 rounded-full bg-emerald-400" title="Backed up to Drive"></span>' : ''}
+        `;
+        wrap.onclick = e => {
+          if (e.target.closest('.del-photo')) return;
+          loadPhotoOntoCanvas(p, true);
+        };
+        wrap.querySelector('.del-photo').onclick = async e => {
+          e.stopPropagation();
+          await dbDeletePhoto(p.id);
+          savedPhotos = savedPhotos.filter(x => x.id !== p.id);
+          if (activePhotoId === p.id) {
+            activePhotoId = '';
+            loadedImg = null;
+            renderCleanColorBuffer();
+            drawSamplerCanvas();
+          }
+          renderPhotoGallery();
+        };
+        list.appendChild(wrap);
+      });
+    }
+
+    // =========================================================================
+    // 5. 16-BAND KUBELKA-MUNK (K/S) + TINTING STRENGTH + 2-POINT UNDERTONES + OKLAB
+    // =========================================================================
+    const SPEC_BANDS = 16;
+    const SPEC_B = [1.00, 1.00, 0.96, 0.85, 0.65, 0.38, 0.14, 0.03, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00];
+    const SPEC_G = [0.00, 0.00, 0.04, 0.15, 0.35, 0.62, 0.84, 0.92, 0.86, 0.68, 0.42, 0.18, 0.05, 0.00, 0.00, 0.00];
+    const SPEC_R = [0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.02, 0.05, 0.14, 0.32, 0.58, 0.82, 0.95, 1.00, 1.00, 1.00];
+
+    const SPEC_INV_GRAM = (() => {
+      const basis = [SPEC_R, SPEC_G, SPEC_B];
+      const g = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      for (let i = 0; i < 3; i++) {
+        for (let j = 0; j < 3; j++) {
+          let sum = 0;
+          for (let k = 0; k < SPEC_BANDS; k++) sum += basis[i][k] * basis[j][k];
+          g[i][j] = sum;
+        }
+      }
+      const [a, b, c] = g[0], [d, e, f] = g[1], [h, i, j] = g[2];
+      const det = a * (e * j - f * i) - b * (d * j - f * h) + c * (d * i - e * h);
+      return [
+        [(e * j - f * i) / det, (c * i - b * j) / det, (b * f - c * e) / det],
+        [(f * h - d * j) / det, (a * j - c * h) / det, (c * d - a * f) / det],
+        [(d * i - e * h) / det, (b * h - a * i) / det, (a * e - b * d) / det]
+      ];
+    })();
+
+    const paintOpticalCache = new Map();
+    const scratchKS = new Float32Array(SPEC_BANDS);
+
+    function srgbToLinear(c) {
+      const v = c / 255;
+      return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    }
+    function linearToSrgb(v) {
+      const c = Math.max(0, Math.min(1, v));
+      const s = c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+      return Math.round(s * 255);
+    }
+    function rgbToOklab(rgb) {
+      const r = srgbToLinear(rgb.r), g = srgbToLinear(rgb.g), b = srgbToLinear(rgb.b);
+      const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+      const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+      const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+      return {
+        L: 0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+        a: 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+        b: 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s
+      };
+    }
+
+    function oklabDist(a, b, valueWeight = 1) {
+      const dL = (a.L - b.L) * valueWeight;
+      const da = a.a - b.a;
+      const db = a.b - b.b;
+      return Math.sqrt(dL * dL + da * da + db * db);
+    }
+
+    function oklabToMatchPct(d) {
+      return Math.max(0, Math.min(100, Math.round(100 * Math.exp(-d * 3.6))));
+    }
+
+    function hexToKS(hex) {
+      const rgb = hexToRgb(hex);
+      const lr = Math.max(0.004, Math.min(0.994, srgbToLinear(rgb.r)));
+      const lg = Math.max(0.004, Math.min(0.994, srgbToLinear(rgb.g)));
+      const lb = Math.max(0.004, Math.min(0.994, srgbToLinear(rgb.b)));
+      const ks = new Float32Array(SPEC_BANDS);
+      for (let k = 0; k < SPEC_BANDS; k++) {
+        const refl = Math.max(0.004, Math.min(0.994, lr * SPEC_R[k] + lg * SPEC_G[k] + lb * SPEC_B[k]));
+        ks[k] = ((1 - refl) * (1 - refl)) / (2 * refl);
+      }
+      return { rgb, ks, lab: rgbToOklab(rgb) };
+    }
+
+    function getOpticalProfile(paint) {
+      const key = `${(paint.hex || '#808080').toUpperCase()}|${(paint.tintHex || '').toUpperCase()}`;
+      let prof = paintOpticalCache.get(key);
+      if (prof) return prof;
+      const base = hexToKS(paint.hex);
+      let tintKS = null;
+      if (paint.tintHex) {
+        const t = hexToKS(paint.tintHex);
+        const w = hexToKS('#F5F4EE');
+        tintKS = new Float32Array(SPEC_BANDS);
+        for (let k = 0; k < SPEC_BANDS; k++) {
+          tintKS[k] = Math.max(0.004, 2 * t.ks[k] - w.ks[k]);
+        }
+      }
+      prof = { rgb: base.rgb, ks: base.ks, tintKS, lab: base.lab };
+      paintOpticalCache.set(key, prof);
+      return prof;
+    }
+
     function mixPigments(weights) {
-      let total = 0;
-      for (const item of weights) {
-        if (item.w > 0) total += item.w;
+      let totalVol = 0;
+      let lightenerVol = 0;
+      let totalOptical = 0;
+
+      for (let i = 0; i < weights.length; i++) {
+        const w = weights[i].w;
+        if (w <= 0) continue;
+        const p = weights[i].paint;
+        totalVol += w;
+        if (p.group === 'Whites' || p.isWater) lightenerVol += w;
+        totalOptical += w * (p.strength || 1.0);
       }
-      if (total <= 0) return { r: 128, g: 128, b: 128 };
-      let r = 1, g = 1, b = 1;
-      for (const item of weights) {
-        if (item.w <= 0) continue;
-        const p = item.w / total;
-        const rgb = item.paint._rgb || (item.paint._rgb = hexToRgb(item.paint.hex));
-        r *= Math.pow(Math.max(1, rgb.r) / 255, p);
-        g *= Math.pow(Math.max(1, rgb.g) / 255, p);
-        b *= Math.pow(Math.max(1, rgb.b) / 255, p);
-      }
-      return { r: r * 255, g: g * 255, b: b * 255 };
-    }
+      if (totalOptical <= 0) return { r: 128, g: 128, b: 128 };
 
-    function colorDist(a, b) {
-      const dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
-      return Math.sqrt(dr * dr * 0.299 + dg * dg * 0.587 + db * db * 0.114);
-    }
+      const dilutionRatio = totalVol > 0 ? Math.min(1, lightenerVol / totalVol) : 0;
+      scratchKS.fill(0);
 
-    function solveRecipe() {
-      const catalog = getCatalogForMedium();
-      let pool = catalog.filter(p => p.owned);
-      if (avoidBlack) {
-        pool = pool.filter(p => !/black/i.test(p.name));
-      }
-      if (pool.length === 0) pool = catalog.slice(0, 3);
-
-      let bestScore = Infinity;
-      let bestMix = [{ paint: pool[0], w: 100 }];
-
-      // 1-paint pass
-      for (const p of pool) {
-        const d = colorDist(targetRgb, p._rgb || (p._rgb = hexToRgb(p.hex)));
-        if (d < bestScore) { bestScore = d; bestMix = [{ paint: p, w: 100 }]; }
-      }
-
-      // 2-paint pass (5% resolution)
-      let bestPair = null;
-      let bestPairScore = Infinity;
-      for (let i = 0; i < pool.length; i++) {
-        for (let j = i + 1; j < pool.length; j++) {
-          for (let w1 = 5; w1 <= 95; w1 += 5) {
-            const w2 = 100 - w1;
-            const cand = [{ paint: pool[i], w: w1 }, { paint: pool[j], w: w2 }];
-            const d = colorDist(targetRgb, mixPigments(cand));
-            if (d < bestPairScore) { bestPairScore = d; bestPair = cand; }
-            if (d < bestScore) { bestScore = d; bestMix = cand; }
+      for (let i = 0; i < weights.length; i++) {
+        const w = weights[i].w;
+        if (w <= 0) continue;
+        const p = weights[i].paint;
+        const frac = (w * (p.strength || 1.0)) / totalOptical;
+        const prof = getOpticalProfile(p);
+        if (prof.tintKS && dilutionRatio > 0.05) {
+          const blend = Math.min(1, dilutionRatio * 1.4);
+          const inv = 1 - blend;
+          for (let k = 0; k < SPEC_BANDS; k++) {
+            scratchKS[k] += frac * (prof.ks[k] * inv + prof.tintKS[k] * blend);
+          }
+        } else {
+          for (let k = 0; k < SPEC_BANDS; k++) {
+            scratchKS[k] += frac * prof.ks[k];
           }
         }
       }
 
-      // 3-paint refinement pass across all remaining owned paints
-      if (bestPair && bestScore > 2.5) {
+      let dotR = 0, dotG = 0, dotB = 0;
+      for (let k = 0; k < SPEC_BANDS; k++) {
+        const ksVal = scratchKS[k];
+        const refl = 1 + ksVal - Math.sqrt(ksVal * ksVal + 2 * ksVal);
+        dotR += refl * SPEC_R[k];
+        dotG += refl * SPEC_G[k];
+        dotB += refl * SPEC_B[k];
+      }
+      const m = SPEC_INV_GRAM;
+      const lr = m[0][0] * dotR + m[0][1] * dotG + m[0][2] * dotB;
+      const lg = m[1][0] * dotR + m[1][1] * dotG + m[1][2] * dotB;
+      const lb = m[2][0] * dotR + m[2][1] * dotG + m[2][2] * dotB;
+      return { r: linearToSrgb(lr), g: linearToSrgb(lg), b: linearToSrgb(lb) };
+    }
+
+    function duplicatePenalty(p1, p2) {
+      if (p1.isWater || p2.isWater) return 0;
+      const lab1 = getOpticalProfile(p1).lab;
+      const lab2 = getOpticalProfile(p2).lab;
+      const d = oklabDist(lab1, lab2);
+      if (d < 0.055) return 0.06;
+      if (p1.group === 'Whites' && p2.group === 'Whites' && d < 0.12) return 0.04;
+      if (p1.pigment && p2.pigment && p1.pigment === p2.pigment && !/^(Base|Layer|Game Color|Warpaints)$/i.test(p1.pigment)) {
+        return 0.035;
+      }
+      return 0;
+    }
+
+    function solveColorWithPool(rgbTarget, pool, fastOnly = false) {
+      if (!pool || pool.length === 0) return { mix: [], dist: 1 };
+      const targetLab = rgbToOklab(rgbTarget);
+      const valWeight = lockValueMode ? 2.6 : 1.0;
+      let bestScore = Infinity;
+      let bestRawDist = Infinity;
+      let bestMix = [{ paint: pool[0], w: 100 }];
+
+      for (let i = 0; i < pool.length; i++) {
+        if (pool[i].isWater) continue;
+        const lab = getOpticalProfile(pool[i]).lab;
+        const rawD = oklabDist(targetLab, lab, 1.0);
+        const score = oklabDist(targetLab, lab, valWeight);
+        if (score < bestScore) {
+          bestScore = score;
+          bestRawDist = rawD;
+          bestMix = [{ paint: pool[i], w: 100 }];
+        }
+      }
+
+      const step = fastOnly ? 10 : 5;
+      let bestPair = null;
+      let bestPairScore = Infinity;
+      for (let i = 0; i < pool.length; i++) {
+        for (let j = i + 1; j < pool.length; j++) {
+          const dup = duplicatePenalty(pool[i], pool[j]);
+          for (let w1 = step; w1 <= 100 - step; w1 += step) {
+            const w2 = 100 - w1;
+            const cand = [{ paint: pool[i], w: w1 }, { paint: pool[j], w: w2 }];
+            const lab = rgbToOklab(mixPigments(cand));
+            const rawD = oklabDist(targetLab, lab, 1.0);
+            const score = oklabDist(targetLab, lab, valWeight) + dup;
+            if (score < bestPairScore) { bestPairScore = score; bestPair = cand; }
+            if (score < bestScore) { bestScore = score; bestRawDist = rawD; bestMix = cand; }
+          }
+        }
+      }
+
+      if (!fastOnly && bestPair && bestRawDist > 0.012) {
         const baseA = bestPair[0], baseB = bestPair[1];
-        for (const extra of pool) {
+        const extraSteps = [1, 2, 5, 10, 15, 20, 25, 30];
+        for (let k = 0; k < pool.length; k++) {
+          const extra = pool[k];
           if (extra.id === baseA.paint.id || extra.id === baseB.paint.id) continue;
-          for (const ew of [5, 10, 15, 20, 25, 30]) {
+          const dup3 = duplicatePenalty(baseA.paint, extra) + duplicatePenalty(baseB.paint, extra);
+          for (let s = 0; s < extraSteps.length; s++) {
+            const ew = extraSteps[s];
             const rem = 100 - ew;
-            const wA = Math.max(5, Math.round((baseA.w / 100) * rem / 5) * 5);
-            const wB = Math.max(5, rem - wA);
+            const wA = Math.max(1, Math.round((baseA.w / 100) * rem));
+            const wB = Math.max(1, rem - wA);
             const cand = [
               { paint: baseA.paint, w: wA },
               { paint: baseB.paint, w: wB },
               { paint: extra, w: ew }
             ];
-            const d = colorDist(targetRgb, mixPigments(cand));
-            if (d < bestScore - 1.2) {
-              bestScore = d;
+            const lab = rgbToOklab(mixPigments(cand));
+            const rawD = oklabDist(targetLab, lab, 1.0);
+            const score = oklabDist(targetLab, lab, valWeight) + dup3 + 0.003;
+            if (score < bestScore) {
+              bestScore = score;
+              bestRawDist = rawD;
               bestMix = cand;
             }
           }
         }
       }
 
-      currentRecipe = bestMix.filter(m => m.w > 0).sort((a, b) => b.w - a.w);
+      if (!fastOnly && bestRawDist > 0.012) {
+        for (let i = 0; i < pool.length; i++) {
+          for (let j = 0; j < pool.length; j++) {
+            if (i === j || (pool[j].strength || 1) < 1.5) continue;
+            const dup = duplicatePenalty(pool[i], pool[j]);
+            for (const tiny of [1, 2, 3]) {
+              const cand = [{ paint: pool[i], w: 100 - tiny }, { paint: pool[j], w: tiny }];
+              const lab = rgbToOklab(mixPigments(cand));
+              const rawD = oklabDist(targetLab, lab, 1.0);
+              const score = oklabDist(targetLab, lab, valWeight) + dup;
+              if (score < bestScore) {
+                bestScore = score;
+                bestRawDist = rawD;
+                bestMix = cand;
+              }
+            }
+          }
+        }
+      }
+
+      return {
+        mix: bestMix.filter(m => m.w > 0).sort((a, b) => b.w - a.w),
+        dist: bestRawDist
+      };
+    }
+
+    function getActivePaintPool() {
+      const catalog = getCatalogForMedium();
+      let pool = catalog.filter(p => p.owned);
+      if (avoidBlack) pool = pool.filter(p => !/black/i.test(p.name));
+      if (currentMedium === 'watercolor') {
+        pool = [WATER_DILUTION_PAINT, ...pool];
+      }
+      if (pool.length === 0) pool = catalog.slice(0, 3);
+      return { catalog, pool };
+    }
+
+    function solveRecipe(fastOnly = false) {
+      const { catalog, pool } = getActivePaintPool();
+      const res = solveColorWithPool(targetRgb, pool, fastOnly);
+      currentRecipe = res.mix;
       renderRecipe();
+      if (!fastOnly) {
+        if (showValueTrio) renderValueTrio();
+        checkPaletteUpgradeTip(catalog, pool, res.dist);
+      }
+    }
+
+    function checkPaletteUpgradeTip(catalog, ownedPool, currentDist) {
+      const banner = document.getElementById('upgrade-tip-banner');
+      const targetHex = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
+      const currentPct = oklabToMatchPct(currentDist);
+      if (currentPct >= 95 || tipDismissedForHex === targetHex) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+        return;
+      }
+      const unowned = catalog.filter(p => !p.owned && (!avoidBlack || !/black/i.test(p.name)));
+      if (unowned.length === 0) {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+        return;
+      }
+      const targetLab = rgbToOklab(targetRgb);
+      let bestExtra = null;
+      let bestDist = currentDist;
+      const topOwned = ownedPool.slice(0, 8);
+      for (const cand of unowned) {
+        const soloD = oklabDist(targetLab, getOpticalProfile(cand).lab);
+        if (soloD < bestDist) { bestDist = soloD; bestExtra = cand; }
+        for (const own of topOwned) {
+          for (const w1 of [20, 40, 60, 80]) {
+            const d = oklabDist(targetLab, rgbToOklab(mixPigments([{ paint: cand, w: w1 }, { paint: own, w: 100 - w1 }])));
+            if (d < bestDist) { bestDist = d; bestExtra = cand; }
+          }
+        }
+      }
+      const newPct = oklabToMatchPct(bestDist);
+      if (bestExtra && newPct >= currentPct + 4) {
+        document.getElementById('upgrade-tip-text').innerHTML =
+          `<strong>Palette Tip:</strong> Adding <strong>${bestExtra.name}</strong> (${bestExtra.brand}) improves this match from ${currentPct}% → <strong>${newPct}%</strong>.`;
+        banner.classList.remove('hidden');
+        banner.classList.add('flex');
+      } else {
+        banner.classList.add('hidden');
+        banner.classList.remove('flex');
+      }
+    }
+
+    function renderValueTrio() {
+      const panel = document.getElementById('value-trio-panel');
+      if (!showValueTrio) { panel.classList.add('hidden'); return; }
+      panel.classList.remove('hidden');
+      const { pool } = getActivePaintPool();
+      const shiftColor = (rgb, factor) => {
+        if (factor > 0) {
+          return {
+            r: Math.min(255, Math.round(rgb.r + (252 - rgb.r) * factor)),
+            g: Math.min(255, Math.round(rgb.g + (248 - rgb.g) * factor)),
+            b: Math.min(255, Math.round(rgb.b + (238 - rgb.b) * factor))
+          };
+        }
+        const f = 1 + factor;
+        return {
+          r: Math.max(0, Math.round(rgb.r * f * 0.94)),
+          g: Math.max(0, Math.round(rgb.g * f * 0.97)),
+          b: Math.max(0, Math.round(rgb.b * f * 1.04))
+        };
+      };
+      const variants = [
+        { label: 'Highlight', rgb: shiftColor(targetRgb, 0.38) },
+        { label: 'Midtone', rgb: { ...targetRgb } },
+        { label: 'Shadow', rgb: shiftColor(targetRgb, -0.42) }
+      ];
+      panel.innerHTML = '';
+      variants.forEach(v => {
+        const res = v.label === 'Midtone' ? { mix: currentRecipe } : solveColorWithPool(v.rgb, pool, true);
+        const pred = mixPigments(res.mix);
+        const hex = rgbToHex(pred.r, pred.g, pred.b);
+        const shortList = res.mix.slice(0, 2).map(m => `${m.w}% ${m.paint.name.split(' ')[0]}`).join(' + ');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flex flex-col items-start gap-1 p-1.5 rounded-lg bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8] text-left transition';
+        btn.innerHTML = `
+          <div class="w-full h-7 rounded-md border border-black/15" style="background:${hex}"></div>
+          <div class="text-[10px] font-bold text-[#2D241E]">${v.label}</div>
+          <div class="text-[9px] text-[#6E5D4F] truncate w-full">${shortList || hex}</div>
+        `;
+        btn.onclick = () => {
+          targetRgb = { ...v.rgb };
+          baseSampledRgb = { ...v.rgb };
+          hasQuickNudge = false;
+          document.getElementById('btn-reset-nudge').classList.add('hidden');
+          solveRecipe(false);
+          drawSamplerCanvas();
+          showToast(`Loaded ${v.label} into mixer`);
+        };
+        panel.appendChild(btn);
+      });
+    }
+
+    function opacitySymbol(op) {
+      if (op === 'T') return '○';
+      if (op === 'S') return '◐';
+      return '●';
     }
 
     function renderRecipe() {
       const targetHex = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
       const predRgb = mixPigments(currentRecipe);
       lastPredictedHex = rgbToHex(predRgb.r, predRgb.g, predRgb.b);
-      const dist = colorDist(targetRgb, predRgb);
-      const matchPct = Math.max(0, Math.min(100, Math.round(100 - (dist / 255) * 100)));
+      const targetLab = rgbToOklab(targetRgb);
+      const predLab = rgbToOklab(predRgb);
+      const dist = oklabDist(targetLab, predLab, 1.0);
+      const matchPct = oklabToMatchPct(dist);
 
       document.getElementById('swatch-target').style.backgroundColor = targetHex;
       document.getElementById('hex-target').textContent = targetHex;
@@ -537,15 +1654,37 @@
       document.getElementById('hex-predicted').textContent = lastPredictedHex;
       document.getElementById('match-badge').textContent = `${matchPct}% Match`;
 
-      const total = currentRecipe.reduce((s, m) => s + m.w, 0);
-      const safeTotal = total || 1;
+      const targetChroma = Math.hypot(targetLab.a, targetLab.b);
+      const isOutOfGamut = matchPct < 88 && (targetChroma > 0.165 || (targetLab.L > 0.78 && targetChroma > 0.12));
+      document.getElementById('gamut-warning').classList.toggle('hidden', !isOutOfGamut);
+
+      const total = currentRecipe.reduce((s, m) => s + m.w, 0) || 1;
+      const opaqueWhitePct = currentRecipe
+        .filter(m => m.paint.group === 'Whites' && m.paint.opacity === 'O' && !m.paint.isWater)
+        .reduce((s, m) => s + (m.w / total) * 100, 0);
+      const isChalkyShadow = currentMedium === 'oil' && targetLab.L < 0.48 && opaqueWhitePct >= 15;
+      document.getElementById('chalky-warning').classList.toggle('hidden', !isChalkyShadow);
+
+      const isAcrylicOrCitadel = currentMedium === 'acrylic' || currentMedium === 'citadel';
+      const driedHalf = document.getElementById('swatch-dried-half');
+      const driedBadge = document.getElementById('dried-badge');
+      if (isAcrylicOrCitadel) {
+        driedHalf.style.backgroundColor = rgbToHex(predRgb.r * 0.90, predRgb.g * 0.90, predRgb.b * 0.89);
+        driedHalf.classList.remove('hidden');
+        driedBadge.classList.remove('hidden');
+      } else {
+        driedHalf.classList.add('hidden');
+        driedBadge.classList.add('hidden');
+      }
+
       const bar = document.getElementById('mix-bar');
       bar.innerHTML = '';
       const list = document.getElementById('recipe-list');
       list.innerHTML = '';
+      const partWord = currentMedium === 'citadel' ? 'drop' : 'part';
 
       currentRecipe.forEach((item, idx) => {
-        const pct = total > 0 ? Math.round((item.w / safeTotal) * 100) : 0;
+        const pct = total > 0 ? Math.round((item.w / total) * 100) : 0;
         if (pct > 0) {
           const seg = document.createElement('div');
           seg.style.width = `${pct}%`;
@@ -553,51 +1692,72 @@
           bar.appendChild(seg);
         }
 
-        const parts = item.w <= 0 ? 0 : Math.max(1, Math.round((item.w / safeTotal) * 10));
-        const unitLabel = recipeUnitMode === 'pct'
-          ? `${pct}%`
-          : `${parts} part${parts === 1 ? '' : 's'}`;
+        let unitLabel;
+        if (recipeUnitMode === 'pct') {
+          unitLabel = `${pct}%`;
+        } else if (item.w <= 0) {
+          unitLabel = `0 ${partWord}s`;
+        } else if (pct <= 2) {
+          unitLabel = 'tiny touch';
+        } else {
+          const parts = Math.max(1, Math.round((item.w / total) * 10));
+          unitLabel = `${parts} ${partWord}${parts === 1 ? '' : 's'}`;
+        }
 
+        const opSym = opacitySymbol(item.paint.opacity);
         const row = document.createElement('div');
         row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-[#DFD1B8]';
         row.innerHTML = `
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="w-6 h-6 rounded-md border border-black/15 shrink-0" style="background:${item.paint.hex}"></span>
+            <div class="w-7 h-7 rounded-lg border border-black/15 shrink-0" style="background:${item.paint.hex}"></div>
             <div class="min-w-0">
-              <div class="text-xs font-semibold truncate">${item.paint.name}</div>
-              <div class="text-[10px] text-[#6E5D4F]">${item.paint.brand}</div>
+              <div class="text-xs font-bold truncate">${item.paint.name}</div>
+              <div class="text-[10px] text-[#6E5D4F] truncate">${item.paint.brand} · <span title="Opacity">${opSym}</span> ${item.paint.pigment || ''}</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" data-idx="${idx}" data-delta="-5" class="nudge-btn w-6 h-6 rounded bg-[#EFE5D1] font-bold text-xs">−</button>
-            <span class="text-xs font-bold w-14 text-center">${unitLabel}</span>
-            <button type="button" data-idx="${idx}" data-delta="5" class="nudge-btn w-6 h-6 rounded bg-[#EFE5D1] font-bold text-xs">+</button>
+            <button type="button" class="nudge-minus w-6 h-6 rounded-md bg-[#EFE5D1] hover:bg-[#E5D7BC] font-bold text-xs">−</button>
+            <span class="text-xs font-mono font-bold min-w-[3.4rem] text-center">${unitLabel}</span>
+            <button type="button" class="nudge-plus w-6 h-6 rounded-md bg-[#EFE5D1] hover:bg-[#E5D7BC] font-bold text-xs">+</button>
           </div>
         `;
-        list.appendChild(row);
-      });
-
-      list.querySelectorAll('.nudge-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const i = parseInt(btn.dataset.idx, 10);
-          const d = parseInt(btn.dataset.delta, 10);
-          currentRecipe[i].w = Math.max(0, currentRecipe[i].w + d);
+        row.querySelector('.nudge-minus').onclick = () => {
+          const step = currentRecipe[idx].w <= 5 ? 1 : 5;
+          currentRecipe[idx].w = Math.max(0, currentRecipe[idx].w - step);
           renderRecipe();
           drawSamplerCanvas();
-        });
+        };
+        row.querySelector('.nudge-plus').onclick = () => {
+          const step = currentRecipe[idx].w < 5 ? 1 : 5;
+          currentRecipe[idx].w += step;
+          renderRecipe();
+          drawSamplerCanvas();
+        };
+        list.appendChild(row);
       });
     }
 
     // =========================================================================
-    // 4. CANVAS PHOTO SAMPLER (Clean Offscreen Color Buffer + Display Overlay)
+    // 6. CANVAS PHOTO SAMPLER (Clean Offscreen Buffer + Pan/Pinch + Loupe)
     // =========================================================================
     const canvas = document.getElementById('sampler-canvas');
     const ctx = canvas.getContext('2d');
     const offscreen = document.createElement('canvas');
     const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
 
+    function clampPan() {
+      const maxX = Math.max(0, (canvas.width * (viewZoom - 1)) / 2 + 40);
+      const maxY = Math.max(0, (canvas.height * (viewZoom - 1)) / 2 + 40);
+      if (viewZoom <= 1) { viewPan.x = 0; viewPan.y = 0; }
+      else {
+        viewPan.x = Math.max(-maxX, Math.min(maxX, viewPan.x));
+        viewPan.y = Math.max(-maxY, Math.min(maxY, viewPan.y));
+      }
+    }
+
     function renderCleanColorBuffer() {
       const w = canvas.width, h = canvas.height;
+      clampPan();
       offscreen.width = w;
       offscreen.height = h;
       offCtx.clearRect(0, 0, w, h);
@@ -606,13 +1766,16 @@
         const scale = Math.min(w / loadedImg.width, h / loadedImg.height) * viewZoom;
         const dw = loadedImg.width * scale;
         const dh = loadedImg.height * scale;
-        const dx = (w - dw) / 2;
-        const dy = (h - dh) / 2;
+        const dx = (w - dw) / 2 + viewPan.x;
+        const dy = (h - dh) / 2 + viewPan.y;
         offCtx.fillStyle = '#1E2228';
         offCtx.fillRect(0, 0, w, h);
         offCtx.drawImage(loadedImg, dx, dy, dw, dh);
       } else {
-        // Default Studio Demo Scene
+        offCtx.save();
+        offCtx.translate(w / 2 + viewPan.x, h / 2 + viewPan.y);
+        offCtx.scale(viewZoom, viewZoom);
+        offCtx.translate(-w / 2, -h / 2);
         offCtx.fillStyle = '#2A3540';
         offCtx.fillRect(0, 0, w, h * 0.72);
         offCtx.fillStyle = '#6B523B';
@@ -623,21 +1786,17 @@
         offCtx.quadraticCurveTo(w * 0.52, h * 0.58, w * 0.28, h * 0.50);
         offCtx.fillStyle = '#E5BE35';
         offCtx.fill();
+        offCtx.restore();
       }
-
-      // Cache pure un-filtered, overlay-free color pixels for 100% accurate sampling
       cachedPhotoBuffer = offCtx.getImageData(0, 0, w, h);
     }
 
     function resizeSamplerCanvas() {
-      const wrap = document.getElementById('canvas-wrap');
-      const newW = Math.max(300, Math.floor(wrap.clientWidth));
-      const newH = Math.max(225, Math.floor(wrap.clientHeight));
-      if (canvas.width !== newW || canvas.height !== newH || !cachedPhotoBuffer) {
-        canvas.width = newW;
-        canvas.height = newH;
-        renderCleanColorBuffer();
-      }
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+      canvas.width = Math.round(rect.width);
+      canvas.height = Math.round(rect.height);
+      renderCleanColorBuffer();
       drawSamplerCanvas();
     }
 
@@ -649,12 +1808,11 @@
       ctx.drawImage(offscreen, 0, 0);
       ctx.restore();
 
-      // Numbered Pins
-      photoPins.forEach((pin, idx) => {
-        const px = pin.nx * w, py = pin.ny * h;
+      photoPins.forEach((p, idx) => {
+        const px = p.nx * w, py = p.ny * h;
         ctx.beginPath();
-        ctx.arc(px, py, 9, 0, Math.PI * 2);
-        ctx.fillStyle = '#7A1C1C';
+        ctx.arc(px, py, 10, 0, Math.PI * 2);
+        ctx.fillStyle = p.hex;
         ctx.fill();
         ctx.strokeStyle = '#FFFFFF';
         ctx.lineWidth = 2;
@@ -666,26 +1824,87 @@
         ctx.fillText(String(idx + 1), px, py);
       });
 
-      // Active Crosshair Ring tinted with Predicted Mix
       const sx = samplePin.nx * w, sy = samplePin.ny * h;
       ctx.beginPath();
       ctx.arc(sx, sy, 13, 0, Math.PI * 2);
       ctx.strokeStyle = lastPredictedHex;
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 4;
       ctx.stroke();
       ctx.beginPath();
       ctx.arc(sx, sy, 16, 0, Math.PI * 2);
       ctx.strokeStyle = '#FFFFFF';
       ctx.lineWidth = 1.5;
       ctx.stroke();
+
+      if (isDraggingSample && loupeScreenPos) {
+        const radius = 38;
+        const lx = Math.max(radius + 6, Math.min(w - radius - 6, loupeScreenPos.x));
+        const aboveY = loupeScreenPos.y - radius - 26;
+        const ly = aboveY < radius + 6 ? Math.min(h - radius - 6, loupeScreenPos.y + radius + 26) : aboveY;
+        const zoomF = 2.6;
+        const srcSize = (radius * 2) / zoomF;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+        ctx.clip();
+        if (isGrayscaleView) ctx.filter = 'grayscale(100%)';
+        ctx.drawImage(
+          offscreen,
+          loupeScreenPos.x - srcSize / 2, loupeScreenPos.y - srcSize / 2, srcSize, srcSize,
+          lx - radius, ly - radius, radius * 2, radius * 2
+        );
+        ctx.filter = 'none';
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(lx - 7, ly); ctx.lineTo(lx + 7, ly);
+        ctx.moveTo(lx, ly - 7); ctx.lineTo(lx, ly + 7);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.beginPath();
+        ctx.arc(lx, ly, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(lx, ly, radius + 3, 0, Math.PI * 2);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
     }
 
-    function sampleAt(clientX, clientY, allowDropPin = false) {
+    function savePinsForActivePhoto() {
+      const key = activePhotoId || '__demo__';
+      pinsByPhoto[key] = photoPins;
+      persistAllState();
+    }
+
+    function sampleAt(clientX, clientY, allowDropPin = false, fastOnly = false) {
       const rect = canvas.getBoundingClientRect();
       const x = Math.max(0, Math.min(canvas.width - 1, Math.round((clientX - rect.left) * (canvas.width / rect.width))));
       const y = Math.max(0, Math.min(canvas.height - 1, Math.round((clientY - rect.top) * (canvas.height / rect.height))));
-      samplePin = { nx: x / canvas.width, ny: y / canvas.height };
+      loupeScreenPos = { x, y };
 
+      if (allowDropPin && !isWbMode && photoPins.length > 0) {
+        const hitIdx = photoPins.findIndex(p => Math.hypot(p.nx * canvas.width - x, p.ny * canvas.height - y) <= 18);
+        if (hitIdx !== -1) {
+          const hit = photoPins[hitIdx];
+          samplePin = { nx: hit.nx, ny: hit.ny };
+          targetRgb = hexToRgb(hit.hex);
+          baseSampledRgb = { ...targetRgb };
+          hasQuickNudge = false;
+          document.getElementById('btn-reset-nudge').classList.add('hidden');
+          solveRecipe(false);
+          drawSamplerCanvas();
+          showToast(`Jumped to Pin #${hitIdx + 1} (${hit.hex})`);
+          return;
+        }
+      }
+
+      samplePin = { nx: x / canvas.width, ny: y / canvas.height };
       if (!cachedPhotoBuffer) renderCleanColorBuffer();
 
       const half = Math.floor(samplePatchSize / 2);
@@ -716,44 +1935,27 @@
         g: Math.max(0, Math.min(255, Math.round(rawG * wbMultiplier.g))),
         b: Math.max(0, Math.min(255, Math.round(rawB * wbMultiplier.b)))
       };
+      baseSampledRgb = { ...targetRgb };
+      hasQuickNudge = false;
+      document.getElementById('btn-reset-nudge').classList.add('hidden');
 
       if (isPinMode && allowDropPin) {
         photoPins.push({ nx: samplePin.nx, ny: samplePin.ny, hex: rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b) });
         document.getElementById('btn-clear-pins').classList.remove('hidden');
+        savePinsForActivePhoto();
       }
 
-      solveRecipe();
+      solveRecipe(fastOnly);
       drawSamplerCanvas();
     }
 
     // =========================================================================
-    // 5. FALLBACK HEADER PALETTE ICON
-    // =========================================================================
-    function drawFallbackPaletteLogo(targetCanvas) {
-      const c = targetCanvas.getContext('2d');
-      const s = targetCanvas.width;
-      c.clearRect(0, 0, s, s);
-      c.fillStyle = '#5D1518';
-      c.fillRect(0, 0, s, s);
-      c.fillStyle = '#F5E6CC';
-      c.beginPath();
-      c.ellipse(s * 0.5, s * 0.52, s * 0.34, s * 0.28, -0.2, 0, Math.PI * 2);
-      c.fill();
-      const dots = [['#E5BE35', 0.36, 0.44], ['#C82822', 0.50, 0.38], ['#1F3A8A', 0.64, 0.46], ['#4D6B2A', 0.46, 0.60]];
-      dots.forEach(([col, x, y]) => {
-        c.fillStyle = col;
-        c.beginPath();
-        c.arc(s * x, s * y, s * 0.065, 0, Math.PI * 2);
-        c.fill();
-      });
-    }
-
-    // =========================================================================
-    // 6. UI RENDERERS (PAINTS & BOARD)
+    // 7. PAINTS TAB & BOARD TAB RENDERING
     // =========================================================================
     function syncUnitButtons() {
       const pctBtn = document.getElementById('btn-unit-pct');
       const partsBtn = document.getElementById('btn-unit-parts');
+      partsBtn.textContent = currentMedium === 'citadel' ? 'Drops' : 'Parts';
       if (recipeUnitMode === 'parts') {
         partsBtn.className = 'px-2.5 py-1 rounded-md bg-[#2D241E] text-white';
         pctBtn.className = 'px-2.5 py-1 rounded-md text-[#5B4B3E]';
@@ -765,9 +1967,8 @@
 
     function syncPatchButtons() {
       document.querySelectorAll('.patch-btn').forEach(btn => {
-        const isActive = parseInt(btn.dataset.patch, 10) === samplePatchSize;
-        btn.classList.toggle('bg-[#2D241E]', isActive);
-        btn.classList.toggle('text-white', isActive);
+        const active = parseInt(btn.dataset.patch, 10) === samplePatchSize;
+        btn.className = `patch-btn px-1.5 py-0.5 rounded ${active ? 'bg-white text-black' : 'text-white/85'}`;
       });
     }
 
@@ -776,175 +1977,481 @@
       const ownedCount = catalog.filter(p => p.owned).length;
       document.getElementById('owned-count-badge').textContent = String(ownedCount);
 
-      const brands = ['ALL', ...new Set(catalog.map(p => p.brand))];
-      const bar = document.getElementById('brand-filter-bar');
-      bar.innerHTML = '';
+      const brands = ['ALL', ...Array.from(new Set(catalog.map(p => p.brand)))];
+      const pillWrap = document.getElementById('brand-filter-pills');
+      pillWrap.innerHTML = '';
       brands.forEach(b => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `text-[11px] font-semibold px-2.5 py-1 rounded-lg border transition ${
-          activeBrandFilter === b ? 'bg-[#2D241E] text-white border-[#2D241E]' : 'bg-white text-[#5B4B3E] border-[#DFD1B8]'
-        }`;
-        btn.textContent = b;
+        const active = activeBrandFilter === b;
+        btn.className = `text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 border transition ${active ? 'bg-[#2D241E] text-white border-[#2D241E]' : 'bg-[#EFE5D1] text-[#4A3D32] border-[#DFD1B8]'}`;
+        btn.textContent = b === 'ALL' ? 'All Brands' : b;
         btn.onclick = () => { activeBrandFilter = b; renderPaintsTab(); };
-        bar.appendChild(btn);
+        pillWrap.appendChild(btn);
       });
 
-      const list = document.getElementById('paints-list');
-      list.innerHTML = '';
-      catalog
-        .filter(p => activeBrandFilter === 'ALL' || p.brand === activeBrandFilter)
-        .forEach(p => {
-          const row = document.createElement('label');
-          row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-[#DFD1B8] cursor-pointer';
-          row.innerHTML = `
-            <div class="flex items-center gap-2.5 min-w-0">
-              <input type="checkbox" ${p.owned ? 'checked' : ''} class="w-4 h-4 accent-[#7A1C1C]" />
-              <span class="w-5 h-5 rounded border border-black/15 shrink-0" style="background:${p.hex}"></span>
-              <div class="min-w-0">
-                <div class="text-xs font-semibold truncate">${p.name}</div>
-                <div class="text-[10px] text-[#6E5D4F]">${p.brand}</div>
-              </div>
+      const q = (document.getElementById('paint-search').value || '').trim().toLowerCase();
+      const filtered = catalog.filter(p => {
+        if (ownedOnlyFilter && !p.owned) return false;
+        if (activeBrandFilter !== 'ALL' && p.brand !== activeBrandFilter) return false;
+        if (q) {
+          const hay = `${p.name} ${p.brand} ${p.group} ${p.pigment || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const container = document.getElementById('paints-buckets');
+      container.innerHTML = '';
+
+      COLOR_GROUPS.forEach(group => {
+        const items = filtered.filter(p => p.group === group);
+        if (items.length === 0) return;
+        const ownedInGroup = items.filter(p => p.owned).length;
+        const isOpen = q.length > 0 || ownedOnlyFilter || openBuckets.has(group);
+
+        const card = document.createElement('div');
+        card.className = 'card overflow-hidden';
+        const dots = items.slice(0, 5).map(p => `<span class="w-3 h-3 rounded-full border border-black/15" style="background:${p.hex}"></span>`).join('');
+
+        card.innerHTML = `
+          <button type="button" class="bucket-toggle w-full px-3 py-2.5 flex items-center justify-between gap-2 bg-[#FAF5EB] hover:bg-[#F3E9D6] transition">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex -space-x-1">${dots}</div>
+              <span class="text-xs font-bold truncate">${group}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-[#EFE5D1] text-[#5B4B3E]">${ownedInGroup}/${items.length}</span>
             </div>
-            <span class="text-[10px] font-mono text-[#6E5D4F]">${p.hex}</span>
+            <span class="text-xs font-bold text-[#6E5D4F]">${isOpen ? '▾' : '▸'}</span>
+          </button>
+          <div class="bucket-body ${isOpen ? 'flex' : 'hidden'} flex-col divide-y divide-[#EFE5D1] border-t border-[#DFD1B8] bg-white"></div>
+        `;
+        card.querySelector('.bucket-toggle').onclick = () => {
+          if (openBuckets.has(group)) openBuckets.delete(group);
+          else openBuckets.add(group);
+          renderPaintsTab();
+        };
+
+        const body = card.querySelector('.bucket-body');
+        items.forEach(p => {
+          const row = document.createElement('div');
+          row.className = 'px-3 py-2 flex items-center justify-between gap-2';
+          row.innerHTML = `
+            <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+              <input type="checkbox" class="w-4 h-4 accent-[#7A1C1C]" ${p.owned ? 'checked' : ''} />
+              <div class="w-7 h-7 rounded-lg border border-black/15 shrink-0" style="background:${p.hex}"></div>
+              <div class="min-w-0">
+                <div class="text-xs font-semibold truncate flex items-center gap-1">
+                  <span class="truncate">${p.name}</span>
+                  ${p.isTuned ? '<span class="text-[9px] font-bold px-1 rounded bg-emerald-100 text-emerald-800">Tuned</span>' : ''}
+                </div>
+                <div class="text-[10px] text-[#6E5D4F] truncate">${p.brand} · ${opacitySymbol(p.opacity)} ${p.pigment || ''}</div>
+              </div>
+            </label>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="tune-btn text-[10px] font-semibold px-2 py-1 rounded-md bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Tune</button>
+              ${p.isCustom ? '<button type="button" class="del-custom text-xs font-bold text-[#7A1C1C] px-1">✕</button>' : ''}
+            </div>
           `;
-          row.querySelector('input').addEventListener('change', ev => {
-            ownedOverrides[p.id] = ev.target.checked;
+          row.querySelector('input').onchange = e => {
+            ownedOverrides[p.id] = e.target.checked;
             persistAllState();
             renderPaintsTab();
-            solveRecipe();
-          });
-          list.appendChild(row);
+            solveRecipe(false);
+          };
+          row.querySelector('.tune-btn').onclick = () => {
+            calibratingPaint = p;
+            document.getElementById('tune-paint-title').textContent = `Tune: ${p.name}`;
+            document.getElementById('tune-hex-input').value = p.hex;
+            document.getElementById('tune-modal').classList.remove('hidden');
+          };
+          const delBtn = row.querySelector('.del-custom');
+          if (delBtn) {
+            delBtn.onclick = () => {
+              customPaintsByMedium[currentMedium] = (customPaintsByMedium[currentMedium] || []).filter(c => c.id !== p.id);
+              delete ownedOverrides[p.id];
+              delete calibratedHexOverrides[p.id];
+              persistAllState();
+              renderPaintsTab();
+              solveRecipe(false);
+            };
+          }
+          body.appendChild(row);
         });
+        container.appendChild(card);
+      });
     }
 
     function renderBoardTab() {
-      document.getElementById('saved-count-badge').textContent = String(savedBoard.length);
+      document.getElementById('board-count-badge').textContent = String(savedBoard.length);
       const list = document.getElementById('board-list');
+      list.innerHTML = '';
       if (savedBoard.length === 0) {
-        list.innerHTML = '<p class="text-xs text-[#6E5D4F] italic py-4 text-center">No saved recipes yet. Tap <strong>Save</strong> on any mix to pin it here.</p>';
+        list.innerHTML = '<div class="text-xs text-[#6E5D4F] text-center py-6">No saved recipes yet. Tap <strong>Save</strong> on any mix to pin it here.</div>';
         return;
       }
-      list.innerHTML = '';
       savedBoard.forEach((entry, idx) => {
         const card = document.createElement('div');
-        card.className = 'p-2.5 rounded-xl bg-white border border-[#DFD1B8] flex items-start justify-between gap-2.5';
-        const recipeSummary = entry.recipe.map(r => `${r.w}% ${r.name}`).join(' · ');
+        card.className = 'p-2.5 rounded-xl bg-white border border-[#DFD1B8] flex flex-col gap-2';
+        const recipeSummary = (entry.recipe || []).map(r => `${r.w}% ${r.name}`).join(' · ');
         card.innerHTML = `
-          <div class="flex items-start gap-2.5 min-w-0">
-            <div class="w-10 h-10 rounded-lg border border-black/15 shrink-0" style="background:${entry.hex}"></div>
-            <div class="min-w-0">
-              <div class="text-xs font-bold truncate">${entry.name || entry.hex}</div>
-              <div class="text-[10px] font-mono text-[#6E5D4F]">${entry.hex} · ${entry.medium}</div>
-              <div class="text-[11px] text-[#4A3D32] mt-0.5">${recipeSummary}</div>
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+              <div class="w-10 h-10 rounded-lg border border-black/15 shrink-0" style="background:${entry.hex}"></div>
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold truncate">${entry.name || entry.hex}</div>
+                <div class="text-[10px] font-mono text-[#6E5D4F]">${entry.hex} · ${entry.medium}</div>
+                <div class="text-[11px] text-[#4A3D32] mt-0.5">${recipeSummary}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="load-btn text-[10px] font-semibold px-2 py-1 rounded-md bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Load</button>
+              <button type="button" class="rename-btn text-[10px] font-semibold px-2 py-1 rounded-md bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8] text-[#5B4B3E]">Rename</button>
+              <button type="button" class="del-btn text-[11px] text-[#7A1C1C] font-bold px-1.5" aria-label="Remove recipe">✕</button>
             </div>
           </div>
-          <button type="button" class="del-btn text-[11px] text-[#7A1C1C] font-bold px-1.5" aria-label="Remove recipe">✕</button>
+          <div class="rename-row hidden flex items-center gap-1.5 pt-1 border-t border-[#EFE5D1]">
+            <input type="text" class="rename-input flex-1 px-2.5 py-1 rounded-lg border border-[#DFD1B8] text-xs bg-[#FAF5EB]" value="${(entry.name || '').replace(/"/g, '&quot;')}" />
+            <button type="button" class="rename-save text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#2D241E] text-white">Save</button>
+            <button type="button" class="rename-cancel text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#EFE5D1]">Cancel</button>
+          </div>
         `;
-        card.querySelector('.del-btn').onclick = () => {
-          savedBoard.splice(idx, 1);
-          persistAllState();
-          renderBoardTab();
+        card.querySelector('.load-btn').onclick = () => {
+          if (entry.medium && PAINT_CATALOGS[entry.medium] && entry.medium !== currentMedium) {
+            currentMedium = entry.medium;
+            document.getElementById('medium-select').value = currentMedium;
+            document.getElementById('medium-subtitle').textContent = PAINT_CATALOGS[currentMedium].label;
+            document.getElementById('add-paint-medium-label').textContent = currentMedium;
+            syncUnitButtons();
+            renderPaintsTab();
+          }
+          targetRgb = hexToRgb(entry.hex);
+          baseSampledRgb = { ...targetRgb };
+          const catalog = getCatalogForMedium();
+          const reconstructed = (entry.recipe || []).map(r => {
+            if (r.name === WATER_DILUTION_PAINT.name) return { paint: WATER_DILUTION_PAINT, w: r.w };
+            const found = catalog.find(p => p.name === r.name);
+            return found ? { paint: found, w: r.w } : null;
+          }).filter(Boolean);
+          if (reconstructed.length > 0) { currentRecipe = reconstructed; renderRecipe(); }
+          else solveRecipe(false);
+          document.querySelector('.tab-btn[data-tab="mix"]').click();
+          drawSamplerCanvas();
+          showToast(`Loaded "${entry.name || entry.hex}"`);
         };
+        const renameRow = card.querySelector('.rename-row');
+        const renameInput = card.querySelector('.rename-input');
+        card.querySelector('.rename-btn').onclick = () => { renameRow.classList.remove('hidden'); renameInput.focus(); renameInput.select(); };
+        card.querySelector('.rename-cancel').onclick = () => renameRow.classList.add('hidden');
+        card.querySelector('.rename-save').onclick = () => {
+          const val = renameInput.value.trim();
+          if (val) { savedBoard[idx].name = val; persistAllState(); renderBoardTab(); showToast('Recipe renamed'); }
+        };
+        card.querySelector('.del-btn').onclick = () => { savedBoard.splice(idx, 1); persistAllState(); renderBoardTab(); };
         list.appendChild(card);
       });
     }
 
     // =========================================================================
-    // 7. EVENT WIRING, OFFLINE SW REGISTRATION & INIT
+    // 8. INIT & EVENT WIRING
     // =========================================================================
-    function init() {
-      // Register Offline Service Worker when hosted over HTTPS / localhost
+    async function init() {
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
-      // Draw fallback canvas icon in case ./icon-192.png isn't present locally
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const magicUrl = params.get('syncUrl');
+        const magicKey = params.get('syncKey') || '';
+        if (magicUrl && magicUrl.startsWith('https://script.google.com/')) {
+          driveSyncUrl = magicUrl.trim();
+          driveSyncKey = magicKey.trim();
+          localStorage.setItem('studiomix_drive_url', driveSyncUrl);
+          localStorage.setItem('studiomix_drive_key', driveSyncKey);
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          setTimeout(() => showToast('Google Drive Sync configured via Magic Link!'), 400);
+        }
+      } catch {}
+
       drawFallbackPaletteLogo(document.getElementById('header-logo-mini'));
+      document.getElementById('apps-script-code').value = APPS_SCRIPT_TEMPLATE;
 
-      // Tabs
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const target = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-          ['mix', 'paints', 'board'].forEach(t => {
-            const el = document.getElementById(`tab-${t}`);
-            el.classList.toggle('hidden', t !== target);
-            el.classList.toggle('flex', t === target);
-          });
-          if (target === 'mix') resizeSamplerCanvas();
-        });
-      });
-
-      // Medium select
       const medSel = document.getElementById('medium-select');
       medSel.value = currentMedium;
-      document.getElementById('medium-subtitle').textContent = (PAINT_CATALOGS[currentMedium] || PAINT_CATALOGS.oil).label;
+      document.getElementById('medium-subtitle').textContent = PAINT_CATALOGS[currentMedium].label;
+      document.getElementById('add-paint-medium-label').textContent = currentMedium;
       medSel.addEventListener('change', () => {
         currentMedium = medSel.value;
-        document.getElementById('medium-subtitle').textContent = (PAINT_CATALOGS[currentMedium] || PAINT_CATALOGS.oil).label;
+        document.getElementById('medium-subtitle').textContent = PAINT_CATALOGS[currentMedium].label;
+        document.getElementById('add-paint-medium-label').textContent = currentMedium;
         activeBrandFilter = 'ALL';
+        syncUnitButtons();
         persistAllState();
         renderPaintsTab();
-        solveRecipe();
+        solveRecipe(false);
       });
 
-      // Photo input
-      document.getElementById('photo-input').addEventListener('change', ev => {
-        const file = ev.target.files[0];
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(b => {
+            const active = b.dataset.tab === tab;
+            b.className = `tab-btn text-xs font-semibold py-1.5 rounded-lg transition ${active ? 'bg-[#2D241E] text-white' : 'text-[#5B4B3E]'}`;
+          });
+          document.getElementById('tab-mix').classList.toggle('hidden', tab !== 'mix');
+          document.getElementById('tab-paints').classList.toggle('hidden', tab !== 'paints');
+          document.getElementById('tab-paints').classList.toggle('flex', tab === 'paints');
+          document.getElementById('tab-board').classList.toggle('hidden', tab !== 'board');
+          document.getElementById('tab-board').classList.toggle('flex', tab === 'board');
+          if (tab === 'mix') resizeSamplerCanvas();
+        };
+      });
+
+      syncUnitButtons();
+      syncPatchButtons();
+      document.getElementById('btn-unit-pct').onclick = () => { recipeUnitMode = 'pct'; syncUnitButtons(); persistAllState(false); renderRecipe(); };
+      document.getElementById('btn-unit-parts').onclick = () => { recipeUnitMode = 'parts'; syncUnitButtons(); persistAllState(false); renderRecipe(); };
+      document.querySelectorAll('.patch-btn').forEach(btn => {
+        btn.onclick = () => { samplePatchSize = parseInt(btn.dataset.patch, 10); syncPatchButtons(); persistAllState(false); };
+      });
+
+      const syncAvoidBlack = () => {
+        document.getElementById('avoid-black-state').textContent = avoidBlack ? 'On' : 'Off';
+        document.getElementById('btn-avoid-black').classList.toggle('bg-[#2D241E]', avoidBlack);
+        document.getElementById('btn-avoid-black').classList.toggle('text-white', avoidBlack);
+      };
+      syncAvoidBlack();
+      document.getElementById('btn-avoid-black').onclick = () => {
+        avoidBlack = !avoidBlack;
+        syncAvoidBlack();
+        persistAllState(false);
+        solveRecipe(false);
+      };
+
+      const syncLockValue = () => {
+        document.getElementById('lock-value-state').textContent = lockValueMode ? 'On' : 'Off';
+        document.getElementById('btn-lock-value').classList.toggle('bg-[#2D241E]', lockValueMode);
+        document.getElementById('btn-lock-value').classList.toggle('text-white', lockValueMode);
+      };
+      syncLockValue();
+      document.getElementById('btn-lock-value').onclick = () => {
+        lockValueMode = !lockValueMode;
+        syncLockValue();
+        persistAllState(false);
+        solveRecipe(false);
+        showToast(lockValueMode ? 'Lock Value On (prioritizing exact lightness)' : 'Lock Value Off');
+      };
+
+      document.querySelectorAll('.quick-nudge-btn').forEach(btn => {
+        btn.onclick = () => {
+          const dir = btn.dataset.nudge;
+          const c = v => Math.max(0, Math.min(255, Math.round(v)));
+          if (dir === 'cooler') targetRgb = { r: c(targetRgb.r - 12), g: c(targetRgb.g + 2), b: c(targetRgb.b + 14) };
+          if (dir === 'warmer') targetRgb = { r: c(targetRgb.r + 14), g: c(targetRgb.g + 4), b: c(targetRgb.b - 12) };
+          if (dir === 'lighter') targetRgb = { r: c(targetRgb.r + 16), g: c(targetRgb.g + 16), b: c(targetRgb.b + 16) };
+          if (dir === 'darker') targetRgb = { r: c(targetRgb.r - 16), g: c(targetRgb.g - 16), b: c(targetRgb.b - 16) };
+          hasQuickNudge = true;
+          document.getElementById('btn-reset-nudge').classList.remove('hidden');
+          solveRecipe(false);
+          drawSamplerCanvas();
+          showToast(`Nudged mix ${dir}`);
+        };
+      });
+      document.getElementById('btn-reset-nudge').onclick = () => {
+        targetRgb = { ...baseSampledRgb };
+        hasQuickNudge = false;
+        document.getElementById('btn-reset-nudge').classList.add('hidden');
+        solveRecipe(false);
+        drawSamplerCanvas();
+        showToast('Reset to sampled color');
+      };
+
+      const knifeModal = document.getElementById('knife-modal');
+      const updateKnifeModal = () => {
+        const hex = knifeModeShowing === 'target' ? rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b) : lastPredictedHex;
+        knifeModal.style.backgroundColor = hex;
+        document.getElementById('knife-label').textContent = knifeModeShowing === 'target' ? 'Target' : 'Predicted';
+        document.getElementById('knife-hex').textContent = hex;
+      };
+      document.getElementById('btn-check-target').onclick = () => { knifeModeShowing = 'target'; updateKnifeModal(); knifeModal.classList.remove('hidden'); };
+      document.getElementById('btn-check-predicted').onclick = () => { knifeModeShowing = 'predicted'; updateKnifeModal(); knifeModal.classList.remove('hidden'); };
+      document.getElementById('btn-knife-swap').onclick = e => {
+        e.stopPropagation();
+        knifeModeShowing = knifeModeShowing === 'target' ? 'predicted' : 'target';
+        updateKnifeModal();
+      };
+      knifeModal.onclick = () => knifeModal.classList.add('hidden');
+
+      document.getElementById('photo-upload').addEventListener('change', e => {
+        const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = e => {
+        reader.onload = ev => {
           const img = new Image();
-          img.onload = () => {
-            loadedImg = img;
-            viewZoom = 1;
-            photoPins = [];
-            document.getElementById('btn-clear-pins').classList.add('hidden');
-            document.getElementById('zoom-label').textContent = '1.0×';
-            renderCleanColorBuffer();
-            drawSamplerCanvas();
-            showToast('Photo loaded! Tap or drag to sample.');
+          img.onload = async () => {
+            const maxDim = 1400;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const tmp = document.createElement('canvas');
+            tmp.width = Math.round(img.width * scale);
+            tmp.height = Math.round(img.height * scale);
+            tmp.getContext('2d').drawImage(img, 0, 0, tmp.width, tmp.height);
+            const dataUrl = tmp.toDataURL('image/jpeg', 0.86);
+            const photoObj = {
+              id: 'loc_' + Date.now(),
+              name: file.name || `Photo_${Date.now()}.jpg`,
+              dataUrl,
+              driveFileId: '',
+              updatedAt: Date.now()
+            };
+            await dbPutPhoto(photoObj);
+            savedPhotos.unshift(photoObj);
+            await loadPhotoOntoCanvas(photoObj, true);
+            showToast('Photo saved!');
+            uploadPhotoToDrive(photoObj);
           };
-          img.src = e.target.result;
+          img.src = ev.target.result;
         };
         reader.readAsDataURL(file);
-        ev.target.value = '';
+        e.target.value = '';
       });
 
-      document.getElementById('btn-sample-demo').addEventListener('click', () => {
+      document.getElementById('btn-toggle-gallery').onclick = () => {
+        const d = document.getElementById('photo-gallery-drawer');
+        d.classList.toggle('hidden');
+        d.classList.toggle('flex');
+      };
+      document.getElementById('btn-pull-drive-photos').onclick = () => syncFromDrive(false);
+
+      document.getElementById('btn-sample-demo').onclick = () => {
         loadedImg = null;
+        activePhotoId = '';
+        activePhotoName = '';
         viewZoom = 1;
-        photoPins = [];
-        document.getElementById('btn-clear-pins').classList.add('hidden');
+        viewPan = { x: 0, y: 0 };
+        photoPins = Array.isArray(pinsByPhoto['__demo__']) ? [...pinsByPhoto['__demo__']] : [];
+        document.getElementById('active-photo-badge').classList.add('hidden');
+        document.getElementById('btn-clear-pins').classList.toggle('hidden', photoPins.length === 0);
         document.getElementById('zoom-label').textContent = '1.0×';
+        persistAllState(false);
         renderCleanColorBuffer();
         drawSamplerCanvas();
+        renderPhotoGallery();
         showToast('Loaded sample scene.');
+      };
+
+      const activePointers = new Map();
+      let panStart = null, pinchStartDist = 0, pinchStartZoom = 1, pinchLastMid = null;
+
+      canvas.addEventListener('pointerdown', e => {
+        canvas.setPointerCapture(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          isDraggingSample = false;
+          loupeScreenPos = null;
+          const pts = Array.from(activePointers.values());
+          pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+          pinchStartZoom = viewZoom;
+          pinchLastMid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          drawSamplerCanvas();
+          return;
+        }
+        if (isPanMode && viewZoom > 1) {
+          panStart = { x: e.clientX, y: e.clientY, panX: viewPan.x, panY: viewPan.y };
+          return;
+        }
+        isDraggingSample = true;
+        sampleAt(e.clientX, e.clientY, true, false);
       });
 
-      // Canvas pointer events (pin only drops on tap, never while dragging)
-      let dragging = false;
-      canvas.addEventListener('pointerdown', e => { dragging = true; sampleAt(e.clientX, e.clientY, true); });
-      canvas.addEventListener('pointermove', e => { if (dragging) sampleAt(e.clientX, e.clientY, false); });
-      window.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointermove', e => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          if (pinchStartDist > 0) {
+            viewZoom = Math.max(1, Math.min(4, +(pinchStartZoom * (dist / pinchStartDist)).toFixed(2)));
+            document.getElementById('zoom-label').textContent = `${viewZoom.toFixed(1)}×`;
+          }
+          if (pinchLastMid) {
+            const rect = canvas.getBoundingClientRect();
+            viewPan.x += (mid.x - pinchLastMid.x) * (canvas.width / rect.width);
+            viewPan.y += (mid.y - pinchLastMid.y) * (canvas.height / rect.height);
+            pinchLastMid = mid;
+          }
+          renderCleanColorBuffer();
+          drawSamplerCanvas();
+          return;
+        }
+        if (panStart) {
+          const rect = canvas.getBoundingClientRect();
+          viewPan.x = panStart.panX + (e.clientX - panStart.x) * (canvas.width / rect.width);
+          viewPan.y = panStart.panY + (e.clientY - panStart.y) * (canvas.height / rect.height);
+          renderCleanColorBuffer();
+          drawSamplerCanvas();
+          return;
+        }
+        if (isDraggingSample) {
+          pendingPointerEvent = { x: e.clientX, y: e.clientY };
+          if (!dragRafPending) {
+            dragRafPending = true;
+            requestAnimationFrame(() => {
+              dragRafPending = false;
+              if (isDraggingSample && pendingPointerEvent) sampleAt(pendingPointerEvent.x, pendingPointerEvent.y, false, true);
+            });
+          }
+        }
+      });
 
-      // Zoom
+      const endPointer = e => {
+        activePointers.delete(e.pointerId);
+        if (activePointers.size < 2) { pinchStartDist = 0; pinchLastMid = null; }
+        if (panStart && activePointers.size === 0) panStart = null;
+        if (isDraggingSample && activePointers.size === 0) {
+          isDraggingSample = false;
+          loupeScreenPos = null;
+          solveRecipe(false);
+          drawSamplerCanvas();
+        }
+      };
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
       const applyZoom = z => {
         viewZoom = z;
+        if (viewZoom <= 1) viewPan = { x: 0, y: 0 };
         document.getElementById('zoom-label').textContent = `${viewZoom.toFixed(1)}×`;
         renderCleanColorBuffer();
         drawSamplerCanvas();
       };
+      canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        applyZoom(Math.max(1, Math.min(4, +(viewZoom + (e.deltaY < 0 ? 0.25 : -0.25)).toFixed(2))));
+      }, { passive: false });
+
       document.getElementById('btn-zoom-in').onclick = () => applyZoom(Math.min(4, +(viewZoom + 0.25).toFixed(2)));
       document.getElementById('btn-zoom-out').onclick = () => applyZoom(Math.max(1, +(viewZoom - 0.25).toFixed(2)));
-      document.getElementById('btn-zoom-fit').onclick = () => applyZoom(1);
+      document.getElementById('btn-zoom-fit').onclick = () => { viewPan = { x: 0, y: 0 }; applyZoom(1); };
+      document.getElementById('btn-pan-mode').onclick = e => {
+        isPanMode = !isPanMode;
+        e.currentTarget.classList.toggle('bg-[#7A1C1C]', isPanMode);
+        e.currentTarget.classList.toggle('bg-white/15', !isPanMode);
+        canvas.style.cursor = isPanMode ? 'grab' : 'crosshair';
+        if (isPanMode && viewZoom <= 1) { applyZoom(1.75); showToast('Zoomed in — drag photo to pan'); }
+      };
 
-      // WB / B&W / Pin
-      document.getElementById('btn-wb').onclick = () => { isWbMode = true; document.getElementById('wb-hint').classList.remove('hidden'); };
-      document.getElementById('btn-wb-cancel').onclick = () => { isWbMode = false; document.getElementById('wb-hint').classList.add('hidden'); };
-      document.getElementById('btn-reset-wb').onclick = () => { wbMultiplier = { r: 1, g: 1, b: 1 }; document.getElementById('btn-reset-wb').classList.add('hidden'); showToast('White balance reset.'); };
+      document.getElementById('btn-wb').onclick = () => {
+        isWbMode = !isWbMode;
+        document.getElementById('wb-hint').classList.toggle('hidden', !isWbMode);
+      };
+      document.getElementById('btn-reset-wb').onclick = () => {
+        wbMultiplier = { r: 1, g: 1, b: 1 };
+        document.getElementById('btn-reset-wb').classList.add('hidden');
+        showToast('White balance reset');
+      };
       document.getElementById('btn-bw').onclick = e => {
         isGrayscaleView = !isGrayscaleView;
         e.currentTarget.classList.toggle('bg-[#2D241E]', isGrayscaleView);
@@ -959,85 +2466,62 @@
       document.getElementById('btn-clear-pins').onclick = () => {
         photoPins = [];
         document.getElementById('btn-clear-pins').classList.add('hidden');
+        savePinsForActivePhoto();
         drawSamplerCanvas();
       };
 
-      // Patch size
-      document.querySelectorAll('.patch-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          samplePatchSize = parseInt(btn.dataset.patch, 10);
-          syncPatchButtons();
-          persistAllState();
-        });
-      });
-
-      // Avoid Black & Unit toggle
-      document.getElementById('btn-avoid-black').onclick = () => {
-        avoidBlack = !avoidBlack;
-        document.getElementById('avoid-black-state').textContent = avoidBlack ? 'On' : 'Off';
-        persistAllState();
-        solveRecipe();
+      const wakeBtn = document.getElementById('btn-wake-lock');
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator)) { showToast('Screen Awake not supported here.'); isWakeLockOn = false; return; }
+        try { wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch {}
+      }
+      wakeBtn.onclick = async () => {
+        isWakeLockOn = !isWakeLockOn;
+        wakeBtn.classList.toggle('bg-[#2D241E]', isWakeLockOn);
+        wakeBtn.classList.toggle('text-white', isWakeLockOn);
+        if (isWakeLockOn) { await requestWakeLock(); showToast('Screen will stay awake'); }
+        else if (wakeLockSentinel) { await wakeLockSentinel.release().catch(() => {}); wakeLockSentinel = null; showToast('Screen Awake off'); }
       };
-      document.getElementById('avoid-black-state').textContent = avoidBlack ? 'On' : 'Off';
+      document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && isWakeLockOn) requestWakeLock(); });
 
-      document.getElementById('btn-unit-pct').onclick = () => {
-        recipeUnitMode = 'pct';
-        syncUnitButtons();
-        persistAllState();
-        renderRecipe();
+      document.getElementById('btn-value-trio').onclick = e => {
+        showValueTrio = !showValueTrio;
+        e.currentTarget.classList.toggle('bg-[#2D241E]', showValueTrio);
+        e.currentTarget.classList.toggle('text-white', showValueTrio);
+        renderValueTrio();
       };
-      document.getElementById('btn-unit-parts').onclick = () => {
-        recipeUnitMode = 'parts';
-        syncUnitButtons();
-        persistAllState();
-        renderRecipe();
+      document.getElementById('btn-dismiss-tip').onclick = () => {
+        tipDismissedForHex = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
+        const b = document.getElementById('upgrade-tip-banner');
+        b.classList.add('hidden'); b.classList.remove('flex');
       };
 
-      // Save Modal
       const saveModal = document.getElementById('save-modal');
-      document.getElementById('btn-open-save').onclick = () => {
-        const hex = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
-        document.getElementById('save-modal-swatch').style.backgroundColor = hex;
-        document.getElementById('save-modal-hex').textContent = hex;
-        document.getElementById('save-recipe-name').value = '';
-        saveModal.classList.remove('hidden');
-      };
+      const saveInput = document.getElementById('save-recipe-name');
+      document.getElementById('btn-open-save').onclick = () => { saveInput.value = ''; saveModal.classList.remove('hidden'); saveInput.focus(); };
       document.getElementById('btn-cancel-save').onclick = () => saveModal.classList.add('hidden');
-      document.querySelectorAll('.tag-chip').forEach(chip => {
-        chip.onclick = () => { document.getElementById('save-recipe-name').value = chip.textContent; };
-      });
       document.getElementById('btn-confirm-save').onclick = () => {
-        const hex = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
-        const name = document.getElementById('save-recipe-name').value.trim() || hex;
-        const total = currentRecipe.reduce((s, r) => s + r.w, 0) || 1;
-        const normalized = currentRecipe
-          .filter(r => r.w > 0)
-          .map(r => ({ name: r.paint.name, w: Math.round((r.w / total) * 100) }));
+        const total = currentRecipe.reduce((s, m) => s + m.w, 0) || 1;
+        const normalized = currentRecipe.filter(m => m.w > 0).map(m => ({ name: m.paint.name, w: Math.round((m.w / total) * 100) }));
         savedBoard.unshift({
-          id: Date.now(),
-          name,
-          hex,
+          name: saveInput.value.trim() || lastPredictedHex,
+          hex: lastPredictedHex,
           medium: currentMedium,
-          recipe: normalized
+          recipe: normalized,
+          savedAt: Date.now()
         });
         persistAllState();
         renderBoardTab();
         saveModal.classList.add('hidden');
-        showToast('Saved to Board!');
+        showToast('Saved to Studio Board!');
       };
 
-      // 2-tap Clear All protection so recipes aren't wiped by an accidental tap
       const clearBtn = document.getElementById('btn-clear-board');
       clearBtn.onclick = () => {
-        if (savedBoard.length === 0) return;
         if (!clearBoardArmed) {
           clearBoardArmed = true;
-          clearBtn.textContent = 'Confirm Clear?';
-          clearTimeout(clearBtn._t);
-          clearBtn._t = setTimeout(() => {
-            clearBoardArmed = false;
-            clearBtn.textContent = 'Clear All';
-          }, 3000);
+          clearBtn.textContent = 'Tap Again to Clear';
+          setTimeout(() => { clearBoardArmed = false; clearBtn.textContent = 'Clear All'; }, 3000);
           return;
         }
         clearBoardArmed = false;
@@ -1045,25 +2529,151 @@
         savedBoard = [];
         persistAllState();
         renderBoardTab();
-        showToast('Board cleared.');
       };
 
-      // Info modal
-      document.getElementById('btn-how-it-works').onclick = () => document.getElementById('info-modal').classList.remove('hidden');
-      document.getElementById('btn-close-info').onclick = () => document.getElementById('info-modal').classList.add('hidden');
-      document.getElementById('btn-got-it').onclick = () => document.getElementById('info-modal').classList.add('hidden');
+      document.getElementById('paint-search').addEventListener('input', renderPaintsTab);
+      document.getElementById('btn-owned-only').onclick = e => {
+        ownedOnlyFilter = !ownedOnlyFilter;
+        e.currentTarget.classList.toggle('bg-[#2D241E]', ownedOnlyFilter);
+        e.currentTarget.classList.toggle('text-white', ownedOnlyFilter);
+        renderPaintsTab();
+      };
 
-      // Initial render & UI state sync
-      syncUnitButtons();
-      syncPatchButtons();
+      const addModal = document.getElementById('add-paint-modal');
+      const newName = document.getElementById('new-paint-name');
+      const newBrand = document.getElementById('new-paint-brand');
+      const newGroup = document.getElementById('new-paint-group');
+      const newOpacity = document.getElementById('new-paint-opacity');
+      const newHex = document.getElementById('new-paint-hex');
+      document.getElementById('btn-open-add-paint').onclick = () => { newName.value = ''; newBrand.value = ''; addModal.classList.remove('hidden'); newName.focus(); };
+      document.getElementById('btn-close-add-paint').onclick = () => addModal.classList.add('hidden');
+      document.getElementById('btn-cancel-add-paint').onclick = () => addModal.classList.add('hidden');
+      newName.addEventListener('input', () => {
+        const val = newName.value.trim();
+        const hint = AUTO_PIGMENT_HINTS.find(h => h.re.test(val));
+        if (hint) {
+          newHex.value = hint.hex;
+          newGroup.value = hint.group;
+          newOpacity.value = hint.opacity;
+        }
+      });
+      document.getElementById('btn-use-sampled-for-new').onclick = () => {
+        newHex.value = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
+        showToast('Applied sampled color!');
+      };
+      document.getElementById('btn-save-new-paint').onclick = () => {
+        const name = newName.value.trim();
+        if (!name) { showToast('Enter a paint name'); return; }
+        const id = 'cust_' + Date.now();
+        (customPaintsByMedium[currentMedium] = customPaintsByMedium[currentMedium] || []).push({
+          id,
+          name,
+          brand: newBrand.value.trim() || 'Custom',
+          hex: newHex.value.toUpperCase(),
+          group: newGroup.value,
+          pigment: 'Custom',
+          owned: true,
+          opacity: newOpacity.value,
+          strength: 1.2
+        });
+        ownedOverrides[id] = true;
+        openBuckets.add(newGroup.value);
+        persistAllState();
+        renderPaintsTab();
+        solveRecipe(false);
+        addModal.classList.add('hidden');
+        showToast(`Added ${name}!`);
+      };
+
+      const tuneModal = document.getElementById('tune-modal');
+      document.getElementById('btn-close-tune').onclick = () => tuneModal.classList.add('hidden');
+      document.getElementById('btn-tune-cancel').onclick = () => tuneModal.classList.add('hidden');
+      document.getElementById('btn-tune-use-sampled').onclick = () => {
+        document.getElementById('tune-hex-input').value = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
+      };
+      document.getElementById('btn-tune-reset').onclick = () => {
+        if (!calibratingPaint) return;
+        delete calibratedHexOverrides[calibratingPaint.id];
+        persistAllState();
+        renderPaintsTab();
+        solveRecipe(false);
+        tuneModal.classList.add('hidden');
+        showToast('Reset to default color');
+      };
+      document.getElementById('btn-tune-save').onclick = () => {
+        if (!calibratingPaint) return;
+        calibratedHexOverrides[calibratingPaint.id] = document.getElementById('tune-hex-input').value.toUpperCase();
+        persistAllState();
+        renderPaintsTab();
+        solveRecipe(false);
+        tuneModal.classList.add('hidden');
+        showToast(`Tuned ${calibratingPaint.name}!`);
+      };
+
+      const driveModal = document.getElementById('drive-modal');
+      const driveUrlInput = document.getElementById('drive-url-input');
+      const driveKeyInput = document.getElementById('drive-key-input');
+      document.getElementById('btn-open-drive').onclick = () => {
+        driveUrlInput.value = driveSyncUrl;
+        driveKeyInput.value = driveSyncKey;
+        document.getElementById('drive-modal-status').textContent = driveSyncUrl ? 'Connected' : 'Not connected yet';
+        driveModal.classList.remove('hidden');
+      };
+      document.getElementById('btn-close-drive').onclick = () => driveModal.classList.add('hidden');
+      document.getElementById('btn-copy-script').onclick = () => {
+        const ta = document.getElementById('apps-script-code');
+        ta.select(); ta.setSelectionRange(0, 99999); document.execCommand('copy');
+        showToast('Apps Script copied!');
+      };
+      document.getElementById('btn-copy-magic-link').onclick = () => {
+        const urlVal = driveUrlInput.value.trim() || driveSyncUrl;
+        const keyVal = driveKeyInput.value.trim() || driveSyncKey;
+        if (!urlVal) { showToast('Paste your Apps Script Web App URL first.'); return; }
+        const magic = `${window.location.origin}${window.location.pathname}?syncUrl=${encodeURIComponent(urlVal)}${keyVal ? `&syncKey=${encodeURIComponent(keyVal)}` : ''}`;
+        const tmp = document.createElement('textarea');
+        tmp.value = magic; document.body.appendChild(tmp); tmp.select(); document.execCommand('copy'); tmp.remove();
+        showToast('Magic Phone Setup Link copied!');
+      };
+      document.getElementById('btn-save-drive').onclick = async () => {
+        driveSyncUrl = driveUrlInput.value.trim();
+        driveSyncKey = driveKeyInput.value.trim();
+        localStorage.setItem('studiomix_drive_url', driveSyncUrl);
+        localStorage.setItem('studiomix_drive_key', driveSyncKey);
+        if (driveSyncUrl) { await pushStateToDrive(); await syncFromDrive(false); }
+        else document.getElementById('drive-dot').classList.add('hidden');
+      };
+      document.getElementById('btn-sync-now').onclick = () => syncFromDrive(false);
+
+      const infoModal = document.getElementById('info-modal');
+      document.getElementById('btn-open-info').onclick = () => infoModal.classList.remove('hidden');
+      document.getElementById('btn-close-info').onclick = () => infoModal.classList.add('hidden');
+      document.getElementById('btn-got-it').onclick = () => infoModal.classList.add('hidden');
+
+      window.addEventListener('resize', resizeSamplerCanvas);
+      resizeSamplerCanvas();
       renderPaintsTab();
       renderBoardTab();
-      resizeSamplerCanvas();
-      solveRecipe();
-      window.addEventListener('resize', resizeSamplerCanvas);
+      solveRecipe(false);
+
+      savedPhotos = await dbGetAllPhotos();
+      renderPhotoGallery();
+      if (savedPhotos.length > 0) {
+        const lastActive = savedPhotos.find(p => p.id === activePhotoId) || savedPhotos[0];
+        await loadPhotoOntoCanvas(lastActive, false);
+        setPhotoStatus('Restored saved reference photo');
+      } else if (Array.isArray(pinsByPhoto['__demo__']) && pinsByPhoto['__demo__'].length > 0) {
+        photoPins = [...pinsByPhoto['__demo__']];
+        document.getElementById('btn-clear-pins').classList.remove('hidden');
+        drawSamplerCanvas();
+      }
+
+      if (driveSyncUrl) {
+        document.getElementById('drive-dot').classList.remove('hidden');
+        syncFromDrive(true);
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', init);
+    init();
   </script>
 </body>
 </html>
