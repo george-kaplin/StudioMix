@@ -1,5 +1,5 @@
-// StudioMix Offline Service Worker (v1.0.2 — rename to sw.js when uploading to GitHub Pages)
-const CACHE_NAME = 'studiomix-offline-v1.0.2';
+// StudioMix Offline Service Worker (v1.0.3 — rename to sw.js when uploading to GitHub Pages)
+const CACHE_NAME = 'studiomix-offline-v1.0.3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -33,19 +33,23 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   if (req.url.includes('script.google.com') || req.url.includes('script.googleusercontent.com')) return;
 
+  // Network-first for HTML pages; ignore query params (e.g. ?syncUrl=...) on offline fallback
   if (req.mode === 'navigate' || req.url.endsWith('.html')) {
     event.respondWith(
       fetch(req).then(res => {
         const copy = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put(req, copy));
+        caches.open(CACHE_NAME).then(c => c.put('./index.html', copy));
         return res;
-      }).catch(() => caches.match(req).then(r => r || caches.match('./index.html')))
+      }).catch(() =>
+        caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))
+      )
     );
     return;
   }
 
+  // Cache-first for static assets, fonts, icons & CDN styles
   event.respondWith(
-    caches.match(req).then(cached => {
+    caches.match(req, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;
       return fetch(req).then(res => {
         if (res && (res.status === 200 || res.type === 'opaque')) {
