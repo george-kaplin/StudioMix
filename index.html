@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.4)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.5)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="StudioMix" />
@@ -65,7 +66,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#E6D6BC] text-[#7A1C1C]">Atelier</span>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.4</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.5</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -477,7 +478,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.4</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.5</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -1049,7 +1050,7 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.4)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.5)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -1183,7 +1184,7 @@ function doPost(e) {
           return;
         }
 
-        // Timestamp-aware merge so newer cloud edits aren't overwritten by stale local cache
+        // Timestamp-aware merge so connecting a new device pulls existing cloud state first
         if (data.state && typeof data.state === 'object') {
           const remoteTs = Number(data.state.updatedAt || 0);
           const remoteIsNewer = remoteTs > localStateUpdatedAt;
@@ -1220,7 +1221,6 @@ function doPost(e) {
           if (remoteIsNewer) localStateUpdatedAt = remoteTs;
           persistAllState(false);
 
-          // Refresh active photo pins if cloud had updates
           const pinKey = activePhotoId || '__demo__';
           if (Array.isArray(pinsByPhoto[pinKey])) {
             photoPins = [...pinsByPhoto[pinKey]];
@@ -1232,12 +1232,13 @@ function doPost(e) {
           solveRecipe(false);
           drawSamplerCanvas();
 
-          if (!remoteIsNewer && localStateUpdatedAt > remoteTs) {
+          if (!remoteIsNewer) {
+            if (!localStateUpdatedAt) localStateUpdatedAt = Date.now();
             await pushStateToDrive();
           }
         }
 
-        // Push any local-only photos (e.g., imported offline) up to Drive first
+        // Push any local-only photos (e.g., imported offline) up to Drive
         let uploadedCount = 0;
         for (const lp of savedPhotos) {
           if (!lp.driveFileId && lp.dataUrl) {
@@ -1456,9 +1457,6 @@ function doPost(e) {
       return prof;
     }
 
-    // Mix pigments using physical volume ratios scaled by Tinting Strength
-    // + 2-point dark transparent undertone blending when mixed with ANY high-value pigment
-    // (Whites, Water, or bright Yellows like Cad Yellow Light/Medium & Lemon Yellow)
     function mixPigments(weights) {
       let totalVol = 0;
       let highValueVol = 0;
@@ -1857,7 +1855,6 @@ function doPost(e) {
       }
     }
 
-    // Compute exact drawn rectangle of the photo (or demo scene) on the canvas
     function getImageDrawRect(w = canvas.width, h = canvas.height) {
       if (loadedImg) {
         const scale = Math.min(w / loadedImg.width, h / loadedImg.height) * viewZoom;
@@ -1945,7 +1942,6 @@ function doPost(e) {
       ctx.drawImage(offscreen, 0, 0);
       ctx.restore();
 
-      // Numbered Painting Map Pins (locked to true image coordinates)
       photoPins.forEach((p, idx) => {
         const pos = imageNormToScreen(p.nx, p.ny);
         ctx.beginPath();
@@ -1962,7 +1958,6 @@ function doPost(e) {
         ctx.fillText(String(idx + 1), pos.x, pos.y);
       });
 
-      // In-Context Predicted Mix Crosshair Ring (locked to true image coordinates)
       const sPos = imageNormToScreen(samplePin.nx, samplePin.ny);
       ctx.beginPath();
       ctx.arc(sPos.x, sPos.y, 13, 0, Math.PI * 2);
@@ -1975,7 +1970,6 @@ function doPost(e) {
       ctx.lineWidth = 1.5;
       ctx.stroke();
 
-      // Floating Magnifying Loupe while dragging
       if (isDraggingSample && loupeScreenPos) {
         const radius = 38;
         const lx = Math.max(radius + 6, Math.min(w - radius - 6, loupeScreenPos.x));
@@ -2069,7 +2063,6 @@ function doPost(e) {
       const y = Math.max(0, Math.min(canvas.height - 1, Math.round((clientY - rect.top) * (canvas.height / rect.height))));
       loupeScreenPos = { x, y };
 
-      // Tap existing numbered pin to jump straight back to that recipe
       if (allowDropPin && !isWbMode && photoPins.length > 0) {
         const hitIdx = photoPins.findIndex(p => {
           const pos = imageNormToScreen(p.nx, p.ny);
@@ -2091,7 +2084,6 @@ function doPost(e) {
 
       const raw = readRawPatchRgb(x, y);
 
-      // White Balance Calibration with shadow guardrail & realistic clamping
       if (isWbMode) {
         const avg = (raw.r + raw.g + raw.b) / 3;
         if (avg < 28) {
@@ -2378,7 +2370,6 @@ function doPost(e) {
         solveRecipe(false);
       });
 
-      // Tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.onclick = () => {
           const tab = btn.dataset.tab;
@@ -2395,7 +2386,6 @@ function doPost(e) {
         };
       });
 
-      // Unit & Patch buttons
       syncUnitButtons();
       syncPatchButtons();
       document.getElementById('btn-unit-pct').onclick = () => { recipeUnitMode = 'pct'; syncUnitButtons(); persistAllState(false); renderRecipe(); };
@@ -2404,7 +2394,6 @@ function doPost(e) {
         btn.onclick = () => { samplePatchSize = parseInt(btn.dataset.patch, 10); syncPatchButtons(); persistAllState(false); };
       });
 
-      // No Black & Lock Value toggles
       const syncAvoidBlack = () => {
         document.getElementById('avoid-black-state').textContent = avoidBlack ? 'On' : 'Off';
         document.getElementById('btn-avoid-black').classList.toggle('bg-[#2D241E]', avoidBlack);
@@ -2432,7 +2421,6 @@ function doPost(e) {
         showToast(lockValueMode ? 'Lock Value On (prioritizing exact lightness)' : 'Lock Value Off');
       };
 
-      // Palette Knife Quick-Nudge buttons
       document.querySelectorAll('.quick-nudge-btn').forEach(btn => {
         btn.onclick = () => {
           const dir = btn.dataset.nudge;
@@ -2457,7 +2445,6 @@ function doPost(e) {
         showToast('Reset to sampled color');
       };
 
-      // Full-Screen Palette Knife Check Modal
       const knifeModal = document.getElementById('knife-modal');
       const updateKnifeModal = () => {
         const hex = knifeModeShowing === 'target' ? rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b) : lastPredictedHex;
@@ -2474,7 +2461,6 @@ function doPost(e) {
       };
       knifeModal.onclick = () => knifeModal.classList.add('hidden');
 
-      // Photo upload -> compress -> IndexedDB + Google Drive (with error handling)
       document.getElementById('photo-upload').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -2539,7 +2525,6 @@ function doPost(e) {
         showToast('Loaded sample scene.');
       };
 
-      // Canvas pointer, pan, pinch-to-zoom & loupe
       const activePointers = new Map();
       let panStart = null, pinchStartDist = 0, pinchStartZoom = 1, pinchLastMid = null;
 
@@ -2642,7 +2627,6 @@ function doPost(e) {
         if (isPanMode && viewZoom <= 1) { applyZoom(1.75); showToast('Zoomed in — drag photo to pan'); }
       };
 
-      // WB / B&W / Pin / Awake / Trio
       document.getElementById('btn-wb').onclick = () => setWbMode(!isWbMode);
       document.getElementById('btn-reset-wb').onclick = () => {
         wbMultiplier = { r: 1, g: 1, b: 1 };
@@ -2695,7 +2679,6 @@ function doPost(e) {
         b.classList.add('hidden'); b.classList.remove('flex');
       };
 
-      // Save Recipe Modal
       const saveModal = document.getElementById('save-modal');
       const saveInput = document.getElementById('save-recipe-name');
       document.getElementById('btn-open-save').onclick = () => { saveInput.value = ''; saveModal.classList.remove('hidden'); saveInput.focus(); };
@@ -2716,7 +2699,6 @@ function doPost(e) {
         showToast('Saved to Studio Board!');
       };
 
-      // Clear Board (2-tap confirm)
       const clearBtn = document.getElementById('btn-clear-board');
       clearBtn.onclick = () => {
         if (!clearBoardArmed) {
@@ -2732,7 +2714,6 @@ function doPost(e) {
         renderBoardTab();
       };
 
-      // Paints search & Owned Only
       document.getElementById('paint-search').addEventListener('input', renderPaintsTab);
       document.getElementById('btn-owned-only').onclick = e => {
         ownedOnlyFilter = !ownedOnlyFilter;
@@ -2741,7 +2722,6 @@ function doPost(e) {
         renderPaintsTab();
       };
 
-      // Add Custom Paint Modal
       const addModal = document.getElementById('add-paint-modal');
       const newName = document.getElementById('new-paint-name');
       const newBrand = document.getElementById('new-paint-brand');
@@ -2788,7 +2768,6 @@ function doPost(e) {
         showToast(`Added ${name}!`);
       };
 
-      // Tune / Calibrate Modal
       const tuneModal = document.getElementById('tune-modal');
       document.getElementById('btn-close-tune').onclick = () => tuneModal.classList.add('hidden');
       document.getElementById('btn-tune-cancel').onclick = () => tuneModal.classList.add('hidden');
@@ -2814,7 +2793,6 @@ function doPost(e) {
         showToast(`Tuned ${calibratingPaint.name}!`);
       };
 
-      // Drive Sync Modal
       const driveModal = document.getElementById('drive-modal');
       const driveUrlInput = document.getElementById('drive-url-input');
       const driveKeyInput = document.getElementById('drive-key-input');
@@ -2840,12 +2818,12 @@ function doPost(e) {
         driveSyncKey = driveKeyInput.value.trim();
         localStorage.setItem('studiomix_drive_url', driveSyncUrl);
         localStorage.setItem('studiomix_drive_key', driveSyncKey);
-        if (driveSyncUrl) { await pushStateToDrive(); await syncFromDrive(false); }
+        // Pull & merge from Drive FIRST so connecting a new phone never overwrites cloud state
+        if (driveSyncUrl) { await syncFromDrive(false); }
         else document.getElementById('drive-dot').classList.add('hidden');
       };
       document.getElementById('btn-sync-now').onclick = () => syncFromDrive(false);
 
-      // Info Modal
       const infoModal = document.getElementById('info-modal');
       document.getElementById('btn-open-info').onclick = () => infoModal.classList.remove('hidden');
       document.getElementById('btn-close-info').onclick = () => infoModal.classList.add('hidden');
@@ -2857,7 +2835,6 @@ function doPost(e) {
       renderBoardTab();
       solveRecipe(false);
 
-      // Restore cached reference photos immediately on startup/refresh
       savedPhotos = await dbGetAllPhotos();
       renderPhotoGallery();
       if (savedPhotos.length > 0) {
