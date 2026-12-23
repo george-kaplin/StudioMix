@@ -1,5 +1,5 @@
-// StudioMix Offline Service Worker (v1.0.4 — Upload alongside index.html on GitHub Pages)
-const CACHE_NAME = 'studiomix-offline-v1.0.4';
+// StudioMix Offline Service Worker (v1.0.5 — Upload alongside index.html on GitHub Pages)
+const CACHE_NAME = 'studiomix-offline-v1.0.5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -33,15 +33,18 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   if (req.url.includes('script.google.com') || req.url.includes('script.googleusercontent.com')) return;
 
-  // Network-first for HTML pages; ignore query params (e.g. ?syncUrl=...) on offline fallback
-  if (req.mode === 'navigate' || req.url.endsWith('.html')) {
+  // Network-first for HTML pages and manifest.json so updates & PWA installs always stay fresh
+  if (req.mode === 'navigate' || req.url.endsWith('.html') || req.url.endsWith('/manifest.json')) {
     event.respondWith(
       fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then(c => c.put('./index.html', copy));
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          const cacheKey = req.url.endsWith('/manifest.json') ? './manifest.json' : './index.html';
+          caches.open(CACHE_NAME).then(c => c.put(cacheKey, copy));
+        }
         return res;
       }).catch(() =>
-        caches.match(req, { ignoreSearch: true }).then(r => r || caches.match('./index.html'))
+        caches.match(req, { ignoreSearch: true }).then(r => r || caches.match(req.url.endsWith('/manifest.json') ? './manifest.json' : './index.html'))
       )
     );
     return;
