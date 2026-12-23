@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.3)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.4)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -65,7 +65,7 @@
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
             <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#E6D6BC] text-[#7A1C1C]">Atelier</span>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.3</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.4</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -477,7 +477,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.3</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.4</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -1049,7 +1049,7 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.3)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.4)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -2378,6 +2378,7 @@ function doPost(e) {
         solveRecipe(false);
       });
 
+      // Tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.onclick = () => {
           const tab = btn.dataset.tab;
@@ -2394,6 +2395,7 @@ function doPost(e) {
         };
       });
 
+      // Unit & Patch buttons
       syncUnitButtons();
       syncPatchButtons();
       document.getElementById('btn-unit-pct').onclick = () => { recipeUnitMode = 'pct'; syncUnitButtons(); persistAllState(false); renderRecipe(); };
@@ -2402,6 +2404,7 @@ function doPost(e) {
         btn.onclick = () => { samplePatchSize = parseInt(btn.dataset.patch, 10); syncPatchButtons(); persistAllState(false); };
       });
 
+      // No Black & Lock Value toggles
       const syncAvoidBlack = () => {
         document.getElementById('avoid-black-state').textContent = avoidBlack ? 'On' : 'Off';
         document.getElementById('btn-avoid-black').classList.toggle('bg-[#2D241E]', avoidBlack);
@@ -2429,6 +2432,7 @@ function doPost(e) {
         showToast(lockValueMode ? 'Lock Value On (prioritizing exact lightness)' : 'Lock Value Off');
       };
 
+      // Palette Knife Quick-Nudge buttons
       document.querySelectorAll('.quick-nudge-btn').forEach(btn => {
         btn.onclick = () => {
           const dir = btn.dataset.nudge;
@@ -2453,6 +2457,7 @@ function doPost(e) {
         showToast('Reset to sampled color');
       };
 
+      // Full-Screen Palette Knife Check Modal
       const knifeModal = document.getElementById('knife-modal');
       const updateKnifeModal = () => {
         const hex = knifeModeShowing === 'target' ? rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b) : lastPredictedHex;
@@ -2534,6 +2539,7 @@ function doPost(e) {
         showToast('Loaded sample scene.');
       };
 
+      // Canvas pointer, pan, pinch-to-zoom & loupe
       const activePointers = new Map();
       let panStart = null, pinchStartDist = 0, pinchStartZoom = 1, pinchLastMid = null;
 
@@ -2636,6 +2642,7 @@ function doPost(e) {
         if (isPanMode && viewZoom <= 1) { applyZoom(1.75); showToast('Zoomed in — drag photo to pan'); }
       };
 
+      // WB / B&W / Pin / Awake / Trio
       document.getElementById('btn-wb').onclick = () => setWbMode(!isWbMode);
       document.getElementById('btn-reset-wb').onclick = () => {
         wbMultiplier = { r: 1, g: 1, b: 1 };
@@ -2688,6 +2695,7 @@ function doPost(e) {
         b.classList.add('hidden'); b.classList.remove('flex');
       };
 
+      // Save Recipe Modal
       const saveModal = document.getElementById('save-modal');
       const saveInput = document.getElementById('save-recipe-name');
       document.getElementById('btn-open-save').onclick = () => { saveInput.value = ''; saveModal.classList.remove('hidden'); saveInput.focus(); };
@@ -2708,6 +2716,7 @@ function doPost(e) {
         showToast('Saved to Studio Board!');
       };
 
+      // Clear Board (2-tap confirm)
       const clearBtn = document.getElementById('btn-clear-board');
       clearBtn.onclick = () => {
         if (!clearBoardArmed) {
@@ -2723,6 +2732,7 @@ function doPost(e) {
         renderBoardTab();
       };
 
+      // Paints search & Owned Only
       document.getElementById('paint-search').addEventListener('input', renderPaintsTab);
       document.getElementById('btn-owned-only').onclick = e => {
         ownedOnlyFilter = !ownedOnlyFilter;
@@ -2731,6 +2741,7 @@ function doPost(e) {
         renderPaintsTab();
       };
 
+      // Add Custom Paint Modal
       const addModal = document.getElementById('add-paint-modal');
       const newName = document.getElementById('new-paint-name');
       const newBrand = document.getElementById('new-paint-brand');
@@ -2777,6 +2788,7 @@ function doPost(e) {
         showToast(`Added ${name}!`);
       };
 
+      // Tune / Calibrate Modal
       const tuneModal = document.getElementById('tune-modal');
       document.getElementById('btn-close-tune').onclick = () => tuneModal.classList.add('hidden');
       document.getElementById('btn-tune-cancel').onclick = () => tuneModal.classList.add('hidden');
@@ -2802,6 +2814,7 @@ function doPost(e) {
         showToast(`Tuned ${calibratingPaint.name}!`);
       };
 
+      // Drive Sync Modal
       const driveModal = document.getElementById('drive-modal');
       const driveUrlInput = document.getElementById('drive-url-input');
       const driveKeyInput = document.getElementById('drive-key-input');
@@ -2832,6 +2845,7 @@ function doPost(e) {
       };
       document.getElementById('btn-sync-now').onclick = () => syncFromDrive(false);
 
+      // Info Modal
       const infoModal = document.getElementById('info-modal');
       document.getElementById('btn-open-info').onclick = () => infoModal.classList.remove('hidden');
       document.getElementById('btn-close-info').onclick = () => infoModal.classList.add('hidden');
@@ -2843,6 +2857,7 @@ function doPost(e) {
       renderBoardTab();
       solveRecipe(false);
 
+      // Restore cached reference photos immediately on startup/refresh
       savedPhotos = await dbGetAllPhotos();
       renderPhotoGallery();
       if (savedPhotos.length > 0) {
