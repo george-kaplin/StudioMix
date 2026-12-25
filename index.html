@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.10)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.12)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -100,7 +100,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.11</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.12</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -639,7 +639,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.10</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.12</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -760,7 +760,7 @@
             </summary>
             <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
               <p><strong>Tune &amp; + Add Paint:</strong> If a real tube looks warmer/cooler than its default swatch (or you buy a brand-new color), smear a dab on white paper, snap a photo with <strong>WB</strong> on, and tap <strong>Use Sampled Photo Color</strong> inside <strong>Tune</strong> or <strong>+ Add Paint</strong>.</p>
-              <p><strong>Google Drive &amp; 1-Tap Phone Setup:</strong> Every photo saves locally so refreshes never lose it, and syncs both ways with your <strong>Reference Photos</strong> Drive folder when connected. Tap <strong>Drive → Copy Phone Setup Link</strong> to configure another phone or iPad in one tap.</p>
+              <p><strong>Google Drive Auto-Sync:</strong> Every photo saves locally so refreshes never lose it, and syncs automatically with your pre-wired shared <strong>Reference Photos</strong> Drive folder on every device—no per-phone setup required.</p>
             </div>
           </details>
         </div>
@@ -1242,7 +1242,7 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.9)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.12)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -2869,7 +2869,6 @@ function doPost(e) {
       } catch {}
 
       drawFallbackPaletteLogo(document.getElementById('header-logo-mini'));
-      document.getElementById('header-logo-mini') && drawFallbackPaletteLogo(document.getElementById('header-logo-mini'));
 
       const medSel = document.getElementById('medium-select');
       medSel.value = currentMedium;
