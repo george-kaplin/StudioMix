@@ -100,7 +100,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.12</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.13</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -585,14 +585,49 @@
         <h3 id="tune-paint-title" class="font-serif-title font-bold text-base truncate">Tune Paint</h3>
         <button id="btn-close-tune" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1]">✕</button>
       </div>
-      <p class="text-[11px] text-[#6E5D4F]">Sample a dab of this tube on white paper (with WB on) or pick its exact real-world color below.</p>
+      <p class="text-[11px] text-[#6E5D4F]">
+        For best accuracy, take a photo of a real dab of this tube on white paper (with <strong>WB</strong> on) and tap it on the <strong>Mix</strong> tab first, or nudge the swatch below.
+      </p>
+
+      <!-- Side-by-side Tuned vs Sampled Swatch Preview on Neutral Gray -->
+      <div class="grid grid-cols-2 gap-2 p-2 rounded-xl bg-[#808080] border border-[#686868]">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="tune-preview-swatch" class="w-9 h-9 rounded-lg border border-black/25 shrink-0"></div>
+          <div class="min-w-0">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-white/85">Tuned</div>
+            <div id="tune-hex-label" class="text-[11px] font-mono font-semibold text-white">#F6B81A</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="tune-sampled-swatch" class="w-9 h-9 rounded-lg border border-white/40 shrink-0"></div>
+          <div class="min-w-0">
+            <div class="text-[9px] font-bold uppercase tracking-wider text-white/85">Sampled</div>
+            <div id="tune-sampled-hex" class="text-[11px] font-mono font-semibold text-white">#323D46</div>
+          </div>
+        </div>
+      </div>
+
       <div class="flex items-center gap-2">
-        <input id="tune-hex-input" type="color" class="w-12 h-10 rounded border border-[#DFD1B8] bg-white cursor-pointer" />
+        <input id="tune-hex-input" type="color" class="w-12 h-10 rounded border border-[#DFD1B8] bg-white cursor-pointer shrink-0" />
         <button id="btn-tune-use-sampled" type="button"
                 class="flex-1 text-xs font-semibold py-2 px-2.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">
           Use Sampled Photo Color
         </button>
       </div>
+
+      <!-- Studio Nudge Controls -->
+      <div class="pt-1 border-t border-[#EFE5D1] flex flex-col gap-1.5">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-[#6E5D4F]">Nudge Base Paint</div>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-tune-nudge="warmer" class="tune-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Warmer</button>
+          <button type="button" data-tune-nudge="cooler" class="tune-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Cooler</button>
+          <button type="button" data-tune-nudge="lighter" class="tune-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Lighter</button>
+          <button type="button" data-tune-nudge="darker" class="tune-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Darker</button>
+          <button type="button" data-tune-nudge="vivid" class="tune-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">More Vivid</button>
+          <button type="button" data-tune-nudge="muted" class="tune-nudge-btn text-[11px] font-semibold py-1.5 px-1 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">More Muted</button>
+        </div>
+      </div>
+
       <div class="flex items-center justify-between gap-2 pt-1">
         <button id="btn-tune-reset" type="button" class="text-xs font-semibold text-[#7A1C1C] underline">Reset Default</button>
         <div class="flex gap-2">
@@ -646,21 +681,10 @@
       </div>
 
       <div class="flex flex-col gap-2 text-xs text-[#3F342B] leading-relaxed">
-
-        <!-- 1. Photo Sampler & Pins -->
-        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
-          <div class="font-bold text-[#2D241E]">1. Photo Sampler, Zoom &amp; Pins</div>
-          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Import a reference photo, pinch to zoom, and drag to sample any color.</p>
-          <details class="group mt-1.5">
-            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
-              <span class="group-open:hidden">More info ▸</span>
-              <span class="hidden group-open:inline">Hide details ▾</span>
-            </summary>
-            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
-              <p><strong>Patch Size (3×3 / 9×9 / 17×17):</strong> Use <strong>3×3</strong> for tiny highlights or eyes, <strong>9×9</strong> for everyday smooth sampling, and <strong>17×17</strong> to average out canvas texture or grainy phone photos.</p>
-              <p><strong>Loupe &amp; Pan:</strong> Dragging pops up a 2.6× magnifying loupe above your finger so your thumb never blocks the spot. Pinch with two fingers (or tap <strong>Pan</strong>) to reach zoomed edges.</p>
-              <p><strong>Pin (Painting Map):</strong> Turn on <strong>Pin</strong> and tap key areas to drop numbered markers (1, 2, 3…). Pins lock directly to the photo even when zooming or panning, and stay saved across multi-day paintings.</p>
-            </div>
+        <div>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.13</span></h3>
+          <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
+        </div>
           </details>
         </div>
 
@@ -2434,7 +2458,7 @@ function doPost(e) {
           row.querySelector('.tune-btn').onclick = () => {
             calibratingPaint = p;
             document.getElementById('tune-paint-title').textContent = `Tune: ${p.name}`;
-            document.getElementById('tune-hex-input').value = p.hex;
+            syncTuneModalPreview(p.hex);
             document.getElementById('tune-modal').classList.remove('hidden');
           };
           const delBtn = row.querySelector('.del-custom');
@@ -3387,10 +3411,43 @@ function doPost(e) {
       };
 
       const tuneModal = document.getElementById('tune-modal');
+      const tuneHexInput = document.getElementById('tune-hex-input');
+      const syncTuneModalPreview = (hex) => {
+        const cleanHex = (hex || '#808080').toUpperCase();
+        const sampledHex = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
+        tuneHexInput.value = cleanHex;
+        document.getElementById('tune-preview-swatch').style.backgroundColor = cleanHex;
+        document.getElementById('tune-hex-label').textContent = cleanHex;
+        document.getElementById('tune-sampled-swatch').style.backgroundColor = sampledHex;
+        document.getElementById('tune-sampled-hex').textContent = sampledHex;
+      };
+      tuneHexInput.addEventListener('input', () => syncTuneModalPreview(tuneHexInput.value));
+      document.querySelectorAll('.tune-nudge-btn').forEach(btn => {
+        btn.onclick = () => {
+          const dir = btn.dataset.tuneNudge;
+          const rgb = hexToRgb(tuneHexInput.value);
+          const c = v => Math.max(0, Math.min(255, Math.round(v)));
+          let next = { ...rgb };
+          if (dir === 'warmer') next = { r: c(rgb.r + 12), g: c(rgb.g + 3), b: c(rgb.b - 12) };
+          if (dir === 'cooler') next = { r: c(rgb.r - 12), g: c(rgb.g + 2), b: c(rgb.b + 12) };
+          if (dir === 'lighter') next = { r: c(rgb.r + 14), g: c(rgb.g + 14), b: c(rgb.b + 14) };
+          if (dir === 'darker') next = { r: c(rgb.r - 14), g: c(rgb.g - 14), b: c(rgb.b - 14) };
+          if (dir === 'vivid' || dir === 'muted') {
+            const avg = (rgb.r + rgb.g + rgb.b) / 3;
+            const delta = dir === 'vivid' ? 0.16 : -0.16;
+            next = {
+              r: c(rgb.r + (rgb.r - avg) * delta),
+              g: c(rgb.g + (rgb.g - avg) * delta),
+              b: c(rgb.b + (rgb.b - avg) * delta)
+            };
+          }
+          syncTuneModalPreview(rgbToHex(next.r, next.g, next.b));
+        };
+      });
       document.getElementById('btn-close-tune').onclick = () => tuneModal.classList.add('hidden');
       document.getElementById('btn-tune-cancel').onclick = () => tuneModal.classList.add('hidden');
       document.getElementById('btn-tune-use-sampled').onclick = () => {
-        document.getElementById('tune-hex-input').value = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
+        syncTuneModalPreview(rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b));
       };
       document.getElementById('btn-tune-reset').onclick = () => {
         if (!calibratingPaint) return;
@@ -3404,7 +3461,7 @@ function doPost(e) {
       };
       document.getElementById('btn-tune-save').onclick = () => {
         if (!calibratingPaint) return;
-        calibratedHexOverrides[calibratingPaint.id] = document.getElementById('tune-hex-input').value.toUpperCase();
+        calibratedHexOverrides[calibratingPaint.id] = tuneHexInput.value.toUpperCase();
         persistAllState();
         renderPaintsTab();
         markChartDirty();
