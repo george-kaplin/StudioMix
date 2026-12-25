@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.5)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.9)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -48,6 +48,41 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     canvas#sampler-canvas { touch-action: none; cursor: crosshair; }
+
+    /* Sticky N×N Mixing Chart Table */
+    .chart-scroll {
+      max-height: 62vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .chart-table {
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .chart-corner {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 30;
+    }
+    .chart-col-hdr {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .chart-row-hdr {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+    }
+    .chart-cell {
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .chart-cell:active {
+      transform: scale(0.92);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -65,8 +100,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#E6D6BC] text-[#7A1C1C]">Atelier</span>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.5</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.9</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -93,8 +127,9 @@
     </div>
 
     <!-- Navigation Tabs -->
-    <nav class="max-w-2xl mx-auto mt-2.5 grid grid-cols-3 gap-1.5 bg-[#EFE5D1] p-1 rounded-xl border border-[#DFD1B8]">
+    <nav class="max-w-2xl mx-auto mt-2.5 grid grid-cols-4 gap-1 bg-[#EFE5D1] p-1 rounded-xl border border-[#DFD1B8]">
       <button type="button" data-tab="mix" class="tab-btn text-xs font-semibold py-1.5 rounded-lg bg-[#2D241E] text-white transition">Mix</button>
+      <button type="button" data-tab="chart" class="tab-btn text-xs font-semibold py-1.5 rounded-lg text-[#5B4B3E] transition">Chart</button>
       <button type="button" data-tab="paints" class="tab-btn text-xs font-semibold py-1.5 rounded-lg text-[#5B4B3E] transition">Paints (<span id="owned-count-badge">22</span>)</button>
       <button type="button" data-tab="board" class="tab-btn text-xs font-semibold py-1.5 rounded-lg text-[#5B4B3E] transition">Board (<span id="board-count-badge">0</span>)</button>
     </nav>
@@ -289,7 +324,55 @@
       </section>
     </main>
 
-    <!-- ==================== TAB 2: PAINTS ==================== -->
+    <!-- ==================== TAB 2: MIXING CHART ==================== -->
+    <section id="tab-chart" class="hidden flex-col gap-3">
+      <div class="card p-3 flex flex-col gap-2.5">
+        <div class="flex items-start justify-between gap-2 flex-wrap">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-serif-title font-bold text-base">Color Mixing Chart</h2>
+              <span id="chart-grid-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE5D1] text-[#5B4B3E] border border-[#DFD1B8]">22 × 22</span>
+            </div>
+            <p class="text-[11px] text-[#6E5D4F]">Scroll to browse mixes · Tap any swatch to adjust ratios</p>
+          </div>
+
+          <!-- Cell Size Toggle (Compact vs Thumb-Friendly) -->
+          <div class="flex items-center bg-[#EFE5D1] p-0.5 rounded-lg border border-[#DFD1B8] text-[11px] font-semibold shrink-0">
+            <button type="button" data-csize="sm" class="chart-size-btn px-2 py-1 rounded-md">S</button>
+            <button type="button" data-csize="md" class="chart-size-btn px-2 py-1 rounded-md">M</button>
+            <button type="button" data-csize="lg" class="chart-size-btn px-2 py-1 rounded-md">L</button>
+          </div>
+        </div>
+
+        <!-- Mode & Scope Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+          <div class="flex items-center bg-[#EFE5D1] p-0.5 rounded-lg border border-[#DFD1B8] text-[11px] font-semibold">
+            <button type="button" data-cmode="50" class="chart-mode-btn px-2.5 py-1 rounded-md">50/50</button>
+            <button type="button" data-cmode="70" class="chart-mode-btn px-2.5 py-1 rounded-md">70/30</button>
+            <button type="button" data-cmode="tint" class="chart-mode-btn px-2.5 py-1 rounded-md">Mass / Tint</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="chart-focus-select" aria-label="Focus on one paint"
+                    class="text-[11px] font-semibold bg-white border border-[#DFD1B8] rounded-lg px-2 py-1.5 text-[#2D241E] max-w-[10.5rem] truncate">
+              <option value="ALL">Full Matrix Grid</option>
+            </select>
+            <button id="btn-chart-scope" type="button"
+                    class="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] border border-[#DFD1B8] text-[#2D241E] shrink-0">
+              Owned Only
+            </button>
+          </div>
+        </div>
+
+        <p id="chart-mode-hint" class="text-[10px] text-[#6E5D4F]">
+          Showing equal 50/50 mixes of your owned tubes. Pure masstones sit along the marked diagonal.
+        </p>
+
+        <!-- Dynamic Sticky Matrix Container OR 1-Paint Focus Strip -->
+        <div id="chart-grid-container" class="chart-scroll rounded-xl border border-[#686868] bg-[#808080]"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PAINTS ==================== -->
     <section id="tab-paints" class="hidden flex-col gap-3">
       <div class="card p-3 flex flex-col gap-2.5">
         <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -337,6 +420,95 @@
   </div>
 
   <!-- ==================== MODALS ==================== -->
+
+  <!-- Interactive Chart Mix Inspector Modal -->
+  <div id="chart-mix-modal" class="hidden fixed inset-0 z-50 bg-black/55 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="card w-full sm:max-w-md rounded-b-none sm:rounded-2xl p-4 flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-serif-title font-bold text-base">Mix Ratio Explorer</h3>
+          <p id="chart-modal-subtitle" class="text-[11px] text-[#6E5D4F]">Slide to spin percentages dynamically</p>
+        </div>
+        <button id="btn-close-chart-modal" type="button" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-[#EFE5D1]">✕</button>
+      </div>
+
+      <!-- Large Mixed Swatch Preview on Neutral Mid-Gray (#808080) -->
+      <button id="btn-chart-knife-check" type="button"
+              class="w-full p-2.5 rounded-xl bg-[#808080] border border-[#686868] flex items-center gap-3 text-left hover:bg-[#767676] transition">
+        <div id="chart-mix-swatch" class="w-16 h-16 rounded-xl border border-black/25 shrink-0 shadow-inner relative overflow-hidden">
+          <div id="chart-mix-dried-half" class="hidden absolute inset-y-0 right-0 w-1/2 border-l border-white/30"></div>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-white/85">Mixed Result</span>
+            <span id="chart-mix-dried-badge" class="hidden text-[9px] font-semibold px-1 rounded bg-black/30 text-white">Wet|Dry</span>
+          </div>
+          <div id="chart-mix-hex" class="text-base font-mono font-bold text-white">#4A5D4E</div>
+          <div class="text-[10px] text-white/80 mt-0.5">Tap swatch for full-screen palette knife check</div>
+        </div>
+      </button>
+
+      <!-- The Two Source Paints -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="p-2 rounded-xl bg-white border border-[#DFD1B8] flex items-center gap-2 min-w-0">
+          <div id="chart-paint-a-swatch" class="w-8 h-8 rounded-lg border border-black/15 shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <div id="chart-paint-a-name" class="text-xs font-bold truncate">Paint A</div>
+            <div id="chart-paint-a-meta" class="text-[10px] text-[#6E5D4F] truncate">Brand</div>
+            <div id="chart-paint-a-pct" class="text-[11px] font-mono font-bold text-[#7A1C1C]">50%</div>
+          </div>
+        </div>
+        <div class="p-2 rounded-xl bg-white border border-[#DFD1B8] flex items-center gap-2 min-w-0">
+          <div id="chart-paint-b-swatch" class="w-8 h-8 rounded-lg border border-black/15 shrink-0"></div>
+          <div class="min-w-0 flex-1">
+            <div id="chart-paint-b-name" class="text-xs font-bold truncate">Paint B</div>
+            <div id="chart-paint-b-meta" class="text-[10px] text-[#6E5D4F] truncate">Brand</div>
+            <div id="chart-paint-b-pct" class="text-[11px] font-mono font-bold text-[#7A1C1C]">50%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ratio Slider (A <-> B) -->
+      <div id="chart-ratio-controls" class="p-2.5 rounded-xl bg-[#EFE5D1]/70 border border-[#DFD1B8] flex flex-col gap-2">
+        <div class="flex items-center justify-between text-[11px] font-semibold">
+          <span id="chart-slider-left-label" class="truncate max-w-[42%]">More A</span>
+          <span id="chart-ratio-parts-label" class="font-mono text-[#7A1C1C]">1 : 1</span>
+          <span id="chart-slider-right-label" class="truncate max-w-[42%] text-right">More B</span>
+        </div>
+        <input id="chart-ratio-slider" type="range" min="0" max="100" step="1" value="50"
+               class="w-full accent-[#7A1C1C] cursor-pointer" />
+        <div class="grid grid-cols-5 gap-1">
+          <button type="button" data-ratio-b="25" class="chart-preset-btn text-[11px] font-semibold py-1 rounded-lg bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8]">75/25</button>
+          <button type="button" data-ratio-b="33" class="chart-preset-btn text-[11px] font-semibold py-1 rounded-lg bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8]">67/33</button>
+          <button type="button" data-ratio-b="50" class="chart-preset-btn text-[11px] font-semibold py-1 rounded-lg bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8]">50/50</button>
+          <button type="button" data-ratio-b="67" class="chart-preset-btn text-[11px] font-semibold py-1 rounded-lg bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8]">33/67</button>
+          <button type="button" data-ratio-b="75" class="chart-preset-btn text-[11px] font-semibold py-1 rounded-lg bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8]">25/75</button>
+        </div>
+      </div>
+
+      <!-- Optional Tint with White / Water Slider -->
+      <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8] flex flex-col gap-1.5">
+        <div class="flex items-center justify-between text-[11px] font-semibold">
+          <span id="chart-tint-title">Tint with Titanium White</span>
+          <span id="chart-tint-pct" class="font-mono text-[#5B4B3E]">0%</span>
+        </div>
+        <input id="chart-tint-slider" type="range" min="0" max="85" step="5" value="0"
+               class="w-full accent-[#2D241E] cursor-pointer" />
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-0.5">
+        <button id="btn-chart-send-mix" type="button"
+                class="text-xs font-semibold py-2 px-3 rounded-xl bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">
+          Open in Mixer
+        </button>
+        <button id="btn-chart-save-board" type="button"
+                class="text-xs font-semibold py-2 px-3 rounded-xl bg-[#7A1C1C] hover:bg-[#5D1518] text-white shadow-sm">
+          Save to Board
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Full-Screen Palette Knife Check Modal -->
   <div id="knife-modal" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-between p-6 select-none" style="background:#323D46">
@@ -478,7 +650,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.5</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.9</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -604,6 +776,23 @@
           </details>
         </div>
 
+        <!-- 8. Color Mixing Chart -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">8. Color Mixing Chart &amp; Ratio Explorer</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Browse a live N×N reference grid of your owned paints mixed with each other.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>Dynamic Owned Matrix:</strong> Automatically rebuilds whenever you check or uncheck tubes in <strong>Paints</strong>. Sticky row and column headers stay pinned as you scroll, and <strong>S / M / L</strong> lets you zoom out to scan or zoom in to tap.</p>
+              <p><strong>50/50, 70/30 &amp; Mass / Tint:</strong> Use <strong>70/30</strong> to see both dominant leans of every pair, or <strong>Mass / Tint</strong> to see pure 50/50 mixes above the diagonal and White/Water-lightened tints below it (huge for dark transparent tubes).</p>
+              <p><strong>Interactive Ratio Slider:</strong> Tap any swatch to inspect the two paints and drag the slider (or tap <strong>75/25, 67/33, 50/50, 33/67, 25/75</strong>) plus add optional White/Water tint, then save directly to your <strong>Board</strong>.</p>
+            </div>
+          </details>
+        </div>
+
       </div>
 
       <button id="btn-got-it" type="button" class="self-end text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#2D241E] text-white">Got It</button>
@@ -614,6 +803,12 @@
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-[#2D241E] text-white text-xs font-semibold px-4 py-2 rounded-full shadow-lg pointer-events-none"></div>
 
   <script>
+    // =========================================================================
+    // 0. PRE-WIRED DATABASE CONNECTION (Auto-connects every device on GitHub)
+    // =========================================================================
+    const DEFAULT_DRIVE_SYNC_URL = ""; // __STUDIOMIX_DB_URL__
+    const DEFAULT_DRIVE_SYNC_KEY = ""; // __STUDIOMIX_DB_KEY__
+
     // =========================================================================
     // 1. PAINT CATALOGS (Pigment Codes, Opacity O/S/T, Tinting Strength & Undertones)
     // =========================================================================
@@ -888,8 +1083,8 @@
     let calibratedHexOverrides = safeJsonParse(localStorage.getItem('studiomix_hex_overrides'), {});
     let savedBoard = safeJsonParse(localStorage.getItem('studiomix_saved_board'), []);
     let pinsByPhoto = safeJsonParse(localStorage.getItem('studiomix_photo_pins'), {});
-    let driveSyncUrl = localStorage.getItem('studiomix_drive_url') || '';
-    let driveSyncKey = localStorage.getItem('studiomix_drive_key') || '';
+    let driveSyncUrl = (localStorage.getItem('studiomix_drive_url') || DEFAULT_DRIVE_SYNC_URL || '').trim();
+    let driveSyncKey = (localStorage.getItem('studiomix_drive_key') || DEFAULT_DRIVE_SYNC_KEY || '').trim();
     let activePhotoId = localStorage.getItem('studiomix_active_photo_id') || '';
     let localStateUpdatedAt = parseInt(localStorage.getItem('studiomix_state_updated_at') || '0', 10) || 0;
 
@@ -926,6 +1121,14 @@
     let openBuckets = new Set(['Whites', 'Yellows & Oranges']);
     let calibratingPaint = null;
     let knifeModeShowing = 'target';
+    let knifeCustomHex = null;
+    let chartMode = '50';       // '50' | '70' | 'tint'
+    let chartCellSize = 'md';   // 'sm' | 'md' | 'lg'
+    let chartOwnedOnly = true;
+    let chartFocusPaintId = 'ALL';
+    let chartDirty = true;
+    let chartActivePaints = [];
+    let chartModalState = { paintA: null, paintB: null, pctB: 50, tintPct: 0, lastHex: '#808080' };
 
     function persistAllState(pushCloud = true) {
       if (pushCloud) localStateUpdatedAt = Date.now();
@@ -1050,7 +1253,7 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.5)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.9)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -1187,7 +1390,12 @@ function doPost(e) {
         // Timestamp-aware merge so connecting a new device pulls existing cloud state first
         if (data.state && typeof data.state === 'object') {
           const remoteTs = Number(data.state.updatedAt || 0);
-          const remoteIsNewer = remoteTs > localStateUpdatedAt;
+          const hasRemoteData = !!(
+            Object.keys(data.state.ownedOverrides || {}).length > 0 ||
+            Object.keys(data.state.calibratedHexOverrides || {}).length > 0 ||
+            (Array.isArray(data.state.savedBoard) && data.state.savedBoard.length > 0)
+          );
+          const remoteIsNewer = remoteTs > localStateUpdatedAt || (localStateUpdatedAt === 0 && hasRemoteData);
           if (data.state.ownedOverrides) {
             ownedOverrides = remoteIsNewer
               ? { ...ownedOverrides, ...data.state.ownedOverrides }
@@ -1229,6 +1437,7 @@ function doPost(e) {
 
           renderPaintsTab();
           renderBoardTab();
+          markChartDirty();
           solveRecipe(false);
           drawSamplerCanvas();
 
@@ -2230,6 +2439,7 @@ function doPost(e) {
             ownedOverrides[p.id] = e.target.checked;
             persistAllState();
             renderPaintsTab();
+            markChartDirty();
             solveRecipe(false);
           };
           row.querySelector('.tune-btn').onclick = () => {
@@ -2246,6 +2456,7 @@ function doPost(e) {
               delete calibratedHexOverrides[p.id];
               persistAllState();
               renderPaintsTab();
+              markChartDirty();
               solveRecipe(false);
             };
           }
@@ -2253,6 +2464,321 @@ function doPost(e) {
         });
         container.appendChild(card);
       });
+    }
+
+    // =========================================================================
+    // 7B. COLOR MIXING CHART (Dynamic N×N Matrix + Interactive Ratio Explorer)
+    // =========================================================================
+    function getChartTintPaint() {
+      if (currentMedium === 'watercolor') return WATER_DILUTION_PAINT;
+      const catalog = getCatalogForMedium();
+      return catalog.find(p => p.owned && p.group === 'Whites')
+        || catalog.find(p => p.group === 'Whites')
+        || { id: '__white_ref__', name: 'Titanium White', brand: 'Reference', hex: '#F5F4EE', group: 'Whites', pigment: 'PW6', opacity: 'O', strength: 1.0 };
+    }
+
+    function shortPaintLabel(name) {
+      return String(name || '')
+        .replace(/Cadmium/gi, 'Cad')
+        .replace(/Quinacridone/gi, 'Quin')
+        .replace(/Ultramarine/gi, 'Ultra')
+        .replace(/Permanent/gi, 'Perm')
+        .replace(/Titanium/gi, 'Tit.')
+        .replace(/Dioxazine/gi, 'Diox')
+        .replace(/Replacement/gi, 'Repl.')
+        .replace(/Transparent/gi, 'Trans.');
+    }
+
+    function markChartDirty() {
+      chartDirty = true;
+      const chartTab = document.getElementById('tab-chart');
+      if (chartTab && !chartTab.classList.contains('hidden')) {
+        renderChartTab();
+      }
+    }
+
+    function syncChartControlButtons() {
+      document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+        const active = btn.dataset.cmode === chartMode;
+        btn.className = `chart-mode-btn px-2.5 py-1 rounded-md transition ${active ? 'bg-[#2D241E] text-white' : 'text-[#5B4B3E]'}`;
+      });
+      document.querySelectorAll('.chart-size-btn').forEach(btn => {
+        const active = btn.dataset.csize === chartCellSize;
+        btn.className = `chart-size-btn px-2 py-1 rounded-md transition ${active ? 'bg-[#2D241E] text-white' : 'text-[#5B4B3E]'}`;
+      });
+      const scopeBtn = document.getElementById('btn-chart-scope');
+      scopeBtn.textContent = chartOwnedOnly ? 'Owned Only' : 'All Paints';
+      scopeBtn.classList.toggle('bg-[#2D241E]', !chartOwnedOnly);
+      scopeBtn.classList.toggle('text-white', !chartOwnedOnly);
+
+      const hint = document.getElementById('chart-mode-hint');
+      const lightenerName = currentMedium === 'watercolor' ? 'Water' : 'White';
+      if (chartMode === '50') {
+        hint.textContent = 'Showing equal 50/50 mixes. Pure masstones sit along the marked diagonal.';
+      } else if (chartMode === '70') {
+        hint.textContent = 'Row paint is 70% + Column paint is 30% — compare both leans of every pair.';
+      } else {
+        hint.textContent = `Upper half: pure 50/50 masstone · Lower half: 50/50 mix tinted with 40% ${lightenerName}.`;
+      }
+    }
+
+    function renderChartTab() {
+      chartDirty = false;
+      syncChartControlButtons();
+
+      const catalog = getCatalogForMedium();
+      let paints = chartOwnedOnly ? catalog.filter(p => p.owned) : catalog;
+      if (paints.length === 0) paints = catalog.slice(0, 6);
+      chartActivePaints = paints;
+
+      const n = paints.length;
+      document.getElementById('chart-grid-badge').textContent = `${n} × ${n}`;
+
+      // Sync Focus Paint dropdown
+      const focusSel = document.getElementById('chart-focus-select');
+      if (chartFocusPaintId !== 'ALL' && !paints.some(p => p.id === chartFocusPaintId)) {
+        chartFocusPaintId = 'ALL';
+      }
+      focusSel.innerHTML = `<option value="ALL">Full ${n}×${n} Matrix</option>` +
+        paints.map(p => `<option value="${escapeHtml(p.id)}">Focus: ${escapeHtml(shortPaintLabel(p.name))}</option>`).join('');
+      focusSel.value = chartFocusPaintId;
+
+      const container = document.getElementById('chart-grid-container');
+      const tintPaint = getChartTintPaint();
+
+      // Mode A: Single-Paint Focused Mobile List (great for quick scanning 1 tube vs all)
+      if (chartFocusPaintId !== 'ALL') {
+        const base = paints.find(p => p.id === chartFocusPaintId);
+        if (base) {
+          const cards = paints.map((other, idx) => {
+            const isSame = base.id === other.id;
+            const m75 = isSame ? hexToRgb(base.hex) : mixPigments([{ paint: base, w: 75 }, { paint: other, w: 25 }]);
+            const m50 = isSame ? hexToRgb(base.hex) : mixPigments([{ paint: base, w: 50 }, { paint: other, w: 50 }]);
+            const m25 = isSame ? hexToRgb(base.hex) : mixPigments([{ paint: base, w: 25 }, { paint: other, w: 75 }]);
+            const mTint = mixPigments(
+              isSame
+                ? [{ paint: base, w: 55 }, { paint: tintPaint, w: 45 }]
+                : [{ paint: base, w: 30 }, { paint: other, w: 30 }, { paint: tintPaint, w: 40 }]
+            );
+            const baseIdx = paints.findIndex(p => p.id === base.id);
+            return `
+              <button type="button" data-r="${baseIdx}" data-c="${idx}"
+                      class="chart-cell w-full p-2 rounded-xl bg-[#FAF5EB] hover:bg-white border border-[#DFD1B8] flex items-center justify-between gap-2 text-left">
+                <div class="flex items-center gap-2 min-w-0 flex-1">
+                  <span class="w-6 h-6 rounded-md border border-black/20 shrink-0" style="background:${other.hex}"></span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-[#2D241E] truncate">${escapeHtml(other.name)}</div>
+                    <div class="text-[10px] text-[#6E5D4F] truncate">${isSame ? 'Pure masstone + tint' : `${escapeHtml(other.brand)} · Tap for slider`}</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 p-1 rounded-lg bg-[#808080] shrink-0">
+                  <span class="w-6 h-6 rounded border border-black/20" title="75/25" style="background:${rgbToHex(m75.r, m75.g, m75.b)}"></span>
+                  <span class="w-7 h-6 rounded border border-white/60" title="50/50" style="background:${rgbToHex(m50.r, m50.g, m50.b)}"></span>
+                  <span class="w-6 h-6 rounded border border-black/20" title="25/75" style="background:${rgbToHex(m25.r, m25.g, m25.b)}"></span>
+                  <span class="w-6 h-6 rounded border border-black/20" title="Tinted" style="background:${rgbToHex(mTint.r, mTint.g, mTint.b)}"></span>
+                </div>
+              </button>
+            `;
+          }).join('');
+          container.innerHTML = `<div class="p-2 flex flex-col gap-1.5 bg-[#EFE5D1]">${cards}</div>`;
+          return;
+        }
+      }
+
+      // Mode B: Full N×N Sticky Reference Matrix
+      const dim = chartCellSize === 'sm' ? 28 : (chartCellSize === 'lg' ? 46 : 36);
+      const rowHdrW = chartCellSize === 'sm' ? 84 : (chartCellSize === 'lg' ? 116 : 98);
+      const fontSz = chartCellSize === 'sm' ? '9px' : '10px';
+
+      const parts = [];
+      parts.push('<table class="chart-table"><thead><tr>');
+      parts.push(`<th class="chart-corner bg-[#FAF5EB] border-b border-r border-[#C9B99B] px-1.5 py-1 text-left align-bottom" style="min-width:${rowHdrW}px;max-width:${rowHdrW}px;">
+        <div class="text-[9px] font-bold uppercase tracking-wider text-[#6E5D4F] leading-tight">Row ↓ / Col →</div>
+      </th>`);
+
+      for (let c = 0; c < n; c++) {
+        const p = paints[c];
+        const shortName = escapeHtml(shortPaintLabel(p.name));
+        parts.push(`<th class="chart-col-hdr bg-[#FAF5EB] border-b border-r border-[#DFD1B8] p-1 text-center align-bottom" title="${escapeHtml(p.name)} (${escapeHtml(p.brand)})" style="min-width:${dim}px;width:${dim}px;">
+          <div class="flex flex-col items-center gap-0.5">
+            <span class="rounded border border-black/25 shadow-inner block" style="width:${dim - 10}px;height:${Math.max(12, dim - 16)}px;background:${p.hex}"></span>
+            <span class="block truncate font-semibold text-[#2D241E] leading-none" style="max-width:${dim - 4}px;font-size:8px;">${shortName}</span>
+          </div>
+        </th>`);
+      }
+      parts.push('</tr></thead><tbody>');
+
+      for (let r = 0; r < n; r++) {
+        const pR = paints[r];
+        const shortR = escapeHtml(shortPaintLabel(pR.name));
+        parts.push('<tr>');
+        parts.push(`<th class="chart-row-hdr bg-[#FAF5EB] border-b border-r border-[#C9B99B] px-1.5 py-0.5 text-left" title="${escapeHtml(pR.name)} (${escapeHtml(pR.brand)})" style="min-width:${rowHdrW}px;max-width:${rowHdrW}px;height:${dim}px;">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-4 h-4 rounded border border-black/25 shrink-0" style="background:${pR.hex}"></span>
+            <span class="truncate font-semibold text-[#2D241E]" style="font-size:${fontSz};">${shortR}</span>
+          </div>
+        </th>`);
+
+        for (let c = 0; c < n; c++) {
+          const pC = paints[c];
+          let hex;
+          let isTintCell = false;
+
+          if (r === c) {
+            hex = pR.hex;
+          } else if (chartMode === '70') {
+            const mixed = mixPigments([{ paint: pR, w: 70 }, { paint: pC, w: 30 }]);
+            hex = rgbToHex(mixed.r, mixed.g, mixed.b);
+          } else if (chartMode === 'tint' && r > c) {
+            const mixed = mixPigments([{ paint: pR, w: 30 }, { paint: pC, w: 30 }, { paint: tintPaint, w: 40 }]);
+            hex = rgbToHex(mixed.r, mixed.g, mixed.b);
+            isTintCell = true;
+          } else {
+            const mixed = mixPigments([{ paint: pR, w: 50 }, { paint: pC, w: 50 }]);
+            hex = rgbToHex(mixed.r, mixed.g, mixed.b);
+          }
+
+          const diagStyle = r === c
+            ? 'box-shadow: inset 0 0 0 2px rgba(255,255,255,0.85), inset 0 0 0 3px rgba(0,0,0,0.35);'
+            : '';
+          const tintDot = isTintCell
+            ? '<span class="block w-1 h-1 rounded-full bg-white/75 mx-auto"></span>'
+            : '';
+
+          parts.push(`<td data-r="${r}" data-c="${c}" data-tint="${isTintCell ? '1' : '0'}" class="chart-cell border-b border-r border-black/15 p-0 align-middle text-center"
+            title="${escapeHtml(pR.name)} + ${escapeHtml(pC.name)} (${hex})"
+            style="width:${dim}px;height:${dim}px;background:${hex};${diagStyle}">${tintDot}</td>`);
+        }
+        parts.push('</tr>');
+      }
+
+      parts.push('</tbody></table>');
+      container.innerHTML = parts.join('');
+    }
+
+    function formatSimpleRatio(pctA, pctB) {
+      if (pctA === 100) return 'Pure A';
+      if (pctB === 100) return 'Pure B';
+      if (pctA === 50 && pctB === 50) return '1 : 1';
+      if (Math.abs(pctA - 75) <= 1) return '3 : 1';
+      if (Math.abs(pctA - 25) <= 1) return '1 : 3';
+      if (Math.abs(pctA - 67) <= 1) return '2 : 1';
+      if (Math.abs(pctA - 33) <= 1) return '1 : 2';
+      if (Math.abs(pctA - 80) <= 1) return '4 : 1';
+      if (Math.abs(pctA - 20) <= 1) return '1 : 4';
+      const aParts = Math.max(1, Math.round(pctA / 10));
+      const bParts = Math.max(1, Math.round(pctB / 10));
+      const gcd = (x, y) => (y ? gcd(y, x % y) : x);
+      const g = gcd(aParts, bParts);
+      return `${aParts / g} : ${bParts / g}`;
+    }
+
+    function openChartMixModal(paintA, paintB, initialPctB = 50, initialTint = 0) {
+      chartModalState = {
+        paintA,
+        paintB,
+        pctB: initialPctB,
+        tintPct: initialTint,
+        lastHex: '#808080'
+      };
+
+      const isSame = paintA.id === paintB.id;
+      document.getElementById('chart-modal-subtitle').textContent = isSame
+        ? 'Pure tube masstone · Slide Tint below to preview lightened values'
+        : 'Drag the slider or tap a preset to spin the mix ratio';
+
+      document.getElementById('chart-paint-a-swatch').style.backgroundColor = paintA.hex;
+      document.getElementById('chart-paint-a-name').textContent = paintA.name;
+      document.getElementById('chart-paint-a-meta').textContent = `${paintA.brand} · ${opacitySymbol(paintA.opacity)} ${paintA.pigment || ''}`;
+
+      document.getElementById('chart-paint-b-swatch').style.backgroundColor = paintB.hex;
+      document.getElementById('chart-paint-b-name').textContent = paintB.name;
+      document.getElementById('chart-paint-b-meta').textContent = `${paintB.brand} · ${opacitySymbol(paintB.opacity)} ${paintB.pigment || ''}`;
+
+      document.getElementById('chart-slider-left-label').textContent = shortPaintLabel(paintA.name);
+      document.getElementById('chart-slider-right-label').textContent = shortPaintLabel(paintB.name);
+      document.getElementById('chart-ratio-controls').classList.toggle('hidden', isSame);
+
+      const tintPaint = getChartTintPaint();
+      document.getElementById('chart-tint-title').textContent = `Tint with ${tintPaint.name}`;
+
+      document.getElementById('chart-ratio-slider').value = String(initialPctB);
+      document.getElementById('chart-tint-slider').value = String(initialTint);
+
+      updateChartMixPreview();
+      document.getElementById('chart-mix-modal').classList.remove('hidden');
+    }
+
+    function getChartModalWeights() {
+      const { paintA, paintB, pctB, tintPct } = chartModalState;
+      const isSame = paintA.id === paintB.id;
+      const tintPaint = getChartTintPaint();
+      const rem = Math.max(0, 100 - tintPct);
+      const weights = [];
+
+      if (isSame) {
+        if (rem > 0) weights.push({ paint: paintA, w: rem });
+      } else {
+        const wB = Math.round((pctB / 100) * rem);
+        const wA = rem - wB;
+        if (wA > 0) weights.push({ paint: paintA, w: wA });
+        if (wB > 0) weights.push({ paint: paintB, w: wB });
+      }
+      if (tintPct > 0 && tintPaint.id !== paintA.id && tintPaint.id !== paintB.id) {
+        weights.push({ paint: tintPaint, w: tintPct });
+      } else if (tintPct > 0) {
+        const existing = weights.find(x => x.paint.id === tintPaint.id);
+        if (existing) existing.w += tintPct;
+        else weights.push({ paint: tintPaint, w: tintPct });
+      }
+      return weights;
+    }
+
+    function updateChartMixPreview() {
+      const { paintA, paintB, pctB, tintPct } = chartModalState;
+      const isSame = paintA.id === paintB.id;
+      const pctA = 100 - pctB;
+      const weights = getChartModalWeights();
+      const predRgb = mixPigments(weights);
+      const hex = rgbToHex(predRgb.r, predRgb.g, predRgb.b);
+      chartModalState.lastHex = hex;
+
+      document.getElementById('chart-mix-swatch').style.backgroundColor = hex;
+      document.getElementById('chart-mix-hex').textContent = hex;
+      document.getElementById('chart-tint-pct').textContent = `${tintPct}%`;
+
+      if (isSame) {
+        document.getElementById('chart-paint-a-pct').textContent = `${100 - tintPct}%`;
+        document.getElementById('chart-paint-b-pct').textContent = 'Same tube';
+      } else {
+        const rem = 100 - tintPct;
+        const effB = Math.round((pctB / 100) * rem);
+        const effA = rem - effB;
+        document.getElementById('chart-paint-a-pct').textContent = tintPct > 0 ? `${effA}% (${pctA}%)` : `${pctA}%`;
+        document.getElementById('chart-paint-b-pct').textContent = tintPct > 0 ? `${effB}% (${pctB}%)` : `${pctB}%`;
+        document.getElementById('chart-ratio-parts-label').textContent = formatSimpleRatio(pctA, pctB);
+      }
+
+      // Highlight matching preset button
+      document.querySelectorAll('.chart-preset-btn').forEach(btn => {
+        const match = parseInt(btn.dataset.ratioB, 10) === pctB;
+        btn.classList.toggle('bg-[#2D241E]', match);
+        btn.classList.toggle('text-white', match);
+        btn.classList.toggle('bg-white', !match);
+      });
+
+      // Wet | Dry preview for Acrylic & Citadel
+      const isAcrylicOrCitadel = currentMedium === 'acrylic' || currentMedium === 'citadel';
+      const driedHalf = document.getElementById('chart-mix-dried-half');
+      const driedBadge = document.getElementById('chart-mix-dried-badge');
+      if (isAcrylicOrCitadel) {
+        driedHalf.style.backgroundColor = rgbToHex(predRgb.r * 0.90, predRgb.g * 0.90, predRgb.b * 0.89);
+        driedHalf.classList.remove('hidden');
+        driedBadge.classList.remove('hidden');
+      } else {
+        driedHalf.classList.add('hidden');
+        driedBadge.classList.add('hidden');
+      }
     }
 
     function renderBoardTab() {
@@ -2299,6 +2825,7 @@ function doPost(e) {
             document.getElementById('add-paint-medium-label').textContent = currentMedium;
             syncUnitButtons();
             renderPaintsTab();
+            markChartDirty();
           }
           targetRgb = hexToRgb(entry.hex);
           baseSampledRgb = { ...targetRgb };
@@ -2364,9 +2891,11 @@ function doPost(e) {
         document.getElementById('medium-subtitle').textContent = PAINT_CATALOGS[currentMedium].label;
         document.getElementById('add-paint-medium-label').textContent = currentMedium;
         activeBrandFilter = 'ALL';
+        chartFocusPaintId = 'ALL';
         syncUnitButtons();
         persistAllState();
         renderPaintsTab();
+        markChartDirty();
         solveRecipe(false);
       });
 
@@ -2378,13 +2907,103 @@ function doPost(e) {
             b.className = `tab-btn text-xs font-semibold py-1.5 rounded-lg transition ${active ? 'bg-[#2D241E] text-white' : 'text-[#5B4B3E]'}`;
           });
           document.getElementById('tab-mix').classList.toggle('hidden', tab !== 'mix');
+          document.getElementById('tab-chart').classList.toggle('hidden', tab !== 'chart');
+          document.getElementById('tab-chart').classList.toggle('flex', tab === 'chart');
           document.getElementById('tab-paints').classList.toggle('hidden', tab !== 'paints');
           document.getElementById('tab-paints').classList.toggle('flex', tab === 'paints');
           document.getElementById('tab-board').classList.toggle('hidden', tab !== 'board');
           document.getElementById('tab-board').classList.toggle('flex', tab === 'board');
           if (tab === 'mix') resizeSamplerCanvas();
+          if (tab === 'chart' && chartDirty) renderChartTab();
         };
       });
+
+      // Mixing Chart tab controls & event delegation
+      document.querySelectorAll('.chart-mode-btn').forEach(btn => {
+        btn.onclick = () => { chartMode = btn.dataset.cmode; renderChartTab(); };
+      });
+      document.querySelectorAll('.chart-size-btn').forEach(btn => {
+        btn.onclick = () => { chartCellSize = btn.dataset.csize; renderChartTab(); };
+      });
+      document.getElementById('btn-chart-scope').onclick = () => {
+        chartOwnedOnly = !chartOwnedOnly;
+        renderChartTab();
+      };
+      document.getElementById('chart-focus-select').addEventListener('change', e => {
+        chartFocusPaintId = e.target.value;
+        renderChartTab();
+      });
+      document.getElementById('chart-grid-container').addEventListener('click', e => {
+        const cell = e.target.closest('.chart-cell');
+        if (!cell) return;
+        const r = parseInt(cell.dataset.r, 10);
+        const c = parseInt(cell.dataset.c, 10);
+        const pA = chartActivePaints[r];
+        const pB = chartActivePaints[c];
+        if (!pA || !pB) return;
+        const initPctB = chartMode === '70' && r !== c ? 30 : 50;
+        const initTint = cell.dataset.tint === '1' ? 40 : 0;
+        openChartMixModal(pA, pB, initPctB, initTint);
+      });
+
+      const chartMixModal = document.getElementById('chart-mix-modal');
+      document.getElementById('btn-close-chart-modal').onclick = () => chartMixModal.classList.add('hidden');
+      chartMixModal.addEventListener('click', e => {
+        if (e.target === chartMixModal) chartMixModal.classList.add('hidden');
+      });
+      document.getElementById('chart-ratio-slider').addEventListener('input', e => {
+        chartModalState.pctB = parseInt(e.target.value, 10);
+        updateChartMixPreview();
+      });
+      document.querySelectorAll('.chart-preset-btn').forEach(btn => {
+        btn.onclick = () => {
+          chartModalState.pctB = parseInt(btn.dataset.ratioB, 10);
+          document.getElementById('chart-ratio-slider').value = String(chartModalState.pctB);
+          updateChartMixPreview();
+        };
+      });
+      document.getElementById('chart-tint-slider').addEventListener('input', e => {
+        chartModalState.tintPct = parseInt(e.target.value, 10);
+        updateChartMixPreview();
+      });
+      document.getElementById('btn-chart-knife-check').onclick = () => {
+        knifeCustomHex = chartModalState.lastHex;
+        updateKnifeModal();
+        knifeModal.classList.remove('hidden');
+      };
+      document.getElementById('btn-chart-send-mix').onclick = () => {
+        const weights = getChartModalWeights().sort((a, b) => b.w - a.w);
+        targetRgb = hexToRgb(chartModalState.lastHex);
+        baseSampledRgb = { ...targetRgb };
+        hasQuickNudge = false;
+        document.getElementById('btn-reset-nudge').classList.add('hidden');
+        currentRecipe = weights;
+        renderRecipe();
+        chartMixModal.classList.add('hidden');
+        document.querySelector('.tab-btn[data-tab="mix"]').click();
+        drawSamplerCanvas();
+        showToast('Loaded chart mix into Mixer!');
+      };
+      document.getElementById('btn-chart-save-board').onclick = () => {
+        const weights = getChartModalWeights().sort((a, b) => b.w - a.w);
+        const total = weights.reduce((s, m) => s + m.w, 0) || 1;
+        const normalized = weights.map(m => ({ name: m.paint.name, w: Math.round((m.w / total) * 100) }));
+        const { paintA, paintB, tintPct } = chartModalState;
+        const autoName = paintA.id === paintB.id
+          ? `${shortPaintLabel(paintA.name)}${tintPct > 0 ? ` + ${tintPct}% Tint` : ''}`
+          : `${shortPaintLabel(paintA.name)} + ${shortPaintLabel(paintB.name)}`;
+        savedBoard.unshift({
+          name: autoName,
+          hex: chartModalState.lastHex,
+          medium: currentMedium,
+          recipe: normalized,
+          savedAt: Date.now()
+        });
+        persistAllState();
+        renderBoardTab();
+        chartMixModal.classList.add('hidden');
+        showToast(`Saved "${autoName}" to Board!`);
+      };
 
       syncUnitButtons();
       syncPatchButtons();
@@ -2447,20 +3066,30 @@ function doPost(e) {
 
       const knifeModal = document.getElementById('knife-modal');
       const updateKnifeModal = () => {
+        const swapBtn = document.getElementById('btn-knife-swap');
+        if (knifeCustomHex) {
+          knifeModal.style.backgroundColor = knifeCustomHex;
+          document.getElementById('knife-label').textContent = 'Chart Mix';
+          document.getElementById('knife-hex').textContent = knifeCustomHex;
+          swapBtn.classList.add('hidden');
+          return;
+        }
+        swapBtn.classList.remove('hidden');
         const hex = knifeModeShowing === 'target' ? rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b) : lastPredictedHex;
         knifeModal.style.backgroundColor = hex;
         document.getElementById('knife-label').textContent = knifeModeShowing === 'target' ? 'Target' : 'Predicted';
         document.getElementById('knife-hex').textContent = hex;
       };
-      document.getElementById('btn-check-target').onclick = () => { knifeModeShowing = 'target'; updateKnifeModal(); knifeModal.classList.remove('hidden'); };
-      document.getElementById('btn-check-predicted').onclick = () => { knifeModeShowing = 'predicted'; updateKnifeModal(); knifeModal.classList.remove('hidden'); };
+      document.getElementById('btn-check-target').onclick = () => { knifeCustomHex = null; knifeModeShowing = 'target'; updateKnifeModal(); knifeModal.classList.remove('hidden'); };
+      document.getElementById('btn-check-predicted').onclick = () => { knifeCustomHex = null; knifeModeShowing = 'predicted'; updateKnifeModal(); knifeModal.classList.remove('hidden'); };
       document.getElementById('btn-knife-swap').onclick = e => {
         e.stopPropagation();
         knifeModeShowing = knifeModeShowing === 'target' ? 'predicted' : 'target';
         updateKnifeModal();
       };
-      knifeModal.onclick = () => knifeModal.classList.add('hidden');
+      knifeModal.onclick = () => { knifeCustomHex = null; knifeModal.classList.add('hidden'); };
 
+      // Photo upload -> compress -> IndexedDB + Google Drive (with error handling)
       document.getElementById('photo-upload').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -2763,6 +3392,7 @@ function doPost(e) {
         openBuckets.add(newGroup.value);
         persistAllState();
         renderPaintsTab();
+        markChartDirty();
         solveRecipe(false);
         addModal.classList.add('hidden');
         showToast(`Added ${name}!`);
@@ -2779,6 +3409,7 @@ function doPost(e) {
         delete calibratedHexOverrides[calibratingPaint.id];
         persistAllState();
         renderPaintsTab();
+        markChartDirty();
         solveRecipe(false);
         tuneModal.classList.add('hidden');
         showToast('Reset to default color');
@@ -2788,6 +3419,7 @@ function doPost(e) {
         calibratedHexOverrides[calibratingPaint.id] = document.getElementById('tune-hex-input').value.toUpperCase();
         persistAllState();
         renderPaintsTab();
+        markChartDirty();
         solveRecipe(false);
         tuneModal.classList.add('hidden');
         showToast(`Tuned ${calibratingPaint.name}!`);
@@ -2799,7 +3431,10 @@ function doPost(e) {
       document.getElementById('btn-open-drive').onclick = () => {
         driveUrlInput.value = driveSyncUrl;
         driveKeyInput.value = driveSyncKey;
-        document.getElementById('drive-modal-status').textContent = driveSyncUrl ? 'Connected' : 'Not connected yet';
+        const isPrewired = Boolean(DEFAULT_DRIVE_SYNC_URL && driveSyncUrl === DEFAULT_DRIVE_SYNC_URL);
+        document.getElementById('drive-modal-status').textContent = isPrewired
+          ? 'Pre-wired in app (auto-connects all devices)'
+          : (driveSyncUrl ? 'Connected (saved on this device)' : 'Not connected yet');
         driveModal.classList.remove('hidden');
       };
       document.getElementById('btn-close-drive').onclick = () => driveModal.classList.add('hidden');
@@ -2814,8 +3449,8 @@ function doPost(e) {
         copyTextToClipboard(magic, 'Magic Phone Setup Link copied!');
       };
       document.getElementById('btn-save-drive').onclick = async () => {
-        driveSyncUrl = driveUrlInput.value.trim();
-        driveSyncKey = driveKeyInput.value.trim();
+        driveSyncUrl = (driveUrlInput.value.trim() || DEFAULT_DRIVE_SYNC_URL || '').trim();
+        driveSyncKey = (driveKeyInput.value.trim() || (driveSyncUrl === DEFAULT_DRIVE_SYNC_URL ? DEFAULT_DRIVE_SYNC_KEY : '')).trim();
         localStorage.setItem('studiomix_drive_url', driveSyncUrl);
         localStorage.setItem('studiomix_drive_key', driveSyncKey);
         // Pull & merge from Drive FIRST so connecting a new phone never overwrites cloud state
