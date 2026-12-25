@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.9)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.10)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -100,7 +100,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.9</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.11</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -611,34 +611,23 @@
         <button id="btn-close-drive" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1]">✕</button>
       </div>
       <p class="text-[11px] text-[#4A3D32]">
-        Connect your Google Apps Script Web App once to automatically save reference photos into your <strong>Reference Photos</strong> Drive folder and sync paints, pins, and Board recipes across devices.
+        Reference photos and studio state sync automatically with your shared Google Drive folder.
       </p>
       <div class="flex flex-col gap-2">
-        <input id="drive-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-               class="w-full text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+        <input id="drive-url-input" type="url" readonly placeholder="https://script.google.com/macros/s/.../exec"
+               class="w-full text-xs px-3 py-2 rounded-lg bg-[#EFE5D1]/60 border border-[#DFD1B8] text-[#5B4B3E]" />
         <input id="drive-key-input" type="password" placeholder="Optional Secret Sync Key (if set in script)"
                class="w-full text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
       </div>
-      <details class="text-xs bg-[#EFE5D1]/70 border border-[#DFD1B8] rounded-xl p-2.5">
-        <summary class="font-semibold cursor-pointer">View / Copy Google Apps Script Code</summary>
-        <textarea id="apps-script-code" readonly rows="8"
-                  class="w-full mt-2 p-2 text-[10px] font-mono bg-white border border-[#DFD1B8] rounded-lg"></textarea>
-        <button id="btn-copy-script" type="button" class="mt-1.5 text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#2D241E] text-white">
-          Copy Apps Script
-        </button>
-      </details>
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span id="drive-modal-status" class="text-[11px] font-medium text-[#6E5D4F]">Not connected yet</span>
+        <span id="drive-modal-status" class="text-[11px] font-medium text-[#6E5D4F]">Pre-wired &amp; ready</span>
+        <span id="drive-wired-pill" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900">Active</span>
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button id="btn-copy-magic-link" type="button" title="Copy a 1-tap setup link for Stephanie's phone"
-                  class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#FAF5EB] border border-[#DFD1B8] text-[#2D241E]">
-            Copy Phone Setup Link
-          </button>
           <button id="btn-sync-now" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">
             Sync Now
           </button>
           <button id="btn-save-drive" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] hover:bg-[#5D1518] text-white">
-            Save &amp; Sync
+            Save Key
           </button>
         </div>
       </div>
@@ -650,7 +639,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.9</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.10</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -2880,7 +2869,7 @@ function doPost(e) {
       } catch {}
 
       drawFallbackPaletteLogo(document.getElementById('header-logo-mini'));
-      document.getElementById('apps-script-code').value = APPS_SCRIPT_TEMPLATE;
+      document.getElementById('header-logo-mini') && drawFallbackPaletteLogo(document.getElementById('header-logo-mini'));
 
       const medSel = document.getElementById('medium-select');
       medSel.value = currentMedium;
@@ -3432,22 +3421,13 @@ function doPost(e) {
         driveUrlInput.value = driveSyncUrl;
         driveKeyInput.value = driveSyncKey;
         const isPrewired = Boolean(DEFAULT_DRIVE_SYNC_URL && driveSyncUrl === DEFAULT_DRIVE_SYNC_URL);
+        document.getElementById('drive-wired-pill').classList.toggle('hidden', !isPrewired);
         document.getElementById('drive-modal-status').textContent = isPrewired
-          ? 'Pre-wired in app (auto-connects all devices)'
+          ? 'Auto-connected (all devices)'
           : (driveSyncUrl ? 'Connected (saved on this device)' : 'Not connected yet');
         driveModal.classList.remove('hidden');
       };
       document.getElementById('btn-close-drive').onclick = () => driveModal.classList.add('hidden');
-      document.getElementById('btn-copy-script').onclick = () => {
-        copyTextToClipboard(document.getElementById('apps-script-code').value, 'Apps Script copied!');
-      };
-      document.getElementById('btn-copy-magic-link').onclick = () => {
-        const urlVal = driveUrlInput.value.trim() || driveSyncUrl;
-        const keyVal = driveKeyInput.value.trim() || driveSyncKey;
-        if (!urlVal) { showToast('Paste your Apps Script Web App URL first.'); return; }
-        const magic = `${window.location.origin}${window.location.pathname}?syncUrl=${encodeURIComponent(urlVal)}${keyVal ? `&syncKey=${encodeURIComponent(keyVal)}` : ''}`;
-        copyTextToClipboard(magic, 'Magic Phone Setup Link copied!');
-      };
       document.getElementById('btn-save-drive').onclick = async () => {
         driveSyncUrl = (driveUrlInput.value.trim() || DEFAULT_DRIVE_SYNC_URL || '').trim();
         driveSyncKey = (driveKeyInput.value.trim() || (driveSyncUrl === DEFAULT_DRIVE_SYNC_URL ? DEFAULT_DRIVE_SYNC_KEY : '')).trim();
@@ -3484,6 +3464,7 @@ function doPost(e) {
 
       if (driveSyncUrl) {
         document.getElementById('drive-dot').classList.remove('hidden');
+        setPhotoStatus('Auto-connecting to Drive...');
         syncFromDrive(true);
       }
     }
