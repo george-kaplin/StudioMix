@@ -153,10 +153,6 @@
                     class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
               Photos (<span id="photo-count-badge">0</span>)
             </button>
-            <button id="btn-sample-demo" type="button"
-                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
-              Demo
-            </button>
           </div>
 
           <div class="flex items-center gap-1 flex-wrap">
@@ -648,6 +644,9 @@
       <p class="text-[11px] text-[#4A3D32]">
         Reference photos and studio state sync automatically with your shared Google Drive folder.
       </p>
+      <div id="drive-db-summary" class="text-[11px] px-2.5 py-2 rounded-lg bg-[#EFE5D1]/70 border border-[#DFD1B8] text-[#2D241E]">
+        Database file: <strong>StudioMix_State.json</strong> + <strong>Reference Photos/</strong> in Shared Drive <code>1rEhtaShzzZ5p57VB7ZjUXSfQ_cScUGgu</code>.
+      </div>
       <div class="flex flex-col gap-2">
         <input id="drive-url-input" type="url" readonly placeholder="https://script.google.com/macros/s/.../exec"
                class="w-full text-xs px-3 py-2 rounded-lg bg-[#EFE5D1]/60 border border-[#DFD1B8] text-[#5B4B3E]" />
@@ -681,10 +680,20 @@
       </div>
 
       <div class="flex flex-col gap-2 text-xs text-[#3F342B] leading-relaxed">
-        <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.13</span></h3>
-          <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
-        </div>
+        <!-- 1. Photo Sampler & Pins -->
+        <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
+          <div class="font-bold text-[#2D241E]">1. Photo Sampler, Zoom &amp; Pins</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Import a reference photo, pinch to zoom, and drag to sample any color.</p>
+          <details class="group mt-1.5">
+            <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
+              <span class="group-open:hidden">More info ▸</span>
+              <span class="hidden group-open:inline">Hide details ▾</span>
+            </summary>
+            <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+              <p><strong>Patch Size (3×3 / 9×9 / 17×17):</strong> Use <strong>3×3</strong> for tiny highlights or eyes, <strong>9×9</strong> for everyday smooth sampling, and <strong>17×17</strong> to average out canvas texture or grainy phone photos.</p>
+              <p><strong>Loupe &amp; Pan:</strong> Dragging pops up a 2.6× magnifying loupe above your finger so your thumb never blocks the spot. Pinch with two fingers (or tap <strong>Pan</strong>) to reach zoomed edges.</p>
+              <p><strong>Pin (Painting Map):</strong> Turn on <strong>Pin</strong> and tap key areas to drop numbered markers (1, 2, 3…). Pins lock directly to the photo even when zooming or panning, and stay saved across multi-day paintings.</p>
+            </div>
           </details>
         </div>
 
@@ -1121,6 +1130,7 @@
     let clearBoardArmed = false;
     let savedPhotos = [];
     let stateSyncTimer = null;
+    let lastDriveSyncAt = 0;
     let showValueTrio = false;
     let tipDismissedForHex = '';
     let wakeLockSentinel = null;
@@ -1142,6 +1152,21 @@
     let chartDirty = true;
     let chartActivePaints = [];
     let chartModalState = { paintA: null, paintB: null, pctB: 50, tintPct: 0, lastHex: '#808080' };
+
+    function syncTuneModalPreview(hex) {
+      const cleanHex = (hex || '#808080').toUpperCase();
+      const sampledHex = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
+      const tuneHexInput = document.getElementById('tune-hex-input');
+      if (tuneHexInput) tuneHexInput.value = cleanHex;
+      const previewSwatch = document.getElementById('tune-preview-swatch');
+      if (previewSwatch) previewSwatch.style.backgroundColor = cleanHex;
+      const hexLabel = document.getElementById('tune-hex-label');
+      if (hexLabel) hexLabel.textContent = cleanHex;
+      const sampledSwatch = document.getElementById('tune-sampled-swatch');
+      if (sampledSwatch) sampledSwatch.style.backgroundColor = sampledHex;
+      const sampledHexLabel = document.getElementById('tune-sampled-hex');
+      if (sampledHexLabel) sampledHexLabel.textContent = sampledHex;
+    }
 
     function persistAllState(pushCloud = true) {
       if (pushCloud) localStateUpdatedAt = Date.now();
@@ -1509,11 +1534,25 @@ function doPost(e) {
         }
 
         if (statusEl) statusEl.textContent = 'Connected & synced';
+        lastDriveSyncAt = Date.now();
+        updateDriveDbSummary();
         document.getElementById('drive-dot').classList.remove('hidden');
         if (!quiet) showToast('Synced with Google Drive!');
       } catch {
         if (statusEl) statusEl.textContent = 'Offline or unreachable';
       }
+    }
+
+    function updateDriveDbSummary() {
+      const el = document.getElementById('drive-db-summary');
+      if (!el) return;
+      const ownedCount = getCatalogForMedium().filter(p => p.owned).length;
+      const tunedCount = Object.keys(calibratedHexOverrides || {}).length;
+      const boardCount = Array.isArray(savedBoard) ? savedBoard.length : 0;
+      const syncedLabel = lastDriveSyncAt ? `Last synced ${new Date(lastDriveSyncAt).toLocaleTimeString()}` : 'Waiting for first cloud read';
+      el.innerHTML =
+        `Database: <strong>StudioMix_State.json</strong> (JSON in Shared Drive <code>1rEhtaShzzZ5p57VB7ZjUXSfQ_cScUGgu</code>) · ` +
+        `<strong>${ownedCount}</strong> owned paints, <strong>${tunedCount}</strong> tuned, <strong>${boardCount}</strong> board recipes · <em>${escapeHtml(syncedLabel)}</em>.`;
     }
 
     function loadPhotoOntoCanvas(photoObj, persistActive = true) {
@@ -1603,12 +1642,12 @@ function doPost(e) {
           g[i][j] = sum;
         }
       }
-      const [a, b, c] = g[0], [d, e, f] = g[1], [h, i, j] = g[2];
-      const det = a * (e * j - f * i) - b * (d * j - f * h) + c * (d * i - e * h);
+      const [a, b, c] = g[0], [d, e, f] = g[1], [h, row2, j] = g[2];
+      const det = a * (e * j - f * row2) - b * (d * j - f * h) + c * (d * row2 - e * h);
       return [
-        [(e * j - f * i) / det, (c * i - b * j) / det, (b * f - c * e) / det],
+        [(e * j - f * row2) / det, (c * row2 - b * j) / det, (b * f - c * e) / det],
         [(f * h - d * j) / det, (a * j - c * h) / det, (c * d - a * f) / det],
-        [(d * i - e * h) / det, (b * h - a * i) / det, (a * e - b * d) / det]
+        [(d * row2 - e * h) / det, (b * h - a * row2) / det, (a * e - b * d) / det]
       ];
     })();
 
@@ -2457,9 +2496,11 @@ function doPost(e) {
           };
           row.querySelector('.tune-btn').onclick = () => {
             calibratingPaint = p;
-            document.getElementById('tune-paint-title').textContent = `Tune: ${p.name}`;
+            const titleEl = document.getElementById('tune-paint-title');
+            if (titleEl) titleEl.textContent = `Tune: ${p.name}`;
             syncTuneModalPreview(p.hex);
-            document.getElementById('tune-modal').classList.remove('hidden');
+            const modalEl = document.getElementById('tune-modal');
+            if (modalEl) modalEl.classList.remove('hidden');
           };
           const delBtn = row.querySelector('.del-custom');
           if (delBtn) {
@@ -3148,24 +3189,6 @@ function doPost(e) {
       };
       document.getElementById('btn-pull-drive-photos').onclick = () => syncFromDrive(false);
 
-      document.getElementById('btn-sample-demo').onclick = () => {
-        loadedImg = null;
-        activePhotoId = '';
-        activePhotoName = '';
-        viewZoom = 1;
-        viewPan = { x: 0, y: 0 };
-        samplePin = { nx: 0.5, ny: 0.48 };
-        photoPins = Array.isArray(pinsByPhoto['__demo__']) ? [...pinsByPhoto['__demo__']] : [];
-        document.getElementById('active-photo-badge').classList.add('hidden');
-        document.getElementById('btn-clear-pins').classList.toggle('hidden', photoPins.length === 0);
-        document.getElementById('zoom-label').textContent = '1.0×';
-        persistAllState(false);
-        renderCleanColorBuffer();
-        resampleCurrentPin();
-        renderPhotoGallery();
-        showToast('Loaded sample scene.');
-      };
-
       const activePointers = new Map();
       let panStart = null, pinchStartDist = 0, pinchStartZoom = 1, pinchLastMid = null;
 
@@ -3412,16 +3435,9 @@ function doPost(e) {
 
       const tuneModal = document.getElementById('tune-modal');
       const tuneHexInput = document.getElementById('tune-hex-input');
-      const syncTuneModalPreview = (hex) => {
-        const cleanHex = (hex || '#808080').toUpperCase();
-        const sampledHex = rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b);
-        tuneHexInput.value = cleanHex;
-        document.getElementById('tune-preview-swatch').style.backgroundColor = cleanHex;
-        document.getElementById('tune-hex-label').textContent = cleanHex;
-        document.getElementById('tune-sampled-swatch').style.backgroundColor = sampledHex;
-        document.getElementById('tune-sampled-hex').textContent = sampledHex;
-      };
-      tuneHexInput.addEventListener('input', () => syncTuneModalPreview(tuneHexInput.value));
+      if (tuneHexInput) {
+        tuneHexInput.addEventListener('input', () => syncTuneModalPreview(tuneHexInput.value));
+      }
       document.querySelectorAll('.tune-nudge-btn').forEach(btn => {
         btn.onclick = () => {
           const dir = btn.dataset.tuneNudge;
@@ -3481,6 +3497,7 @@ function doPost(e) {
         document.getElementById('drive-modal-status').textContent = isPrewired
           ? 'Auto-connected (all devices)'
           : (driveSyncUrl ? 'Connected (saved on this device)' : 'Not connected yet');
+        updateDriveDbSummary();
         driveModal.classList.remove('hidden');
       };
       document.getElementById('btn-close-drive').onclick = () => driveModal.classList.add('hidden');
