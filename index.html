@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.12)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.15)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -100,7 +100,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.13</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.15</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -397,7 +397,7 @@
       <div id="paints-buckets" class="flex flex-col gap-2.5"></div>
     </section>
 
-    <!-- ==================== TAB 3: BOARD ==================== -->
+    <!-- ==================== TAB 4: BOARD ==================== -->
     <section id="tab-board" class="hidden flex-col gap-3">
       <div class="card p-3 flex flex-col gap-2.5">
         <div class="flex items-center justify-between">
@@ -582,7 +582,7 @@
         <button id="btn-close-tune" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1]">✕</button>
       </div>
       <p class="text-[11px] text-[#6E5D4F]">
-        For best accuracy, take a photo of a real dab of this tube on white paper (with <strong>WB</strong> on) and tap it on the <strong>Mix</strong> tab first, or nudge the swatch below.
+        For best accuracy, take a photo of a real dab of this tube on white paper (with <strong>WB</strong> on) and tap it on the <strong>Mix</strong> tab first, or nudge the swatch below. Every change auto-saves &amp; syncs to Drive.
       </p>
 
       <!-- Side-by-side Tuned vs Sampled Swatch Preview on Neutral Gray -->
@@ -627,8 +627,8 @@
       <div class="flex items-center justify-between gap-2 pt-1">
         <button id="btn-tune-reset" type="button" class="text-xs font-semibold text-[#7A1C1C] underline">Reset Default</button>
         <div class="flex gap-2">
-          <button id="btn-tune-cancel" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1]">Cancel</button>
-          <button id="btn-tune-save" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] text-white">Save</button>
+          <button id="btn-tune-cancel" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#EFE5D1]">Close</button>
+          <button id="btn-tune-save" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-[#7A1C1C] text-white">Done</button>
         </div>
       </div>
     </div>
@@ -673,7 +673,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.12</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.15</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -682,8 +682,8 @@
       <div class="flex flex-col gap-2 text-xs text-[#3F342B] leading-relaxed">
         <!-- 1. Photo Sampler & Pins -->
         <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
-          <div class="font-bold text-[#2D241E]">1. Photo Sampler, Zoom &amp; Pins</div>
-          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Import a reference photo, pinch to zoom, and drag to sample any color.</p>
+          <div class="font-bold text-[#2D241E]">1. Photo Sampler, 20× Zoom &amp; Pins</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Import a reference photo, pinch to zoom up to 20×, and drag to sample any color.</p>
           <details class="group mt-1.5">
             <summary class="list-none cursor-pointer inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A1C1C] select-none">
               <span class="group-open:hidden">More info ▸</span>
@@ -691,7 +691,7 @@
             </summary>
             <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
               <p><strong>Patch Size (3×3 / 9×9 / 17×17):</strong> Use <strong>3×3</strong> for tiny highlights or eyes, <strong>9×9</strong> for everyday smooth sampling, and <strong>17×17</strong> to average out canvas texture or grainy phone photos.</p>
-              <p><strong>Loupe &amp; Pan:</strong> Dragging pops up a 2.6× magnifying loupe above your finger so your thumb never blocks the spot. Pinch with two fingers (or tap <strong>Pan</strong>) to reach zoomed edges.</p>
+              <p><strong>Loupe, 20× Zoom &amp; Pan:</strong> Dragging pops up a 2.6× magnifying loupe above your finger so your thumb never blocks the spot. Pinch with two fingers (or tap <strong>+ / − / Pan</strong>) to zoom up to <strong>20×</strong> and reach fine edges.</p>
               <p><strong>Pin (Painting Map):</strong> Turn on <strong>Pin</strong> and tap key areas to drop numbered markers (1, 2, 3…). Pins lock directly to the photo even when zooming or panning, and stay saved across multi-day paintings.</p>
             </div>
           </details>
@@ -792,7 +792,8 @@
               <span class="hidden group-open:inline">Hide details ▾</span>
             </summary>
             <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
-              <p><strong>Tune &amp; + Add Paint:</strong> If a real tube looks warmer/cooler than its default swatch (or you buy a brand-new color), smear a dab on white paper, snap a photo with <strong>WB</strong> on, and tap <strong>Use Sampled Photo Color</strong> inside <strong>Tune</strong> or <strong>+ Add Paint</strong>.</p>
+              <p><strong>Scroll-Safe Checkboxes:</strong> In <strong>Paints</strong>, only tapping the checkbox on the far left toggles a tube as owned—scrolling over names or swatches won't accidentally uncheck anything.</p>
+              <p><strong>Tune (Auto-Save &amp; Individual Reset):</strong> If a real tube looks warmer/cooler than its default swatch, tap <strong>Tune</strong>. Sample a dab of the paint on white paper (with <strong>WB</strong> on) or use the 6 nudge buttons (<strong>Warmer / Cooler / Lighter / Darker / More Vivid / More Muted</strong>). Every tweak <strong>auto-saves and syncs to Google Drive</strong> immediately. Tap <strong>Reset Default</strong> to revert <em>only that single paint</em> back to its factory color.</p>
               <p><strong>Google Drive Auto-Sync:</strong> Every photo saves locally so refreshes never lose it, and syncs automatically with your pre-wired shared <strong>Reference Photos</strong> Drive folder on every device—no per-phone setup required.</p>
             </div>
           </details>
@@ -809,7 +810,7 @@
             </summary>
             <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
               <p><strong>Dynamic Owned Matrix:</strong> Automatically rebuilds whenever you check or uncheck tubes in <strong>Paints</strong>. Sticky row and column headers stay pinned as you scroll, and <strong>S / M / L</strong> lets you zoom out to scan or zoom in to tap.</p>
-              <p><strong>50/50, 70/30 &amp; Mass / Tint:</strong> Use <strong>70/30</strong> to see both dominant leans of every pair, or <strong>Mass / Tint</strong> to see pure 50/50 mixes above the diagonal and White/Water-lightened tints below it (huge for dark transparent tubes).</p>
+              <p><strong>50/50, 70/30 &amp; Mass / Tint:</strong> <strong>Mass Tone</strong> is the paint at full strength straight from the tube; <strong>Tint Tone</strong> shows how it shifts when lightened with White (or Water in Watercolor). Use <strong>70/30</strong> to see both dominant leans of every pair, or <strong>Mass / Tint</strong> to compare pure 50/50 mixes above the diagonal against tinted versions below it.</p>
               <p><strong>Interactive Ratio Slider:</strong> Tap any swatch to inspect the two paints and drag the slider (or tap <strong>75/25, 67/33, 50/50, 33/67, 25/75</strong>) plus add optional White/Water tint, then save directly to your <strong>Board</strong>.</p>
             </div>
           </details>
@@ -1068,32 +1069,6 @@
         .replace(/'/g, '&#39;');
     }
 
-    async function copyTextToClipboard(text, successMsg) {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-          showToast(successMsg);
-          return;
-        }
-      } catch {}
-      try {
-        const tmp = document.createElement('textarea');
-        tmp.value = text;
-        tmp.setAttribute('readonly', '');
-        tmp.style.position = 'fixed';
-        tmp.style.opacity = '0';
-        document.body.appendChild(tmp);
-        tmp.focus();
-        tmp.select();
-        tmp.setSelectionRange(0, text.length);
-        document.execCommand('copy');
-        tmp.remove();
-        showToast(successMsg);
-      } catch {
-        showToast('Could not copy automatically — please select and copy manually.');
-      }
-    }
-
     let currentMedium = localStorage.getItem('studiomix_medium') || 'oil';
     if (!PAINT_CATALOGS[currentMedium]) currentMedium = 'oil';
     let recipeUnitMode = localStorage.getItem('studiomix_unit_mode') || 'pct';
@@ -1120,7 +1095,7 @@
     let viewZoom = 1;
     let viewPan = { x: 0, y: 0 };
     let isPanMode = false;
-    let samplePin = { nx: 0.5, ny: 0.48 }; // Normalized image coordinates [0..1]
+    let samplePin = { nx: 0.5, ny: 0.48 };
     let photoPins = [];
     let isWbMode = false;
     let wbMultiplier = { r: 1, g: 1, b: 1 };
@@ -1291,7 +1266,7 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.12)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.15)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -1425,7 +1400,6 @@ function doPost(e) {
           return;
         }
 
-        // Timestamp-aware merge so connecting a new device pulls existing cloud state first
         if (data.state && typeof data.state === 'object') {
           const remoteTs = Number(data.state.updatedAt || 0);
           const hasRemoteData = !!(
@@ -1485,7 +1459,6 @@ function doPost(e) {
           }
         }
 
-        // Push any local-only photos (e.g., imported offline) up to Drive
         let uploadedCount = 0;
         for (const lp of savedPhotos) {
           if (!lp.driveFileId && lp.dataUrl) {
@@ -1494,7 +1467,6 @@ function doPost(e) {
           }
         }
 
-        // Pull missing Drive photos down to device
         const remotePhotos = Array.isArray(data.photos) ? data.photos : [];
         const localByDriveId = new Map(savedPhotos.filter(p => p.driveFileId).map(p => [p.driveFileId, p]));
         let downloadedCount = 0;
@@ -2471,8 +2443,8 @@ function doPost(e) {
           const row = document.createElement('div');
           row.className = 'px-3 py-2 flex items-center justify-between gap-2';
           row.innerHTML = `
-            <label class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
-              <input type="checkbox" class="w-4 h-4 accent-[#7A1C1C]" ${p.owned ? 'checked' : ''} />
+            <div class="flex items-center gap-2.5 min-w-0 flex-1">
+              <input type="checkbox" class="w-4 h-4 accent-[#7A1C1C] cursor-pointer shrink-0" ${p.owned ? 'checked' : ''} />
               <div class="w-7 h-7 rounded-lg border border-black/15 shrink-0" style="background:${p.hex}"></div>
               <div class="min-w-0">
                 <div class="text-xs font-semibold truncate flex items-center gap-1">
@@ -2481,7 +2453,7 @@ function doPost(e) {
                 </div>
                 <div class="text-[10px] text-[#6E5D4F] truncate">${escapeHtml(p.brand)} · ${opacitySymbol(p.opacity)} ${escapeHtml(p.pigment || '')}</div>
               </div>
-            </label>
+            </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" class="tune-btn text-[10px] font-semibold px-2 py-1 rounded-md bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8]">Tune</button>
               ${p.isCustom ? '<button type="button" class="del-custom text-xs font-bold text-[#7A1C1C] px-1">✕</button>' : ''}
@@ -2588,7 +2560,6 @@ function doPost(e) {
       const n = paints.length;
       document.getElementById('chart-grid-badge').textContent = `${n} × ${n}`;
 
-      // Sync Focus Paint dropdown
       const focusSel = document.getElementById('chart-focus-select');
       if (chartFocusPaintId !== 'ALL' && !paints.some(p => p.id === chartFocusPaintId)) {
         chartFocusPaintId = 'ALL';
@@ -2600,7 +2571,6 @@ function doPost(e) {
       const container = document.getElementById('chart-grid-container');
       const tintPaint = getChartTintPaint();
 
-      // Mode A: Single-Paint Focused Mobile List (great for quick scanning 1 tube vs all)
       if (chartFocusPaintId !== 'ALL') {
         const base = paints.find(p => p.id === chartFocusPaintId);
         if (base) {
@@ -2639,7 +2609,6 @@ function doPost(e) {
         }
       }
 
-      // Mode B: Full N×N Sticky Reference Matrix
       const dim = chartCellSize === 'sm' ? 28 : (chartCellSize === 'lg' ? 46 : 36);
       const rowHdrW = chartCellSize === 'sm' ? 84 : (chartCellSize === 'lg' ? 116 : 98);
       const fontSz = chartCellSize === 'sm' ? '9px' : '10px';
@@ -2813,7 +2782,6 @@ function doPost(e) {
         document.getElementById('chart-ratio-parts-label').textContent = formatSimpleRatio(pctA, pctB);
       }
 
-      // Highlight matching preset button
       document.querySelectorAll('.chart-preset-btn').forEach(btn => {
         const match = parseInt(btn.dataset.ratioB, 10) === pctB;
         btn.classList.toggle('bg-[#2D241E]', match);
@@ -2821,7 +2789,6 @@ function doPost(e) {
         btn.classList.toggle('bg-white', !match);
       });
 
-      // Wet | Dry preview for Acrylic & Citadel
       const isAcrylicOrCitadel = currentMedium === 'acrylic' || currentMedium === 'citadel';
       const driedHalf = document.getElementById('chart-mix-dried-half');
       const driedBadge = document.getElementById('chart-mix-dried-badge');
@@ -2916,7 +2883,6 @@ function doPost(e) {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
 
-      // One-Time Magic Phone Setup Link (?syncUrl=...&syncKey=...)
       try {
         const params = new URLSearchParams(window.location.search);
         const magicUrl = params.get('syncUrl');
@@ -2971,7 +2937,6 @@ function doPost(e) {
         };
       });
 
-      // Mixing Chart tab controls & event delegation
       document.querySelectorAll('.chart-mode-btn').forEach(btn => {
         btn.onclick = () => { chartMode = btn.dataset.cmode; renderChartTab(); };
       });
@@ -3142,7 +3107,6 @@ function doPost(e) {
       };
       knifeModal.onclick = () => { knifeCustomHex = null; knifeModal.classList.add('hidden'); };
 
-      // Photo upload -> compress -> IndexedDB + Google Drive (with error handling)
       document.getElementById('photo-upload').addEventListener('change', e => {
         const file = e.target.files[0];
         if (!file) return;
@@ -3221,7 +3185,7 @@ function doPost(e) {
           const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
           const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
           if (pinchStartDist > 0) {
-            viewZoom = Math.max(1, Math.min(4, +(pinchStartZoom * (dist / pinchStartDist)).toFixed(2)));
+            viewZoom = Math.max(1, Math.min(20, +(pinchStartZoom * (dist / pinchStartDist)).toFixed(2)));
             document.getElementById('zoom-label').textContent = `${viewZoom.toFixed(1)}×`;
           }
           if (pinchLastMid) {
@@ -3277,11 +3241,11 @@ function doPost(e) {
       };
       canvas.addEventListener('wheel', e => {
         e.preventDefault();
-        applyZoom(Math.max(1, Math.min(4, +(viewZoom + (e.deltaY < 0 ? 0.25 : -0.25)).toFixed(2))));
+        applyZoom(Math.max(1, Math.min(20, +(viewZoom + (e.deltaY < 0 ? 0.5 : -0.5)).toFixed(2))));
       }, { passive: false });
 
-      document.getElementById('btn-zoom-in').onclick = () => applyZoom(Math.min(4, +(viewZoom + 0.25).toFixed(2)));
-      document.getElementById('btn-zoom-out').onclick = () => applyZoom(Math.max(1, +(viewZoom - 0.25).toFixed(2)));
+      document.getElementById('btn-zoom-in').onclick = () => applyZoom(Math.min(20, +(viewZoom + 0.5).toFixed(2)));
+      document.getElementById('btn-zoom-out').onclick = () => applyZoom(Math.max(1, +(viewZoom - 0.5).toFixed(2)));
       document.getElementById('btn-zoom-fit').onclick = () => { viewPan = { x: 0, y: 0 }; applyZoom(1); };
       document.getElementById('btn-pan-mode').onclick = e => {
         isPanMode = !isPanMode;
@@ -3435,8 +3399,18 @@ function doPost(e) {
 
       const tuneModal = document.getElementById('tune-modal');
       const tuneHexInput = document.getElementById('tune-hex-input');
+      const autoSaveActiveTune = (hex) => {
+        const cleanHex = (hex || '#808080').toUpperCase();
+        syncTuneModalPreview(cleanHex);
+        if (!calibratingPaint) return;
+        calibratedHexOverrides[calibratingPaint.id] = cleanHex;
+        persistAllState(true);
+        renderPaintsTab();
+        markChartDirty();
+        solveRecipe(false);
+      };
       if (tuneHexInput) {
-        tuneHexInput.addEventListener('input', () => syncTuneModalPreview(tuneHexInput.value));
+        tuneHexInput.addEventListener('input', () => autoSaveActiveTune(tuneHexInput.value));
       }
       document.querySelectorAll('.tune-nudge-btn').forEach(btn => {
         btn.onclick = () => {
@@ -3457,18 +3431,18 @@ function doPost(e) {
               b: c(rgb.b + (rgb.b - avg) * delta)
             };
           }
-          syncTuneModalPreview(rgbToHex(next.r, next.g, next.b));
+          autoSaveActiveTune(rgbToHex(next.r, next.g, next.b));
         };
       });
       document.getElementById('btn-close-tune').onclick = () => tuneModal.classList.add('hidden');
       document.getElementById('btn-tune-cancel').onclick = () => tuneModal.classList.add('hidden');
       document.getElementById('btn-tune-use-sampled').onclick = () => {
-        syncTuneModalPreview(rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b));
+        autoSaveActiveTune(rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b));
       };
       document.getElementById('btn-tune-reset').onclick = () => {
         if (!calibratingPaint) return;
         delete calibratedHexOverrides[calibratingPaint.id];
-        persistAllState();
+        persistAllState(true);
         renderPaintsTab();
         markChartDirty();
         solveRecipe(false);
@@ -3478,12 +3452,12 @@ function doPost(e) {
       document.getElementById('btn-tune-save').onclick = () => {
         if (!calibratingPaint) return;
         calibratedHexOverrides[calibratingPaint.id] = tuneHexInput.value.toUpperCase();
-        persistAllState();
+        persistAllState(true);
         renderPaintsTab();
         markChartDirty();
         solveRecipe(false);
         tuneModal.classList.add('hidden');
-        showToast(`Tuned ${calibratingPaint.name}!`);
+        showToast(`Saved ${calibratingPaint.name}!`);
       };
 
       const driveModal = document.getElementById('drive-modal');
@@ -3506,7 +3480,6 @@ function doPost(e) {
         driveSyncKey = (driveKeyInput.value.trim() || (driveSyncUrl === DEFAULT_DRIVE_SYNC_URL ? DEFAULT_DRIVE_SYNC_KEY : '')).trim();
         localStorage.setItem('studiomix_drive_url', driveSyncUrl);
         localStorage.setItem('studiomix_drive_key', driveSyncKey);
-        // Pull & merge from Drive FIRST so connecting a new phone never overwrites cloud state
         if (driveSyncUrl) { await syncFromDrive(false); }
         else document.getElementById('drive-dot').classList.add('hidden');
       };
