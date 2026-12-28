@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.15)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.19)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -83,6 +83,23 @@
     .chart-cell:active {
       transform: scale(0.92);
     }
+
+    /* Two-pane iPad / desktop landscape layout */
+    @media (min-width: 900px) and (orientation: landscape) {
+      header > div,
+      body > div.max-w-2xl {
+        max-width: 68rem;
+      }
+      #tab-mix:not(.hidden) {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 1rem;
+      }
+      #tab-mix .relative.w-full.h-64 {
+        height: 26rem;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -100,7 +117,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.15</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.19</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -112,7 +129,7 @@
           <option value="oil">Oil</option>
           <option value="acrylic">Acrylic</option>
           <option value="watercolor">Watercolor</option>
-          <option value="citadel">Citadel</option>
+          <option value="citadel">Model Painting</option>
         </select>
         <button id="btn-open-drive" type="button" title="Google Drive Sync"
                 class="relative text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] transition">
@@ -241,7 +258,7 @@
           <button id="btn-check-predicted" type="button"
                   class="flex items-center gap-2.5 p-2 rounded-lg bg-[#808080] hover:bg-[#767676] text-left transition">
             <div id="swatch-predicted" class="w-11 h-11 rounded-lg border border-black/25 shrink-0 relative overflow-hidden shadow-inner" style="background:#303E45">
-              <div id="swatch-dried-half" class="hidden absolute inset-y-0 right-0 w-1/2 border-l border-white/30" title="Estimated dried acrylic/Citadel finish"></div>
+              <div id="swatch-dried-half" class="hidden absolute inset-y-0 right-0 w-1/2 border-l border-white/30" title="Estimated dried acrylic / model paint finish"></div>
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-1 flex-wrap">
@@ -383,7 +400,7 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <input id="paint-search" type="search" placeholder="Search name, brand, or pigment (e.g. PB29)..."
+          <input id="paint-search" type="search" placeholder="Search name, brand, pigment, or sub-line (e.g. Contrast, Speedpaint)..."
                  class="flex-1 text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
           <button id="btn-owned-only" type="button"
                   class="text-xs font-semibold px-2.5 py-2 rounded-lg bg-[#EFE5D1] border border-[#DFD1B8] shrink-0">
@@ -392,6 +409,7 @@
         </div>
 
         <div id="brand-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        <div id="line-filter-pills" class="hidden items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </div>
 
       <div id="paints-buckets" class="flex flex-col gap-2.5"></div>
@@ -645,7 +663,7 @@
         Reference photos and studio state sync automatically with your shared Google Drive folder.
       </p>
       <div id="drive-db-summary" class="text-[11px] px-2.5 py-2 rounded-lg bg-[#EFE5D1]/70 border border-[#DFD1B8] text-[#2D241E]">
-        Database file: <strong>StudioMix_State.json</strong> + <strong>Reference Photos/</strong> in Shared Drive <code>1rEhtaShzzZ5p57VB7ZjUXSfQ_cScUGgu</code>.
+        Database file: <strong>StudioMix_State.json</strong> + <strong>Reference Photos/</strong> in <code>My Drive\David Apps and Websites\Paint Mixer App</code>.
       </div>
       <div class="flex flex-col gap-2">
         <input id="drive-url-input" type="url" readonly placeholder="https://script.google.com/macros/s/.../exec"
@@ -673,7 +691,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.15</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.19</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -725,7 +743,7 @@
             <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
               <p><strong>Tinting Strength &amp; Tiny Touch:</strong> Potent tubes (Phthalo Blue/Green, Dioxazine Purple, Quin Magenta) overpower earth tones and whites in real life. StudioMix scales them down to realistic brushloads and uses <strong>1%–2% ("tiny touch")</strong> micro-dosing so you don't over-tint a pile.</p>
               <p><strong>Dark Undertones:</strong> Dark transparent tubes look nearly black straight from the tube, but reveal bright undertones when mixed with white, water, or bright yellows. Our 2-point optical model handles that shift automatically.</p>
-              <p><strong>% vs. Parts / Drops:</strong> Switch to <strong>Parts</strong> for easy palette-knife piles (or <strong>Drops</strong> in Citadel mode for wet palettes).</p>
+              <p><strong>% vs. Parts / Drops:</strong> Switch to <strong>Parts</strong> for easy palette-knife piles (or <strong>Drops</strong> in Model Painting mode for wet palettes).</p>
             </div>
           </details>
         </div>
@@ -777,7 +795,7 @@
             <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
               <p><strong>Chalky Shadow Tip (Oil):</strong> Flags when a dark mix leans heavily on opaque Titanium White, suggesting <strong>Titanium-Zinc White</strong> or a transparent glaze instead.</p>
               <p><strong>Beyond Pigment Gamut:</strong> Phone screens emit light, so neon/glowing pixels can't always be replicated with physical paint. This alert lets you know you're already at the closest real-world mix.</p>
-              <p><strong>Watercolor &amp; Acrylic/Citadel:</strong> Watercolor automatically lightens with <strong>Water (Paper White)</strong> instead of opaque white; Acrylic and Citadel show a <strong>Wet|Dry</strong> darkening preview.</p>
+              <p><strong>Watercolor &amp; Acrylic/Model Painting:</strong> Watercolor automatically lightens with <strong>Water (Paper White)</strong> instead of opaque white; Acrylic (Liquitex) and Model Painting show a <strong>Wet|Dry</strong> darkening preview.</p>
             </div>
           </details>
         </div>
@@ -794,6 +812,7 @@
             <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
               <p><strong>Scroll-Safe Checkboxes:</strong> In <strong>Paints</strong>, only tapping the checkbox on the far left toggles a tube as owned—scrolling over names or swatches won't accidentally uncheck anything.</p>
               <p><strong>Tune (Auto-Save &amp; Individual Reset):</strong> If a real tube looks warmer/cooler than its default swatch, tap <strong>Tune</strong>. Sample a dab of the paint on white paper (with <strong>WB</strong> on) or use the 6 nudge buttons (<strong>Warmer / Cooler / Lighter / Darker / More Vivid / More Muted</strong>). Every tweak <strong>auto-saves and syncs to Google Drive</strong> immediately. Tap <strong>Reset Default</strong> to revert <em>only that single paint</em> back to its factory color.</p>
+              <p><strong>Built-In Catalog (945 Paints):</strong> Includes the full Gamblin 1980 &amp; Artist's Oil lines (149 oils incl. 2026/2027 releases, <strong>Hot Pink</strong> &amp; fluorescents) + Lukas Studio (6), separate <strong>Liquitex / Golden Acrylic</strong> (25), Watercolor (22), and unified <strong>Model Painting (743 paints)</strong> across <strong>Citadel</strong> (Base, Layer, Contrast, Shade, Dry, Technical), <strong>Vallejo</strong> (Game Color, Game Air, Xpress Color, Metal Color, Wash), and <strong>Army Painter</strong> (Warpaints Fanatic, Fanatic Wash, Speedpaint 2.0). Filter by Brand &amp; Sub-Line in the Paints tab. Note: 1980 fluorescent colors are rated Lightfastness V* by Gamblin.</p>
               <p><strong>Google Drive Auto-Sync:</strong> Every photo saves locally so refreshes never lose it, and syncs automatically with your pre-wired shared <strong>Reference Photos</strong> Drive folder on every device—no per-phone setup required.</p>
             </div>
           </details>
@@ -847,6 +866,114 @@
         paints: mk([
           ['o_g1980_tw', 'Titanium White', 'Gamblin 1980', '#F5F4EE', 'Whites', 'PW6', true, 'O', 1.0],
           ['o_ga_tzw', 'Titanium-Zinc White', 'Gamblin Artist', '#F6F5F0', 'Whites', 'PW6/PW4', true, 'S', 0.65],
+
+          // Gamblin 1980 — 2025/2026 Releases & Exclusives
+          ['o_g1980_hp', 'Hot Pink', 'Gamblin 1980', '#FF3EB5', 'Reds & Magentas', 'PW6/Fluor. Pink', false, 'O', 1.4],
+          ['o_g1980_hv', 'Hot Violet', 'Gamblin 1980', '#9B30FF', 'Purples & Blues', 'PW6/Fluor. Violet', false, 'O', 1.4],
+          ['o_g1980_tl', 'Teal', 'Gamblin 1980', '#00B8B0', 'Teals & Greens', 'PG7/PG36/PW6', false, 'O', 1.4],
+          ['o_g1980_db', 'Denim Blue', 'Gamblin 1980', '#284D6E', 'Purples & Blues', 'PB15:2/PV15/PBr7/PW6', false, 'S', 1.2],
+          ['o_g1980_cv', 'Cool Violet', 'Gamblin 1980', '#6F80C7', 'Purples & Blues', 'PV23/PB29/PW6', false, 'O', 1.1],
+          ['o_g1980_cl', 'Cadmium Lemon', 'Gamblin 1980', '#ECE346', 'Yellows & Oranges', 'PY35/PY3', false, 'O', 1.15],
+          ['o_g1980_cor', 'Coral', 'Gamblin 1980', '#F08C7B', 'Reds & Magentas', 'PO62/PR188/PW6', false, 'O', 1.0],
+          ['o_g1980_sev', 'Sevres Blue', 'Gamblin 1980', '#4E94C4', 'Purples & Blues', 'PB15:2/PB15:4/PW6', false, 'O', 1.15],
+          ['o_g1980_nw', 'Natural White', 'Gamblin 1980', '#EBE2CC', 'Whites', 'PBr7/PW6', false, 'O', 0.9],
+          ['o_g1980_fdtw', 'Fast Dry Titanium White', 'Gamblin 1980', '#F5F4EF', 'Whites', 'PW6', false, 'O', 1.0],
+          ['o_g1980_bl', 'Blush', 'Gamblin 1980', '#D99B8C', 'Reds & Magentas', 'PW6/PR101', false, 'O', 0.9],
+          ['o_g1980_ng', 'Neutral Grey', 'Gamblin 1980', '#ADA8A2', 'Grays & Blacks', 'PBk11/PBr7/PW6', false, 'O', 0.95],
+          ['o_g1980_trw', 'Transparent White', 'Gamblin 1980', '#F3F2EE', 'Whites', 'PW6/CaCO3', false, 'S', 0.5],
+          ['o_g1980_tb', 'Titanium Buff', 'Gamblin 1980', '#DCCEB3', 'Whites', 'PW6/PY42', false, 'O', 0.85],
+          ['o_g1980_tyo', 'Transparent Yellow Oxide', 'Gamblin 1980', '#6E4C1B', 'Earths & Browns', 'PY42', false, 'T', 1.6, '#C89238'],
+
+          // Gamblin 1980 — 2027 Fluorescents (Lightfastness V*)
+          ['o_g1980_wf', 'Wild Fuchsia', 'Gamblin 1980', '#E028B8', 'Reds & Magentas', 'PW6/Fluor. Magenta', false, 'O', 1.4],
+          ['o_g1980_cyr', 'Cayenne Red', 'Gamblin 1980', '#FF2A4D', 'Reds & Magentas', 'PW6/Fluor. Red', false, 'O', 1.4],
+          ['o_g1980_lvr', 'Lava Red', 'Gamblin 1980', '#FF3B1F', 'Reds & Magentas', 'PW6/Fluor. Red', false, 'O', 1.4],
+          ['o_g1980_ao', 'Astro Orange', 'Gamblin 1980', '#FF6B00', 'Yellows & Oranges', 'PW6/Fluor. Orange', false, 'O', 1.4],
+          ['o_g1980_hly', 'Highlighter Yellow', 'Gamblin 1980', '#E8FF00', 'Yellows & Oranges', 'PW6/Fluor. Yellow', false, 'O', 1.4],
+          ['o_g1980_jg', 'Jalapeño Green', 'Gamblin 1980', '#3CE62E', 'Teals & Greens', 'PW6/Fluor. Green', false, 'O', 1.4],
+          ['o_g1980_eb', 'Electric Blue', 'Gamblin 1980', '#00B8FF', 'Purples & Blues', 'PW6/Fluor. Blue', false, 'O', 1.4],
+
+          // Gamblin 1980 — 2027 Radiant Lights
+          ['o_g1980_can', 'Canary Yellow', 'Gamblin 1980', '#F7EC6B', 'Yellows & Oranges', 'PY3/PW6', false, 'O', 1.0],
+          ['o_g1980_pap', 'Papaya Orange', 'Gamblin 1980', '#F5A15C', 'Yellows & Oranges', 'PO62/PW6', false, 'O', 1.0],
+          ['o_g1980_hib', 'Hibiscus Pink', 'Gamblin 1980', '#F080B2', 'Reds & Magentas', 'PR122/PW6', false, 'O', 1.0],
+          ['o_g1980_gl', 'Glacier Blue', 'Gamblin 1980', '#88C8E8', 'Purples & Blues', 'PB15:4/PW6', false, 'O', 1.0],
+          ['o_g1980_aq', 'Aquamarine', 'Gamblin 1980', '#6ED6C4', 'Teals & Greens', 'PG7/PW6', false, 'O', 1.0],
+          ['o_g1980_was', 'Wasabi Green', 'Gamblin 1980', '#B8E06A', 'Teals & Greens', 'PG36/PY3/PW6', false, 'O', 1.0],
+
+          // Gamblin Artist's Oils — Flagship, Radiant, Useful Greens, Reclaimed Earths, 2026 & 2027 Releases
+          ['o_ga_cw', 'Cool White', 'Gamblin Artist', '#E3ECEA', 'Whites', 'PW6/PB15:3/PG7', false, 'O', 0.95],
+          ['o_ga_rw', 'Radiant White', 'Gamblin Artist', '#FAF9F5', 'Whites', 'PW6', false, 'O', 1.05],
+          ['o_ga_pcg', 'Portland Cool Grey', 'Gamblin Artist', '#93A2B0', 'Grays & Blacks', 'PW6/PB29/PBk9', false, 'O', 0.9],
+          ['o_ga_pglt', 'Portland Grey Light', 'Gamblin Artist', '#C7C6C1', 'Grays & Blacks', 'PW6/PBk9', false, 'O', 0.9],
+          ['o_ga_pgdp', 'Portland Grey Deep', 'Gamblin Artist', '#5E5D5A', 'Grays & Blacks', 'PW6/PBk9', false, 'O', 1.1],
+          ['o_ga_pwg', 'Portland Warm Grey', 'Gamblin Artist', '#C8B0A8', 'Grays & Blacks', 'PW6/PR101/PBk9', false, 'O', 0.9],
+          ['o_ga_cc', 'Cadmium Chartreuse', 'Gamblin Artist', '#D9DF26', 'Yellows & Oranges', 'PY35/PG36', false, 'O', 1.2],
+          ['o_ga_cl', 'Cadmium Lemon', 'Gamblin Artist', '#ECE234', 'Yellows & Oranges', 'PY35', false, 'O', 1.2],
+          ['o_ga_cyd', 'Cadmium Yellow Deep', 'Gamblin Artist', '#F5A514', 'Yellows & Oranges', 'PY35', false, 'O', 1.3],
+          ['o_ga_nty', 'Nickel Titanate Yellow', 'Gamblin Artist', '#EDE379', 'Yellows & Oranges', 'PY53', false, 'O', 0.9],
+          ['o_ga_hyd', 'Hansa Yellow Deep', 'Gamblin Artist', '#F29F1D', 'Yellows & Oranges', 'PY65', false, 'S', 1.3],
+          ['o_ga_go', 'Gold Ochre', 'Gamblin Artist', '#C98A28', 'Yellows & Oranges', 'PY43', false, 'O', 1.1],
+          ['o_ga_ny', 'Naples Yellow', 'Gamblin Artist', '#EDE0A6', 'Yellows & Oranges', 'PW6/PY43', false, 'O', 0.9],
+          ['o_ga_no', 'Naples Orange', 'Gamblin Artist', '#E3B29B', 'Yellows & Oranges', 'PW6/PY43/PR188', false, 'O', 0.9],
+          ['o_ga_cod', 'Cadmium Orange Deep', 'Gamblin Artist', '#DE5624', 'Yellows & Oranges', 'PO20/PR108', false, 'O', 1.5],
+          ['o_ga_to', 'Transparent Orange', 'Gamblin Artist', '#B83918', 'Yellows & Oranges', 'PY83/PR149', false, 'T', 1.9, '#E8733A'],
+          ['o_ga_rl', 'Radiant Lemon', 'Gamblin Artist', '#F2F06B', 'Yellows & Oranges', 'PY3/PW6', false, 'O', 1.0],
+          ['o_ga_ry', 'Radiant Yellow', 'Gamblin Artist', '#F8CF3D', 'Yellows & Oranges', 'PY35/PW6', false, 'O', 1.0],
+          ['o_ga_ro', 'Radiant Orange', 'Gamblin Artist', '#F59E56', 'Yellows & Oranges', 'PO62/PY75/PW6', false, 'O', 1.0],
+          ['o_ga_crd', 'Cadmium Red Deep', 'Gamblin Artist', '#9E2623', 'Reds & Magentas', 'PR108', false, 'O', 1.5],
+          ['o_ga_nr', 'Naphthol Red', 'Gamblin Artist', '#C9242B', 'Reds & Magentas', 'PR112', false, 'S', 1.7],
+          ['o_ga_pr', 'Perylene Red', 'Gamblin Artist', '#9B1A22', 'Reds & Magentas', 'PR149', false, 'T', 2.0, '#D95A5E'],
+          ['o_ga_cor', 'Coral', 'Gamblin Artist', '#E06B58', 'Reds & Magentas', 'PO62/PR188/PW6', false, 'O', 1.1],
+          ['o_ga_sp', 'Shell Pink', 'Gamblin Artist', '#F5C9BF', 'Reds & Magentas', 'PR188/PY3/PW6', false, 'O', 0.85],
+          ['o_ga_fu', 'Fuchsia', 'Gamblin Artist', '#C9388C', 'Reds & Magentas', 'PR122/PW6', false, 'O', 1.3],
+          ['o_ga_rr', 'Radiant Red', 'Gamblin Artist', '#EC6D6B', 'Reds & Magentas', 'PR112/PW6', false, 'O', 1.0],
+          ['o_ga_rm', 'Radiant Magenta', 'Gamblin Artist', '#DF70A6', 'Reds & Magentas', 'PR122/PW6', false, 'O', 1.0],
+          ['o_ga_dr', 'Dirt Road Red', 'Gamblin Artist', '#A8584A', 'Reds & Magentas', 'PR108/PO62/PW6', false, 'O', 1.1],
+          ['o_ga_gco', 'Grand Canyon Orange', 'Gamblin Artist', '#C97B48', 'Yellows & Oranges', 'PR108/PY43/PY75/PW6', false, 'O', 1.1],
+          ['o_ga_sfo', 'Santa Fe Orange', 'Gamblin Artist', '#B85A26', 'Yellows & Oranges', 'PY43/PY83/PR188', false, 'S', 1.4],
+          ['o_ga_cv', 'Cobalt Violet', 'Gamblin Artist', '#6D347A', 'Purples & Blues', 'PV14', false, 'S', 0.9],
+          ['o_ga_qv', 'Quinacridone Violet', 'Gamblin Artist', '#6E183F', 'Purples & Blues', 'PV19', false, 'T', 2.4, '#BF5A89'],
+          ['o_ga_rv', 'Radiant Violet', 'Gamblin Artist', '#9E85C8', 'Purples & Blues', 'PV23/PW6', false, 'O', 1.0],
+          ['o_ga_dv', 'Desert Violet', 'Gamblin Artist', '#7A5476', 'Purples & Blues', 'PR122/PB15:2/PR108/PW6', false, 'O', 1.1],
+          ['o_ga_dpv', 'Deep Violet', 'Gamblin Artist', '#4B3A5E', 'Purples & Blues', 'PV19/PB15:2/PR108/PW6', false, 'O', 1.3],
+          ['o_ga_sv', 'Shadow Violet', 'Gamblin Artist', '#4E3C4C', 'Purples & Blues', 'PV19/PBk9/PW6', false, 'O', 1.2],
+          ['o_ga_av', 'Alpine Violet', 'Gamblin Artist', '#76709E', 'Purples & Blues', 'PV15/PB29/PW6', false, 'O', 1.0],
+          ['o_ga_pbv', 'Polar Blue-Violet', 'Gamblin Artist', '#4C5DA6', 'Purples & Blues', 'PV23/PB15:2/PW6', false, 'O', 1.2],
+          ['o_ga_cb', 'Cerulean Blue', 'Gamblin Artist', '#2468A2', 'Purples & Blues', 'PB36', false, 'O', 1.0],
+          ['o_ga_ctq', 'Cobalt Turquoise', 'Gamblin Artist', '#167C82', 'Teals & Greens', 'PB36', false, 'O', 1.1],
+          ['o_ga_mbh', 'Manganese Blue Hue', 'Gamblin Artist', '#1C80A8', 'Purples & Blues', 'PB15:4', false, 'T', 2.4, '#5CBCE0'],
+          ['o_ga_ptq', 'Phthalo Turquoise', 'Gamblin Artist', '#0E3F4B', 'Teals & Greens', 'PB16', false, 'T', 3.4, '#2A8A9C'],
+          ['o_ga_idb', 'Indanthrone Blue', 'Gamblin Artist', '#1C2847', 'Purples & Blues', 'PB60', false, 'S', 2.2, '#4E6294'],
+          ['o_ga_ind', 'Indigo', 'Gamblin Artist', '#1E2A3A', 'Purples & Blues', 'PB15:2/PV15/PBr7', false, 'S', 1.9, '#4D5E75'],
+          ['o_ga_sev', 'Sevres Blue', 'Gamblin Artist', '#3D7FB5', 'Purples & Blues', 'PB15:4/PB15:2/PW6', false, 'O', 1.2],
+          ['o_ga_kb', 'Kings Blue', 'Gamblin Artist', '#4D7BC2', 'Purples & Blues', 'PB29/PW6', false, 'O', 1.0],
+          ['o_ga_az', 'Azure', 'Gamblin Artist', '#6FA6DB', 'Purples & Blues', 'PB15:2/PB29/PW6', false, 'O', 1.0],
+          ['o_ga_rb', 'Radiant Blue', 'Gamblin Artist', '#6CA6DC', 'Purples & Blues', 'PB15:2/PW6', false, 'O', 1.0],
+          ['o_ga_rt', 'Radiant Turquoise', 'Gamblin Artist', '#5AC3CE', 'Teals & Greens', 'PB15:4/PG7/PW6', false, 'O', 1.0],
+          ['o_ga_cg', 'Cadmium Green', 'Gamblin Artist', '#65C43F', 'Teals & Greens', 'PY35/PG7', false, 'O', 1.3],
+          ['o_ga_cbg', 'Cobalt Green', 'Gamblin Artist', '#1C5B54', 'Teals & Greens', 'PG19', false, 'S', 1.0],
+          ['o_ga_eg', 'Emerald Green', 'Gamblin Artist', '#1F9E5A', 'Teals & Greens', 'PG7/PY3/PW6', false, 'O', 1.3],
+          ['o_ga_gg', 'Green Gold', 'Gamblin Artist', '#687320', 'Teals & Greens', 'PY129', false, 'T', 1.8, '#B8C446'],
+          ['o_ga_og', 'Olive Green', 'Gamblin Artist', '#4A5226', 'Teals & Greens', 'PY83/PB29/PBr7', false, 'S', 1.4],
+          ['o_ga_pe', 'Phthalo Emerald (Y.S.)', 'Gamblin Artist', '#0E4B2F', 'Teals & Greens', 'PG36', false, 'T', 3.6, '#38A86E'],
+          ['o_ga_rg', 'Radiant Green', 'Gamblin Artist', '#63C98C', 'Teals & Greens', 'PG7/PW6', false, 'O', 1.0],
+          ['o_ga_rwg', 'Radiant Warm Green', 'Gamblin Artist', '#8FD96C', 'Teals & Greens', 'PY3/PG36/PW6', false, 'O', 1.0],
+          ['o_ga_cng', 'Canopy Green', 'Gamblin Artist', '#9EB840', 'Teals & Greens', 'PY35/PY83/PB29', false, 'S', 1.3],
+          ['o_ga_bg', 'Bush Green', 'Gamblin Artist', '#5E7C3A', 'Teals & Greens', 'PY35/PY43/PB29', false, 'S', 1.3],
+          ['o_ga_ffg', 'Forest Floor Green', 'Gamblin Artist', '#2C4A2B', 'Teals & Greens', 'PY37/PB29', false, 'S', 1.5],
+          ['o_ga_abg', 'Alpine Blue-Green', 'Gamblin Artist', '#3D6366', 'Teals & Greens', 'PB28/PBr7/PW6', false, 'S', 1.1],
+          ['o_ga_sbg', 'Sagebrush Green', 'Gamblin Artist', '#7E9680', 'Teals & Greens', 'PB15:2/PBr7/PY74/PW6', false, 'O', 1.0],
+          ['o_ga_jg', 'Jade Green', 'Gamblin Artist', '#42A88A', 'Teals & Greens', 'PG7/PW6', false, 'O', 1.2],
+          ['o_ga_asp', 'Asphaltum', 'Gamblin Artist', '#382218', 'Earths & Browns', 'PR101/PY42/PBk11', false, 'T', 1.6, '#7A5440'],
+          ['o_ga_bp', 'Brown Pink', 'Gamblin Artist', '#4D2B1E', 'Earths & Browns', 'PR101/PR149', false, 'T', 1.7, '#995D42'],
+          ['o_ga_teo', 'Transparent Earth Orange', 'Gamblin Artist', '#592B14', 'Earths & Browns', 'PR101', false, 'T', 1.9, '#B8622E'],
+          ['o_ga_vdb', 'Van Dyke Brown', 'Gamblin Artist', '#241B17', 'Earths & Browns', 'PBk9/PR101/PY42', false, 'T', 1.6, '#6B5950'],
+          ['o_ga_bs', 'Black Spinel', 'Gamblin Artist', '#141414', 'Grays & Blacks', 'PBk28', false, 'O', 2.4],
+          ['o_ga_iv', 'Iron Violet', 'Gamblin Artist', '#5B3438', 'Earths & Browns', 'PR101', false, 'O', 1.3],
+          ['o_ga_rrst', 'Rust Red', 'Gamblin Artist', '#6E3224', 'Earths & Browns', 'PR101', false, 'O', 1.4],
+          ['o_ga_bro', 'Brown Ochre', 'Gamblin Artist', '#4D3219', 'Earths & Browns', 'PY43/PBr7', false, 'O', 1.3],
+
           ['o_lk_208', 'Titanium White #208', 'Lukas Studio', '#F4F3ED', 'Whites', 'PW6/PW4', true, 'O', 0.95],
           ['o_g1980_fw', 'Flake White Replacement', 'Gamblin 1980', '#F2EFE4', 'Whites', 'PW6', false, 'S', 0.7],
           ['o_g1980_zw', 'Zinc White', 'Gamblin 1980', '#F7F8F5', 'Whites', 'PW4', false, 'T', 0.45],
@@ -970,35 +1097,764 @@
       },
 
       citadel: {
-        label: 'Citadel, Vallejo & Army Painter',
+        label: 'Model Painting — Citadel, Vallejo & Army Painter',
         paints: mk([
-          ['c_corax', 'Corax White', 'Citadel', '#EFEFED', 'Whites', 'Base', true, 'O', 1.0],
-          ['c_wscar', 'White Scar', 'Citadel', '#F7F7F7', 'Whites', 'Layer', true, 'O', 1.0],
-          ['c_wbone', 'Wraithbone', 'Citadel', '#DFD8C4', 'Whites', 'Base', true, 'O', 0.95],
-          ['c_aver', 'Averland Sunset', 'Citadel', '#E2A61E', 'Yellows & Oranges', 'Base', true, 'O', 1.2],
-          ['c_yriel', 'Yriel Yellow', 'Citadel', '#F5CF1E', 'Yellows & Oranges', 'Layer', true, 'O', 1.2],
-          ['c_joka', 'Jokaero Orange', 'Citadel', '#DF5424', 'Yellows & Oranges', 'Base', false, 'O', 1.4],
-          ['c_meph', 'Mephiston Red', 'Citadel', '#991B1E', 'Reds & Magentas', 'Base', true, 'O', 1.6],
-          ['c_khorne', 'Khorne Red', 'Citadel', '#66141A', 'Reds & Magentas', 'Base', true, 'O', 1.6],
-          ['c_evil', 'Evil Sunz Scarlet', 'Citadel', '#C62420', 'Reds & Magentas', 'Layer', false, 'O', 1.5],
-          ['c_scream', 'Screamer Pink', 'Citadel', '#7B1A43', 'Reds & Magentas', 'Base', true, 'O', 1.8],
-          ['c_nag', 'Naggaroth Night', 'Citadel', '#3A284C', 'Purples & Blues', 'Base', true, 'O', 1.8],
-          ['c_macr', 'Macragge Blue', 'Citadel', '#1C3E73', 'Purples & Blues', 'Base', true, 'O', 1.6],
-          ['c_kantor', 'Kantor Blue', 'Citadel', '#14264A', 'Purples & Blues', 'Base', false, 'O', 1.8],
-          ['c_calgar', 'Calgar Blue', 'Citadel', '#3D6FA8', 'Purples & Blues', 'Layer', false, 'O', 1.2],
-          ['c_tsons', 'Thousand Sons Blue', 'Citadel', '#165F7D', 'Teals & Greens', 'Base', true, 'O', 1.6],
-          ['c_waaagh', 'Waaagh! Flesh', 'Citadel', '#264A36', 'Teals & Greens', 'Base', true, 'O', 1.6],
-          ['c_caliban', 'Caliban Green', 'Citadel', '#123A24', 'Teals & Greens', 'Base', true, 'O', 1.8],
-          ['c_moot', 'Moot Green', 'Citadel', '#53A834', 'Teals & Greens', 'Layer', false, 'O', 1.3],
-          ['c_mourn', 'Mournfang Brown', 'Citadel', '#66341D', 'Earths & Browns', 'Base', true, 'O', 1.4],
-          ['c_rhinox', 'Rhinox Hide', 'Citadel', '#3D261E', 'Earths & Browns', 'Base', true, 'O', 1.6],
-          ['c_zandri', 'Zandri Dust', 'Citadel', '#9D8E62', 'Earths & Browns', 'Base', true, 'O', 1.0],
-          ['c_bugman', "Bugman's Glow", 'Citadel', '#864C42', 'Earths & Browns', 'Base', false, 'O', 1.2],
-          ['c_abaddon', 'Abaddon Black', 'Citadel', '#18191B', 'Grays & Blacks', 'Base', true, 'O', 2.2],
-          ['c_mech', 'Mechanicus Standard Grey', 'Citadel', '#464C4F', 'Grays & Blacks', 'Base', true, 'O', 1.3],
+          ['c_corax', 'Corax White', 'Citadel', '#EFEFED', 'Whites', 'Citadel Base', true, 'O', 1.0],
+          ['c_wscar', 'White Scar', 'Citadel', '#F7F7F7', 'Whites', 'Citadel Layer', true, 'O', 1.0],
+          ['c_wbone', 'Wraithbone', 'Citadel', '#DFD8C4', 'Whites', 'Citadel Base', true, 'O', 0.95],
+          ['c_aver', 'Averland Sunset', 'Citadel', '#E2A61E', 'Yellows & Oranges', 'Citadel Base', true, 'O', 1.2],
+          ['c_yriel', 'Yriel Yellow', 'Citadel', '#F5CF1E', 'Yellows & Oranges', 'Citadel Layer', true, 'O', 1.2],
+          ['c_joka', 'Jokaero Orange', 'Citadel', '#DF5424', 'Yellows & Oranges', 'Citadel Base', false, 'O', 1.4],
+          ['c_meph', 'Mephiston Red', 'Citadel', '#991B1E', 'Reds & Magentas', 'Citadel Base', true, 'O', 1.6],
+          ['c_khorne', 'Khorne Red', 'Citadel', '#66141A', 'Reds & Magentas', 'Citadel Base', true, 'O', 1.6],
+          ['c_evil', 'Evil Sunz Scarlet', 'Citadel', '#C62420', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.5],
+          ['c_scream', 'Screamer Pink', 'Citadel', '#7B1A43', 'Reds & Magentas', 'Citadel Base', true, 'O', 1.8],
+          ['c_nag', 'Naggaroth Night', 'Citadel', '#3A284C', 'Purples & Blues', 'Citadel Base', true, 'O', 1.8],
+          ['c_macr', 'Macragge Blue', 'Citadel', '#1C3E73', 'Purples & Blues', 'Citadel Base', true, 'O', 1.6],
+          ['c_kantor', 'Kantor Blue', 'Citadel', '#14264A', 'Purples & Blues', 'Citadel Base', false, 'O', 1.8],
+          ['c_calgar', 'Calgar Blue', 'Citadel', '#3D6FA8', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.2],
+          ['c_tsons', 'Thousand Sons Blue', 'Citadel', '#165F7D', 'Teals & Greens', 'Citadel Base', true, 'O', 1.6],
+          ['c_waaagh', 'Waaagh! Flesh', 'Citadel', '#264A36', 'Teals & Greens', 'Citadel Base', true, 'O', 1.6],
+          ['c_caliban', 'Caliban Green', 'Citadel', '#123A24', 'Teals & Greens', 'Citadel Base', true, 'O', 1.8],
+          ['c_moot', 'Moot Green', 'Citadel', '#53A834', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.3],
+          ['c_mourn', 'Mournfang Brown', 'Citadel', '#66341D', 'Earths & Browns', 'Citadel Base', true, 'O', 1.4],
+          ['c_rhinox', 'Rhinox Hide', 'Citadel', '#3D261E', 'Earths & Browns', 'Citadel Base', true, 'O', 1.6],
+          ['c_zandri', 'Zandri Dust', 'Citadel', '#9D8E62', 'Earths & Browns', 'Citadel Base', true, 'O', 1.0],
+          ['c_bugman', "Bugman's Glow", 'Citadel', '#864C42', 'Earths & Browns', 'Citadel Base', false, 'O', 1.2],
+          ['c_abaddon', 'Abaddon Black', 'Citadel', '#18191B', 'Grays & Blacks', 'Citadel Base', true, 'O', 2.2],
+          ['c_mech', 'Mechanicus Standard Grey', 'Citadel', '#464C4F', 'Grays & Blacks', 'Citadel Base', true, 'O', 1.3],
           ['v_deadw', 'Dead White', 'Vallejo', '#F7F7F5', 'Whites', 'Game Color', false, 'O', 1.0],
           ['v_bloody', 'Bloody Red', 'Vallejo', '#BD2025', 'Reds & Magentas', 'Game Color', false, 'O', 1.6],
-          ['ap_mattb', 'Matt Black', 'Army Painter', '#1A1A1A', 'Grays & Blacks', 'Warpaints', false, 'O', 2.2]
+          ['ap_mattb', 'Matt Black', 'Army Painter', '#1A1A1A', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 2.2],
+          ['v_bonew', 'Bonewhite', 'Vallejo', '#E9DFBA', 'Whites', 'Game Color', false, 'O', 1.0],
+          ['v_suny', 'Sun Yellow', 'Vallejo', '#F5D619', 'Yellows & Oranges', 'Game Color', false, 'O', 1.2],
+          ['v_orfire', 'Orange Fire', 'Vallejo', '#F26522', 'Yellows & Oranges', 'Game Color', false, 'O', 1.4],
+          ['v_ultra', 'Ultramarine Blue', 'Vallejo', '#2C438A', 'Purples & Blues', 'Game Color', false, 'O', 1.6],
+          ['v_goblin', 'Goblin Green', 'Vallejo', '#3B8E42', 'Teals & Greens', 'Game Color', false, 'O', 1.4],
+          ['v_darkg', 'Dark Green', 'Vallejo', '#1A4D2E', 'Teals & Greens', 'Game Color', false, 'O', 1.7],
+          ['v_brflesh', 'Bronze Fleshtone', 'Vallejo', '#C87D55', 'Earths & Browns', 'Game Color', false, 'O', 1.2],
+          ['v_leath', 'Leather Brown', 'Vallejo', '#7A4F2B', 'Earths & Browns', 'Game Color', false, 'O', 1.4],
+          ['v_beasty', 'Beasty Brown', 'Vallejo', '#613F26', 'Earths & Browns', 'Game Color', false, 'O', 1.5],
+          ['v_stoneg', 'Stonewall Grey', 'Vallejo', '#9EA2A2', 'Grays & Blacks', 'Game Color', false, 'O', 1.1],
+          ['v_black', 'Black', 'Vallejo', '#161618', 'Grays & Blacks', 'Game Color', false, 'O', 2.2],
+          ['v_silver', 'Silver', 'Vallejo', '#C4C8CC', 'Grays & Blacks', 'Game Color Met', false, 'O', 1.2],
+          ['v_gunmet', 'Gunmetal', 'Vallejo', '#5C6268', 'Grays & Blacks', 'Game Color Met', false, 'O', 1.5],
+          ['v_pgold', 'Polished Gold', 'Vallejo', '#C8A24A', 'Yellows & Oranges', 'Game Color Met', false, 'O', 1.3],
+          ['v_palefl', 'Pale Flesh', 'Vallejo', '#F0C6A8', 'Earths & Browns', 'Game Color', false, 'O', 1.0],
+          ['v_goldy', 'Gold Yellow', 'Vallejo', '#F3B71B', 'Yellows & Oranges', 'Game Color', false, 'O', 1.2],
+          ['v_hotor', 'Hot Orange', 'Vallejo', '#EB4F27', 'Yellows & Oranges', 'Game Color', false, 'O', 1.4],
+          ['v_scarlet', 'Scarlet Red', 'Vallejo', '#B81D24', 'Reds & Magentas', 'Game Color', false, 'O', 1.6],
+          ['v_squidp', 'Squid Pink', 'Vallejo', '#D96E94', 'Reds & Magentas', 'Game Color', false, 'O', 1.2],
+          ['v_royal', 'Royal Purple', 'Vallejo', '#5A2D6F', 'Purples & Blues', 'Game Color', false, 'O', 1.7],
+          ['v_nightb', 'Night Blue', 'Vallejo', '#1D2745', 'Purples & Blues', 'Game Color', false, 'O', 1.9],
+          ['v_impb', 'Imperial Blue', 'Vallejo', '#203A68', 'Purples & Blues', 'Game Color', false, 'O', 1.7],
+          ['v_magicb', 'Magic Blue', 'Vallejo', '#1D63A8', 'Purples & Blues', 'Game Color', false, 'O', 1.5],
+          ['v_elecb', 'Electric Blue', 'Vallejo', '#3B93C8', 'Purples & Blues', 'Game Color', false, 'O', 1.3],
+          ['v_turq', 'Turquoise', 'Vallejo', '#187C87', 'Teals & Greens', 'Game Color', false, 'O', 1.5],
+          ['v_foulg', 'Foul Green', 'Vallejo', '#3B9B7A', 'Teals & Greens', 'Game Color', false, 'O', 1.4],
+          ['v_jadeg', 'Jade Green', 'Vallejo', '#1D7F70', 'Teals & Greens', 'Game Color', false, 'O', 1.5],
+          ['v_scurvy', 'Scurvy Green', 'Vallejo', '#1C5C59', 'Teals & Greens', 'Game Color', false, 'O', 1.6],
+          ['v_sickg', 'Sick Green', 'Vallejo', '#2E7239', 'Teals & Greens', 'Game Color', false, 'O', 1.5],
+          ['v_camog', 'Camouflage Green', 'Vallejo', '#7D844B', 'Teals & Greens', 'Game Color', false, 'O', 1.3],
+          ['ap_mattw', 'Matt White', 'Army Painter', '#FFFFFF', 'Whites', 'Warpaints Fanatic', false, 'O', 1.0],
+          ['ap_brain', 'Brainmatter Beige', 'Army Painter', '#DEDBD3', 'Whites', 'Warpaints Fanatic', false, 'O', 0.95],
+          ['ap_deepg', 'Deep Grey', 'Army Painter', '#4B5164', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.4],
+          ['ap_unifg', 'Uniform Grey', 'Army Painter', '#6B707C', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.25],
+          ['ap_ashg', 'Ash Grey', 'Army Painter', '#84878F', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.15],
+          ['ap_compg', 'Company Grey', 'Army Painter', '#BCBEC2', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.05],
+          ['ap_brigg', 'Brigade Grey', 'Army Painter', '#D0D0D2', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.0],
+          ['ap_worns', 'Worn Stone', 'Army Painter', '#C4BFB1', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.0],
+          ['ap_garg', 'Gargoyle Grey', 'Army Painter', '#A8A292', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.1],
+          ['ap_daem', 'Daemonic Yellow', 'Army Painter', '#FECE2A', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.2],
+          ['ap_lava', 'Lava Orange', 'Army Painter', '#F5792C', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.4],
+          ['ap_fiend', 'Fiendish Yellow', 'Army Painter', '#EC9A44', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.25],
+          ['ap_icey', 'Ice Yellow', 'Army Painter', '#FFEDAD', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 0.95],
+          ['ap_pales', 'Pale Sand', 'Army Painter', '#EFEAD3', 'Whites', 'Warpaints Fanatic', false, 'O', 0.95],
+          ['ap_drag', 'Dragon Red', 'Army Painter', '#BF283B', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.6],
+          ['ap_angr', 'Angelic Red', 'Army Painter', '#D42C39', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.55],
+          ['ap_gemr', 'Gemstone Red', 'Army Painter', '#821D23', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.7],
+          ['ap_respl', 'Resplendent Red', 'Army Painter', '#96272F', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.65],
+          ['ap_wickp', 'Wicked Pink', 'Army Painter', '#CE0886', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.5],
+          ['ap_pixie', 'Pixie Pink', 'Army Painter', '#D96FAE', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.15],
+          ['ap_magem', 'Magecast Magenta', 'Army Painter', '#704099', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.6],
+          ['ap_alien', 'Alien Purple', 'Army Painter', '#6154A3', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.6],
+          ['ap_diab', 'Diabolic Plum', 'Army Painter', '#562D74', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.7],
+          ['ap_impn', 'Imperial Navy', 'Army Painter', '#063565', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.9],
+          ['ap_ultra', 'Ultramarine Blue', 'Army Painter', '#284D8E', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.6],
+          ['ap_cryst', 'Crystal Blue', 'Army Painter', '#0273BC', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.5],
+          ['ap_wolfg', 'Wolf Grey', 'Army Painter', '#4F78A3', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.3],
+          ['ap_hydra', 'Hydra Turquoise', 'Army Painter', '#149398', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.5],
+          ['ap_angg', 'Angel Green', 'Army Painter', '#173E31', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.8],
+          ['ap_gskin', 'Greenskin', 'Army Painter', '#1F7843', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.5],
+          ['ap_ehunt', 'Eternal Hunt', 'Army Painter', '#279A4C', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.45],
+          ['ap_leafy', 'Leafy Green', 'Army Painter', '#76C045', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.3],
+          ['ap_armyg', 'Army Green', 'Army Painter', '#5D7554', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.4],
+          ['ap_olive', 'Olive Drab', 'Army Painter', '#7A905F', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.3],
+          ['ap_camog', 'Camouflage Green', 'Army Painter', '#6E8358', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.35],
+          ['ap_necro', 'Necrotic Flesh', 'Army Painter', '#9AA984', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.15],
+          ['ap_oak', 'Oak Brown', 'Army Painter', '#39262A', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.7],
+          ['ap_dryad', 'Dryad Brown', 'Army Painter', '#613630', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.55],
+          ['ap_leath', 'Leather Brown', 'Army Painter', '#7C5B54', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.35],
+          ['ap_fur', 'Fur Brown', 'Army Painter', '#774544', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.45],
+          ['ap_bone', 'Boney Spikes', 'Army Painter', '#E6D4C1', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.0],
+          ['ap_barren', 'Barren Dune', 'Army Painter', '#DEBB72', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.1],
+          ['ap_barb', 'Barbarian Flesh', 'Army Painter', '#F69B7F', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.1],
+          ['ap_amber', 'Amber Skin', 'Army Painter', '#C4A083', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.15],
+          // --- Citadel · Citadel Base ---
+          ['cb_balthasar_gold', "Balthasar Gold", 'Citadel', '#A77353', 'Earths & Browns', 'Citadel Base', false, 'O', 1.54],
+          ['cb_barak_nar_burgundy', "Barak-Nar Burgundy", 'Citadel', '#451636', 'Reds & Magentas', 'Citadel Base', false, 'O', 1.95],
+          ['cb_caledor_sky', "Caledor Sky", 'Citadel', '#366699', 'Purples & Blues', 'Citadel Base', false, 'O', 1.67],
+          ['cb_castellan_green', "Castellan Green", 'Citadel', '#264715', 'Teals & Greens', 'Citadel Base', false, 'O', 1.83],
+          ['cb_catachan_fleshtone', "Catachan Fleshtone", 'Citadel', '#442B25', 'Earths & Browns', 'Citadel Base', false, 'O', 1.88],
+          ['cb_celestra_grey', "Celestra Grey", 'Citadel', '#8BA3A3', 'Teals & Greens', 'Citadel Base', false, 'O', 1.39],
+          ['cb_corvus_black', "Corvus Black", 'Citadel', '#171314', 'Grays & Blacks', 'Citadel Base', false, 'O', 2.01],
+          ['cb_daemonette_hide', "Daemonette Hide", 'Citadel', '#655F81', 'Purples & Blues', 'Citadel Base', false, 'O', 1.65],
+          ['cb_death_guard_green', "Death Guard Green", 'Citadel', '#6D774D', 'Teals & Greens', 'Citadel Base', false, 'O', 1.59],
+          ['cb_death_korps_drab', "Death Korps Drab", 'Citadel', '#3D4539', 'Teals & Greens', 'Citadel Base', false, 'O', 1.8],
+          ['cb_deathworld_forest', "Deathworld Forest", 'Citadel', '#556229', 'Teals & Greens', 'Citadel Base', false, 'O', 1.69],
+          ['cb_dryad_bark', "Dryad Bark", 'Citadel', '#2B2A24', 'Earths & Browns', 'Citadel Base', false, 'O', 1.91],
+          ['cb_gal_vorbak_red', "Gal Vorbak Red", 'Citadel', '#4B213C', 'Reds & Magentas', 'Citadel Base', false, 'O', 1.9],
+          ['cb_grey_knights_steel', "Grey Knights Steel", 'Citadel', '#B0BDC6', 'Grays & Blacks', 'Citadel Base', false, 'O', 1.26],
+          ['cb_grey_seer', "Grey Seer", 'Citadel', '#A2A5A7', 'Grays & Blacks', 'Citadel Base', false, 'O', 1.36],
+          ['cb_hobgrot_hide', "Hobgrot Hide", 'Citadel', '#9C823B', 'Earths & Browns', 'Citadel Base', false, 'O', 1.51],
+          ['cb_incubi_darkness', "Incubi Darkness", 'Citadel', '#082E32', 'Teals & Greens', 'Citadel Base', false, 'O', 1.93],
+          ['cb_ionrach_skin', "Ionrach Skin", 'Citadel', '#97A384', 'Teals & Greens', 'Citadel Base', false, 'O', 1.39],
+          ['cb_iron_hands_steel', "Iron Hands Steel", 'Citadel', '#B2A79F', 'Grays & Blacks', 'Citadel Base', false, 'O', 1.34],
+          ['cb_iron_warriors', "Iron Warriors", 'Citadel', '#706E6B', 'Grays & Blacks', 'Citadel Base', false, 'O', 1.6],
+          ['cb_leadbelcher', "Leadbelcher", 'Citadel', '#969696', 'Grays & Blacks', 'Citadel Base', false, 'O', 1.42],
+          ['cb_lupercal_green', "Lupercal Green", 'Citadel', '#002C2B', 'Teals & Greens', 'Citadel Base', false, 'O', 1.94],
+          ['cb_morghast_bone', "Morghast Bone", 'Citadel', '#C0A973', 'Earths & Browns', 'Citadel Base', false, 'O', 1.33],
+          ['cb_night_lords_blue', "Night Lords Blue", 'Citadel', '#002B5C', 'Purples & Blues', 'Citadel Base', false, 'O', 1.93],
+          ['cb_nocturne_green', "Nocturne Green", 'Citadel', '#162A29', 'Teals & Greens', 'Citadel Base', false, 'O', 1.93],
+          ['cb_orruk_flesh', "Orruk Flesh", 'Citadel', '#97C17E', 'Teals & Greens', 'Citadel Base', false, 'O', 1.29],
+          ['cb_phoenician_purple', "Phoenician Purple", 'Citadel', '#440052', 'Purples & Blues', 'Citadel Base', false, 'O', 2.01],
+          ['cb_rakarth_flesh', "Rakarth Flesh", 'Citadel', '#9C998D', 'Grays & Blacks', 'Citadel Base', false, 'O', 1.41],
+          ['cb_ratskin_flesh', "Ratskin Flesh", 'Citadel', '#A86648', 'Earths & Browns', 'Citadel Base', false, 'O', 1.59],
+          ['cb_retributor_armour', "Retributor Armour", 'Citadel', '#EDC169', 'Yellows & Oranges', 'Citadel Base', false, 'O', 1.22],
+          ['cb_runelord_brass', "Runelord Brass", 'Citadel', '#8D806F', 'Earths & Browns', 'Citadel Base', false, 'O', 1.52],
+          ['cb_screaming_bell', "Screaming Bell", 'Citadel', '#D18A5E', 'Yellows & Oranges', 'Citadel Base', false, 'O', 1.42],
+          ['cb_steel_legion_drab', "Steel Legion Drab", 'Citadel', '#584E2D', 'Earths & Browns', 'Citadel Base', false, 'O', 1.75],
+          ['cb_stegadon_scale_green', "Stegadon Scale Green", 'Citadel', '#06455D', 'Purples & Blues', 'Citadel Base', false, 'O', 1.84],
+          ['cb_the_fang', "The Fang", 'Citadel', '#405B71', 'Purples & Blues', 'Citadel Base', false, 'O', 1.71],
+          ['cb_thondia_brown', "Thondia Brown", 'Citadel', '#4F322C', 'Earths & Browns', 'Citadel Base', false, 'O', 1.85],
+          ['cb_warplock_bronze', "Warplock Bronze", 'Citadel', '#B36E4F', 'Earths & Browns', 'Citadel Base', false, 'O', 1.55],
+          ['cb_xv_88', "XV-88", 'Citadel', '#6C4811', 'Yellows & Oranges', 'Citadel Base', false, 'O', 1.76],
+          // --- Citadel · Citadel Layer ---
+          ['cl_administratum_grey', "Administratum Grey", 'Citadel', '#989C94', 'Grays & Blacks', 'Citadel Layer', false, 'O', 1.4],
+          ['cl_ahriman_blue', "Ahriman Blue", 'Citadel', '#00708A', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.69],
+          ['cl_alaitoc_blue', "Alaitoc Blue", 'Citadel', '#2F4F85', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.76],
+          ['cl_altdorf_guard_blue', "Altdorf Guard Blue", 'Citadel', '#2D4696', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.78],
+          ['cl_auric_armour_gold', "Auric Armour Gold", 'Citadel', '#FFC451', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.2],
+          ['cl_baharroth_blue', "Baharroth Blue", 'Citadel', '#54BDCA', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.34],
+          ['cl_balor_brown', "Balor Brown", 'Citadel', '#875408', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.7],
+          ['cl_baneblade_brown', "Baneblade Brown", 'Citadel', '#8F7C68', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.53],
+          ['cl_bestigor_flesh', "Bestigor Flesh", 'Citadel', '#D08951', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.43],
+          ['cl_bloodreaver_flesh', "Bloodreaver Flesh", 'Citadel', '#6A4848', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.74],
+          ['cl_blue_horror', "Blue Horror", 'Citadel', '#9EB5CE', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.3],
+          ['cl_brass_scorpion', "Brass Scorpion", 'Citadel', '#A65D2C', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.63],
+          ['cl_cadian_fleshtone', "Cadian Fleshtone", 'Citadel', '#C47652', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.5],
+          ['cl_canoptek_alloy', "Canoptek Alloy", 'Citadel', '#C3B2AC', 'Grays & Blacks', 'Citadel Layer', false, 'O', 1.28],
+          ['cl_castellax_bronze', "Castellax Bronze", 'Citadel', '#C68351', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.46],
+          ['cl_dark_reaper', "Dark Reaper", 'Citadel', '#354D4C', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.78],
+          ['cl_dawnstone', "Dawnstone", 'Citadel', '#697068', 'Grays & Blacks', 'Citadel Layer', false, 'O', 1.6],
+          ['cl_deathclaw_brown', "Deathclaw Brown", 'Citadel', '#AF634F', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.59],
+          ['cl_dechala_lilac', "Dechala Lilac", 'Citadel', '#B598C9', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.37],
+          ['cl_deepkin_flesh', "Deepkin Flesh", 'Citadel', '#A9B79F', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.3],
+          ['cl_doombull_brown', "Doombull Brown", 'Citadel', '#570003', 'Reds & Magentas', 'Citadel Layer', false, 'O', 2.02],
+          ['cl_dorn_yellow', "Dorn Yellow", 'Citadel', '#FFF55A', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.04],
+          ['cl_elysian_green', "Elysian Green", 'Citadel', '#6B8C37', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.53],
+          ['cl_emperor_s_children', "Emperor's Children", 'Citadel', '#B74073', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.68],
+          ['cl_eshin_grey', "Eshin Grey", 'Citadel', '#484B4E', 'Grays & Blacks', 'Citadel Layer', false, 'O', 1.76],
+          ['cl_fenrisian_grey', "Fenrisian Grey", 'Citadel', '#6D94B3', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.46],
+          ['cl_fire_dragon_bright', "Fire Dragon Bright", 'Citadel', '#F4874E', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.41],
+          ['cl_flash_gitz_yellow', "Flash Gitz Yellow", 'Citadel', '#FFF300', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.07],
+          ['cl_flayed_one_flesh', "Flayed One Flesh", 'Citadel', '#EEC483', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.2],
+          ['cl_fulgrim_pink', "Fulgrim Pink", 'Citadel', '#F3ABCA', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.25],
+          ['cl_fulgurite_copper', "Fulgurite Copper", 'Citadel', '#CE8D51', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.42],
+          ['cl_gauss_blaster_green', "Gauss Blaster Green", 'Citadel', '#7FC1A5', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.3],
+          ['cl_gehenna_gold', "Gehenna Gold", 'Citadel', '#C96B18', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.55],
+          ['cl_genestealer_purple', "Genestealer Purple", 'Citadel', '#7658A5', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.65],
+          ['cl_gorthor_brown', "Gorthor Brown", 'Citadel', '#5F463F', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.76],
+          ['cl_hashut_copper', "Hashut Copper", 'Citadel', '#BA885F', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.45],
+          ['cl_hoeth_blue', "Hoeth Blue", 'Citadel', '#4C78AF', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.58],
+          ['cl_ironbreaker', "Ironbreaker", 'Citadel', '#899092', 'Grays & Blacks', 'Citadel Layer', false, 'O', 1.46],
+          ['cl_kabalite_green', "Kabalite Green", 'Citadel', '#008962', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.63],
+          ['cl_kakophoni_purple', "Kakophoni Purple", 'Citadel', '#8869AE', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.57],
+          ['cl_karak_stone', "Karak Stone", 'Citadel', '#B7945C', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.42],
+          ['cl_kislev_flesh', "Kislev Flesh", 'Citadel', '#D1A570', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.33],
+          ['cl_knight_questor_flesh', "Knight-Questor Flesh", 'Citadel', '#996563', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.6],
+          ['cl_krieg_khaki', "Krieg Khaki", 'Citadel', '#BCBB7E', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.28],
+          ['cl_liberator_gold', "Liberator Gold", 'Citadel', '#E1BA7F', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.24],
+          ['cl_loren_forest', "Loren Forest", 'Citadel', '#486C25', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.67],
+          ['cl_lothern_blue', "Lothern Blue", 'Citadel', '#2C9BCC', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.49],
+          ['cl_lugganath_orange', "Lugganath Orange", 'Citadel', '#F69B82', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.32],
+          ['cl_nurgling_green', "Nurgling Green", 'Citadel', '#7E975E', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.46],
+          ['cl_ogryn_camo', "Ogryn Camo", 'Citadel', '#96A648', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.4],
+          ['cl_pallid_wych_flesh', "Pallid Wych Flesh", 'Citadel', '#CACCBB', 'Whites', 'Citadel Layer', false, 'O', 1.19],
+          ['cl_phalanx_yellow', "Phalanx Yellow", 'Citadel', '#FFE200', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.13],
+          ['cl_pink_horror', "Pink Horror", 'Citadel', '#8E2757', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.81],
+          ['cl_runefang_steel', "Runefang Steel", 'Citadel', '#C2C8CC', 'Whites', 'Citadel Layer', false, 'O', 1.2],
+          ['cl_russ_grey', "Russ Grey", 'Citadel', '#507085', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.62],
+          ['cl_screaming_skull', "Screaming Skull", 'Citadel', '#B9C099', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.25],
+          ['cl_skarsnik_green', "Skarsnik Green", 'Citadel', '#588F6B', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.52],
+          ['cl_skavenblight_dinge', "Skavenblight Dinge", 'Citadel', '#45413B', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.8],
+          ['cl_skrag_brown', "Skrag Brown", 'Citadel', '#8B4806', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.73],
+          ['cl_skullcrusher_brass', "Skullcrusher Brass", 'Citadel', '#F4CB7A', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.17],
+          ['cl_slaanesh_grey', "Slaanesh Grey", 'Citadel', '#8B8893', 'Grays & Blacks', 'Citadel Layer', false, 'O', 1.48],
+          ['cl_sons_of_horus_green', "Sons of Horus Green", 'Citadel', '#00545E', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.8],
+          ['cl_sotek_green', "Sotek Green", 'Citadel', '#0B6371', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.73],
+          ['cl_squig_orange', "Squig Orange", 'Citadel', '#A74D42', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.67],
+          ['cl_stormhost_silver', "Stormhost Silver", 'Citadel', '#DADDDF', 'Whites', 'Citadel Layer', false, 'O', 1.11],
+          ['cl_stormvermin_fur', "Stormvermin Fur", 'Citadel', '#6D655F', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.64],
+          ['cl_straken_green', "Straken Green", 'Citadel', '#597F1C', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.6],
+          ['cl_sybarite_green', "Sybarite Green", 'Citadel', '#17A166', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.53],
+          ['cl_sycorax_bronze', "Sycorax Bronze", 'Citadel', '#BB9F84', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.36],
+          ['cl_tallarn_sand', "Tallarn Sand", 'Citadel', '#A07409', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.57],
+          ['cl_tau_light_ochre', "Tau Light Ochre", 'Citadel', '#BC6B10', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.57],
+          ['cl_teclis_blue', "Teclis Blue", 'Citadel', '#3877BF', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.6],
+          ['cl_temple_guard_blue', "Temple Guard Blue", 'Citadel', '#239489', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.54],
+          ['cl_thunderhawk_blue', "Thunderhawk Blue", 'Citadel', '#396A70', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.67],
+          ['cl_troll_slayer_orange', "Troll Slayer Orange", 'Citadel', '#F16C23', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.51],
+          ['cl_tuskgor_fur', "Tuskgor Fur", 'Citadel', '#863231', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.79],
+          ['cl_ulthuan_grey', "Ulthuan Grey", 'Citadel', '#C4DDD5', 'Whites', 'Citadel Layer', false, 'O', 1.13],
+          ['cl_ungor_flesh', "Ungor Flesh", 'Citadel', '#D1A560', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.34],
+          ['cl_ushabti_bone', "Ushabti Bone", 'Citadel', '#ABA173', 'Earths & Browns', 'Citadel Layer', false, 'O', 1.38],
+          ['cl_vulkan_green', "Vulkan Green", 'Citadel', '#223C2E', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.86],
+          ['cl_warboss_green', "Warboss Green", 'Citadel', '#317E57', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.62],
+          ['cl_warpfiend_grey', "Warpfiend Grey", 'Citadel', '#66656E', 'Grays & Blacks', 'Citadel Layer', false, 'O', 1.64],
+          ['cl_warpstone_glow', "Warpstone Glow", 'Citadel', '#0F702A', 'Teals & Greens', 'Citadel Layer', false, 'O', 1.71],
+          ['cl_wazdakka_red', "Wazdakka Red", 'Citadel', '#880804', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.94],
+          ['cl_wild_rider_red', "Wild Rider Red", 'Citadel', '#E82E1B', 'Reds & Magentas', 'Citadel Layer', false, 'O', 1.72],
+          ['cl_word_bearers_red', "Word Bearers Red", 'Citadel', '#620104', 'Reds & Magentas', 'Citadel Layer', false, 'O', 2.0],
+          ['cl_xereus_purple', "Xereus Purple", 'Citadel', '#47125A', 'Purples & Blues', 'Citadel Layer', false, 'O', 1.94],
+          ['cl_zamesi_desert', "Zamesi Desert", 'Citadel', '#D89D1B', 'Yellows & Oranges', 'Citadel Layer', false, 'O', 1.38],
+          // --- Citadel · Citadel Contrast ---
+          ['cc_aeldari_emerald', "Aeldari Emerald", 'Citadel', '#005959', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.22],
+          ['cc_aethermatic_blue', "Aethermatic Blue", 'Citadel', '#1C7E92', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.13],
+          ['cc_aggaros_dunes', "Aggaros Dunes", 'Citadel', '#706542', 'Earths & Browns', 'Citadel Contrast', false, 'T', 1.14],
+          ['cc_akhelian_green', "Akhelian Green", 'Citadel', '#004F63', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.24],
+          ['cc_apothecary_white', "Apothecary White", 'Citadel', '#A5BED4', 'Purples & Blues', 'Citadel Contrast', false, 'T', 0.93],
+          ['cc_asurmen_blue', "Asurmen Blue", 'Citadel', '#00325F', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.29],
+          ['cc_baal_red', "Baal Red", 'Citadel', '#C01823', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.25],
+          ['cc_bad_moon_yellow', "Bad Moon Yellow", 'Citadel', '#FBAD18', 'Yellows & Oranges', 'Citadel Contrast', false, 'T', 0.94],
+          ['cc_basilicanum_grey', "Basilicanum Grey", 'Citadel', '#212121', 'Grays & Blacks', 'Citadel Contrast', false, 'T', 1.32],
+          ['cc_black_legion', "Black Legion", 'Citadel', '#232324', 'Grays & Blacks', 'Citadel Contrast', false, 'T', 1.31],
+          ['cc_black_templar', "Black Templar", 'Citadel', '#171717', 'Grays & Blacks', 'Citadel Contrast', false, 'T', 1.34],
+          ['cc_blood_angels_red', "Blood Angels Red", 'Citadel', '#860B0E', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.3],
+          ['cc_briar_queen_chill', "Briar Queen Chill", 'Citadel', '#4394A8', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.06],
+          ['cc_celestium_blue', "Celestium Blue", 'Citadel', '#003C77', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.27],
+          ['cc_creed_camo', "Creed Camo", 'Citadel', '#145D2E', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.21],
+          ['cc_cygor_brown', "Cygor Brown", 'Citadel', '#3E1A17', 'Earths & Browns', 'Citadel Contrast', false, 'T', 1.31],
+          ['cc_dark_angels_green', "Dark Angels Green", 'Citadel', '#00110F', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.37],
+          ['cc_darkoath_flesh', "Darkoath Flesh", 'Citadel', '#98615B', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.12],
+          ['cc_doomfire_magenta', "Doomfire Magenta", 'Citadel', '#A70063', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.29],
+          ['cc_dreadful_visage', "Dreadful Visage", 'Citadel', '#896F8E', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.1],
+          ['cc_flesh_tearers_red', "Flesh Tearers Red", 'Citadel', '#4B0402', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.35],
+          ['cc_frostheart', "Frostheart", 'Citadel', '#003B54', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.28],
+          ['cc_fyreslayer_flesh', "Fyreslayer Flesh", 'Citadel', '#724E3C', 'Earths & Browns', 'Citadel Contrast', false, 'T', 1.18],
+          ['cc_garaghak_s_sewer', "Garaghak's Sewer", 'Citadel', '#4F4135', 'Earths & Browns', 'Citadel Contrast', false, 'T', 1.23],
+          ['cc_gore_grunta_fur', "Gore-Grunta Fur", 'Citadel', '#613B1F', 'Earths & Browns', 'Citadel Contrast', false, 'T', 1.23],
+          ['cc_gryph_charger_grey', "Gryph-Charger Grey", 'Citadel', '#25698A', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.16],
+          ['cc_gryph_hound_orange', "Gryph-Hound Orange", 'Citadel', '#94300E', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.23],
+          ['cc_guilliman_flesh', "Guilliman Flesh", 'Citadel', '#9F4639', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.18],
+          ['cc_gutrippa_flesh', "Gutrippa Flesh", 'Citadel', '#145F1F', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.21],
+          ['cc_hexwraith_flame', "Hexwraith Flame", 'Citadel', '#00A237', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.09],
+          ['cc_imperial_fist', "Imperial Fist", 'Citadel', '#F9A01B', 'Yellows & Oranges', 'Citadel Contrast', false, 'T', 0.97],
+          ['cc_ironjawz_yellow', "Ironjawz Yellow", 'Citadel', '#AB7709', 'Yellows & Oranges', 'Citadel Contrast', false, 'T', 1.09],
+          ['cc_iyanden_yellow', "Iyanden Yellow", 'Citadel', '#DB7F0C', 'Yellows & Oranges', 'Citadel Contrast', false, 'T', 1.05],
+          ['cc_karandras_green', "Karandras Green", 'Citadel', '#004B20', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.26],
+          ['cc_kroxigor_scales', "Kroxigor Scales", 'Citadel', '#005A70', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.22],
+          ['cc_leviadon_blue', "Leviadon Blue", 'Citadel', '#000A13', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.38],
+          ['cc_leviathan_purple', "Leviathan Purple", 'Citadel', '#07074E', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.37],
+          ['cc_luxion_purple', "Luxion Purple", 'Citadel', '#27004B', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.37],
+          ['cc_magmadroth_flame', "Magmadroth Flame", 'Citadel', '#D64A28', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.14],
+          ['cc_magos_purple', "Magos Purple", 'Citadel', '#7A3F6E', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.2],
+          ['cc_mantis_warriors_green', "Mantis Warriors Green", 'Citadel', '#2B621D', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.19],
+          ['cc_militarum_green', "Militarum Green", 'Citadel', '#6B7711', 'Yellows & Oranges', 'Citadel Contrast', false, 'T', 1.12],
+          ['cc_nazdreg_yellow', "Nazdreg Yellow", 'Citadel', '#6C4C00', 'Yellows & Oranges', 'Citadel Contrast', false, 'T', 1.2],
+          ['cc_nighthaunt_gloom', "Nighthaunt Gloom", 'Citadel', '#4C838A', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.09],
+          ['cc_ork_flesh', "Ork Flesh", 'Citadel', '#00591E', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.23],
+          ['cc_plaguebearer_flesh', "Plaguebearer Flesh", 'Citadel', '#718025', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.1],
+          ['cc_pylar_glacier', "Pylar Glacier", 'Citadel', '#009EDE', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.07],
+          ['cc_ratling_grime', "Ratling Grime", 'Citadel', '#3E3B39', 'Grays & Blacks', 'Citadel Contrast', false, 'T', 1.25],
+          ['cc_shyish_purple', "Shyish Purple", 'Citadel', '#2B0E42', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.34],
+          ['cc_sigvald_burgundy', "Sigvald Burgundy", 'Citadel', '#590048', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.34],
+          ['cc_skeleton_horde', "Skeleton Horde", 'Citadel', '#A4966F', 'Earths & Browns', 'Citadel Contrast', false, 'T', 1.02],
+          ['cc_snakebite_leather', "Snakebite Leather", 'Citadel', '#694C29', 'Earths & Browns', 'Citadel Contrast', false, 'T', 1.2],
+          ['cc_space_wolves_grey', "Space Wolves Grey", 'Citadel', '#1F486B', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.23],
+          ['cc_stormfiend', "Stormfiend", 'Citadel', '#00416B', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.26],
+          ['cc_striking_scorpion_gree', "Striking Scorpion Green", 'Citadel', '#004E1E', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.25],
+          ['cc_talassar_blue', "Talassar Blue", 'Citadel', '#003B70', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.27],
+          ['cc_terradon_turquoise', "Terradon Turquoise", 'Citadel', '#005862', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.22],
+          ['cc_ultramarines_blue', "Ultramarines Blue", 'Citadel', '#091948', 'Purples & Blues', 'Citadel Contrast', false, 'T', 1.34],
+          ['cc_volupus_pink', "Volupus Pink", 'Citadel', '#60001C', 'Reds & Magentas', 'Citadel Contrast', false, 'T', 1.34],
+          ['cc_warp_lightning', "Warp Lightning", 'Citadel', '#005E26', 'Teals & Greens', 'Citadel Contrast', false, 'T', 1.22],
+          ['cc_wyldwood', "Wyldwood", 'Citadel', '#432822', 'Earths & Browns', 'Citadel Contrast', false, 'T', 1.28],
+          // --- Citadel · Citadel Shade ---
+          ['cs_agrax_earthshade', "Agrax Earthshade", 'Citadel', '#2D190C', 'Yellows & Oranges', 'Citadel Shade', false, 'T', 1.33],
+          ['cs_agrax_earthshade_gloss', "Agrax Earthshade Gloss", 'Citadel', '#2D190C', 'Yellows & Oranges', 'Citadel Shade', false, 'T', 1.33],
+          ['cs_athonian_camoshade', "Athonian Camoshade", 'Citadel', '#1C1C10', 'Yellows & Oranges', 'Citadel Shade', false, 'T', 1.33],
+          ['cs_berserker_bloodshade', "Berserker Bloodshade", 'Citadel', '#B8083E', 'Reds & Magentas', 'Citadel Shade', false, 'T', 1.27],
+          ['cs_biel_tan_green', "Biel-Tan Green", 'Citadel', '#132E21', 'Teals & Greens', 'Citadel Shade', false, 'T', 1.3],
+          ['cs_carroburg_crimson', "Carroburg Crimson", 'Citadel', '#310808', 'Reds & Magentas', 'Citadel Shade', false, 'T', 1.36],
+          ['cs_casandora_yellow', "Casandora Yellow", 'Citadel', '#E78035', 'Yellows & Oranges', 'Citadel Shade', false, 'T', 1.03],
+          ['cs_coelia_greenshade', "Coelia Greenshade", 'Citadel', '#113431', 'Teals & Greens', 'Citadel Shade', false, 'T', 1.29],
+          ['cs_cryptek_armourshade_gl', "Cryptek Armourshade Gloss", 'Citadel', '#856A67', 'Reds & Magentas', 'Citadel Shade', false, 'T', 1.12],
+          ['cs_drakenhof_nightshade', "Drakenhof Nightshade", 'Citadel', '#0A131B', 'Purples & Blues', 'Citadel Shade', false, 'T', 1.35],
+          ['cs_druchii_violet', "Druchii Violet", 'Citadel', '#250B27', 'Purples & Blues', 'Citadel Shade', false, 'T', 1.35],
+          ['cs_fuegan_orange', "Fuegan Orange", 'Citadel', '#6C1C03', 'Reds & Magentas', 'Citadel Shade', false, 'T', 1.29],
+          ['cs_kroak_green', "Kroak Green", 'Citadel', '#7DBF92', 'Teals & Greens', 'Citadel Shade', false, 'T', 0.96],
+          ['cs_mortarion_grime', "Mortarion Grime", 'Citadel', '#AFA400', 'Yellows & Oranges', 'Citadel Shade', false, 'T', 1.01],
+          ['cs_nuln_oil', "Nuln Oil", 'Citadel', '#101010', 'Grays & Blacks', 'Citadel Shade', false, 'T', 1.36],
+          ['cs_nuln_oil_gloss', "Nuln Oil Gloss", 'Citadel', '#101010', 'Grays & Blacks', 'Citadel Shade', false, 'T', 1.36],
+          ['cs_poxwalker', "Poxwalker", 'Citadel', '#54989C', 'Teals & Greens', 'Citadel Shade', false, 'T', 1.05],
+          ['cs_reikland_fleshshade', "Reikland Fleshshade", 'Citadel', '#311908', 'Yellows & Oranges', 'Citadel Shade', false, 'T', 1.33],
+          ['cs_reikland_fleshshade_gl', "Reikland Fleshshade Gloss", 'Citadel', '#311908', 'Yellows & Oranges', 'Citadel Shade', false, 'T', 1.33],
+          ['cs_seraphim_sepia', "Seraphim Sepia", 'Citadel', '#2E1F08', 'Yellows & Oranges', 'Citadel Shade', false, 'T', 1.32],
+          ['cs_soulblight_grey', "Soulblight Grey", 'Citadel', '#A6A1A5', 'Grays & Blacks', 'Citadel Shade', false, 'T', 0.99],
+          ['cs_targor_rageshade', "Targor Rageshade", 'Citadel', '#614E66', 'Purples & Blues', 'Citadel Shade', false, 'T', 1.19],
+          ['cs_tyran_blue', "Tyran Blue", 'Citadel', '#0083CA', 'Purples & Blues', 'Citadel Shade', false, 'T', 1.12],
+          // --- Citadel · Citadel Dry ---
+          ['cd_astorath_red', "Astorath Red", 'Citadel', '#DD482B', 'Reds & Magentas', 'Citadel Dry', false, 'O', 1.64],
+          ['cd_changeling_pink', "Changeling Pink", 'Citadel', '#F4AFCD', 'Reds & Magentas', 'Citadel Dry', false, 'O', 1.23],
+          ['cd_chronus_blue', "Chronus Blue", 'Citadel', '#72A8D1', 'Purples & Blues', 'Citadel Dry', false, 'O', 1.38],
+          ['cd_dawnstone_dry', "Dawnstone Dry", 'Citadel', '#919C9F', 'Grays & Blacks', 'Citadel Dry', false, 'O', 1.41],
+          ['cd_eldar_flesh', "Eldar Flesh", 'Citadel', '#ECC083', 'Yellows & Oranges', 'Citadel Dry', false, 'O', 1.21],
+          ['cd_etherium_blue', "Etherium Blue", 'Citadel', '#A2BAD2', 'Purples & Blues', 'Citadel Dry', false, 'O', 1.28],
+          ['cd_golden_griffon', "Golden Griffon", 'Citadel', '#A99058', 'Earths & Browns', 'Citadel Dry', false, 'O', 1.44],
+          ['cd_golgfag_brown', "Golgfag Brown", 'Citadel', '#C2804F', 'Yellows & Oranges', 'Citadel Dry', false, 'O', 1.48],
+          ['cd_hellion_green', "Hellion Green", 'Citadel', '#84C3AA', 'Teals & Greens', 'Citadel Dry', false, 'O', 1.29],
+          ['cd_hexos_palesun', "Hexos Palesun", 'Citadel', '#FFF200', 'Yellows & Oranges', 'Citadel Dry', false, 'O', 1.07],
+          ['cd_hoeth_blue_dry', "Hoeth Blue Dry", 'Citadel', '#57A9D4', 'Purples & Blues', 'Citadel Dry', false, 'O', 1.4],
+          ['cd_imrik_blue', "Imrik Blue", 'Citadel', '#67AED0', 'Purples & Blues', 'Citadel Dry', false, 'O', 1.37],
+          ['cd_kindleflame', "Kindleflame", 'Citadel', '#F79E86', 'Reds & Magentas', 'Citadel Dry', false, 'O', 1.31],
+          ['cd_longbeard_grey', "Longbeard Grey", 'Citadel', '#CECEAF', 'Yellows & Oranges', 'Citadel Dry', false, 'O', 1.18],
+          ['cd_lucius_lilac', "Lucius Lilac", 'Citadel', '#B69FCC', 'Purples & Blues', 'Citadel Dry', false, 'O', 1.35],
+          ['cd_necron_compound', "Necron Compound", 'Citadel', '#828B8E', 'Grays & Blacks', 'Citadel Dry', false, 'O', 1.48],
+          ['cd_niblet_green', "Niblet Green", 'Citadel', '#7DC734', 'Teals & Greens', 'Citadel Dry', false, 'O', 1.32],
+          ['cd_nurgling_green_dry', "Nurgling Green Dry", 'Citadel', '#B8CC82', 'Teals & Greens', 'Citadel Dry', false, 'O', 1.22],
+          ['cd_praxeti_white', "Praxeti White", 'Citadel', '#FFFFFF', 'Whites', 'Citadel Dry', false, 'O', 0.95],
+          ['cd_ryza_rust', "Ryza Rust", 'Citadel', '#EC631A', 'Yellows & Oranges', 'Citadel Dry', false, 'O', 1.55],
+          ['cd_sigmarite', "Sigmarite", 'Citadel', '#CAAD76', 'Yellows & Oranges', 'Citadel Dry', false, 'O', 1.31],
+          ['cd_skink_blue', "Skink Blue", 'Citadel', '#58C1CD', 'Teals & Greens', 'Citadel Dry', false, 'O', 1.33],
+          ['cd_slaanesh_grey_dry', "Slaanesh Grey Dry", 'Citadel', '#DBD5E6', 'Whites', 'Citadel Dry', false, 'O', 1.13],
+          ['cd_stormfang', "Stormfang", 'Citadel', '#80A7C1', 'Purples & Blues', 'Citadel Dry', false, 'O', 1.38],
+          ['cd_sylvaneth_bark', "Sylvaneth Bark", 'Citadel', '#AC8262', 'Earths & Browns', 'Citadel Dry', false, 'O', 1.48],
+          ['cd_terminatus_stone', "Terminatus Stone", 'Citadel', '#BDB192', 'Earths & Browns', 'Citadel Dry', false, 'O', 1.3],
+          ['cd_thunderhawk_blue_dry', "Thunderhawk Blue Dry", 'Citadel', '#509BA9', 'Teals & Greens', 'Citadel Dry', false, 'O', 1.47],
+          ['cd_tyrant_skull', "Tyrant Skull", 'Citadel', '#CDC586', 'Yellows & Oranges', 'Citadel Dry', false, 'O', 1.22],
+          ['cd_underhive_ash', "Underhive Ash", 'Citadel', '#C0BD81', 'Yellows & Oranges', 'Citadel Dry', false, 'O', 1.26],
+          ['cd_verminlord_hide', "Verminlord Hide", 'Citadel', '#A16954', 'Earths & Browns', 'Citadel Dry', false, 'O', 1.58],
+          ['cd_wrack_white', "Wrack White", 'Citadel', '#FCFBFA', 'Whites', 'Citadel Dry', false, 'O', 0.97],
+          // --- Citadel · Citadel Technical ---
+          ['ct_agrellan_earth', "Agrellan Earth", 'Citadel', '#9A816B', 'Earths & Browns', 'Citadel Technical', false, 'O', 1.5],
+          ['ct_blood_for_the_blood_go', "Blood for the Blood God", 'Citadel', '#67080B', 'Reds & Magentas', 'Citadel Technical', false, 'T', 1.33],
+          ['ct_martian_ironearth', "Martian Ironearth", 'Citadel', '#C15A4B', 'Reds & Magentas', 'Citadel Technical', false, 'O', 1.6],
+          ['ct_nihilakh_oxide', "Nihilakh Oxide", 'Citadel', '#6CB79E', 'Teals & Greens', 'Citadel Technical', false, 'T', 0.98],
+          ['ct_nurgle_s_rot', "Nurgle's Rot", 'Citadel', '#9B8F22', 'Yellows & Oranges', 'Citadel Technical', false, 'T', 1.05],
+          ['ct_soulstone_blue', "Soulstone Blue", 'Citadel', '#004EFA', 'Purples & Blues', 'Citadel Technical', false, 'T', 1.21],
+          ['ct_spiritstone_red', "Spiritstone Red", 'Citadel', '#FF4B24', 'Reds & Magentas', 'Citadel Technical', false, 'T', 1.12],
+          ['ct_typhus_corrosion', "Typhus Corrosion", 'Citadel', '#463D2B', 'Earths & Browns', 'Citadel Technical', false, 'O', 1.82],
+          ['ct_waystone_green', "Waystone Green", 'Citadel', '#00C000', 'Teals & Greens', 'Citadel Technical', false, 'T', 1.05],
+          ['ct_armageddon_dust', "Armageddon Dust", 'Citadel', '#D3A907', 'Yellows & Oranges', 'Citadel Technical', false, 'O', 1.35],
+          ['ct_astrogranite', "Astrogranite", 'Citadel', '#757679', 'Grays & Blacks', 'Citadel Technical', false, 'O', 1.57],
+          ['ct_lustrian_undergrowth', "Lustrian Undergrowth", 'Citadel', '#415A09', 'Teals & Greens', 'Citadel Technical', false, 'O', 1.74],
+          ['ct_stirland_mud', "Stirland Mud", 'Citadel', '#492B00', 'Yellows & Oranges', 'Citadel Technical', false, 'O', 1.89],
+          // --- Vallejo · Game Air ---
+          ['vga_abyssal_turquoise', "Abyssal Turquoise", 'Vallejo', '#1B3E54', 'Purples & Blues', 'Game Air', false, 'O', 1.85],
+          ['vga_alien_purple', "Alien Purple", 'Vallejo', '#7161A8', 'Purples & Blues', 'Game Air', false, 'O', 1.62],
+          ['vga_angel_green', "Angel Green", 'Vallejo', '#324D2C', 'Teals & Greens', 'Game Air', false, 'O', 1.79],
+          ['vga_athena_skin', "Athena Skin", 'Vallejo', '#C85B54', 'Reds & Magentas', 'Game Air', false, 'O', 1.59],
+          ['vga_barbarian_skin', "Barbarian Skin", 'Vallejo', '#926641', 'Earths & Browns', 'Game Air', false, 'O', 1.61],
+          ['vga_beasty_brown', "Beasty Brown", 'Vallejo', '#7C5222', 'Yellows & Oranges', 'Game Air', false, 'O', 1.71],
+          ['vga_bile_green', "Bile Green", 'Vallejo', '#D5D900', 'Yellows & Oranges', 'Game Air', false, 'O', 1.2],
+          ['vga_black', "Black", 'Vallejo', '#000000', 'Grays & Blacks', 'Game Air', false, 'O', 2.1],
+          ['vga_bloody_red', "Bloody Red", 'Vallejo', '#D41C1C', 'Reds & Magentas', 'Game Air', false, 'O', 1.8],
+          ['vga_bone_white', "Bone White", 'Vallejo', '#BEA374', 'Earths & Browns', 'Game Air', false, 'O', 1.35],
+          ['vga_bronze_brown', "Bronze Brown", 'Vallejo', '#B16921', 'Yellows & Oranges', 'Game Air', false, 'O', 1.58],
+          ['vga_camouflage_green', "Camouflage Green", 'Vallejo', '#8B7732', 'Earths & Browns', 'Game Air', false, 'O', 1.57],
+          ['vga_charred_brown', "Charred Brown", 'Vallejo', '#422A26', 'Earths & Browns', 'Game Air', false, 'O', 1.89],
+          ['vga_dark_green', "Dark Green", 'Vallejo', '#1F3727', 'Teals & Greens', 'Game Air', false, 'O', 1.88],
+          ['vga_dead_flesh', "Dead Flesh", 'Vallejo', '#C3AA4D', 'Yellows & Oranges', 'Game Air', false, 'O', 1.34],
+          ['vga_dead_white', "Dead White", 'Vallejo', '#FFFFFF', 'Whites', 'Game Air', false, 'O', 0.95],
+          ['vga_desert_yellow', "Desert Yellow", 'Vallejo', '#996732', 'Earths & Browns', 'Game Air', false, 'O', 1.6],
+          ['vga_earth', "Earth", 'Vallejo', '#775730', 'Earths & Browns', 'Game Air', false, 'O', 1.69],
+          ['vga_electric_blue', "Electric Blue", 'Vallejo', '#4399B2', 'Purples & Blues', 'Game Air', false, 'O', 1.48],
+          ['vga_elf_skin_tone', "Elf Skin Tone", 'Vallejo', '#CA8854', 'Yellows & Oranges', 'Game Air', false, 'O', 1.44],
+          ['vga_ghost_green', "Ghost Green", 'Vallejo', '#83C192', 'Teals & Greens', 'Game Air', false, 'O', 1.3],
+          ['vga_gold_yellow', "Gold Yellow", 'Vallejo', '#D67419', 'Yellows & Oranges', 'Game Air', false, 'O', 1.51],
+          ['vga_grunge_brown', "Grunge Brown", 'Vallejo', '#864326', 'Earths & Browns', 'Game Air', false, 'O', 1.74],
+          ['vga_imperial_blue', "Imperial Blue", 'Vallejo', '#262A47', 'Purples & Blues', 'Game Air', false, 'O', 1.9],
+          ['vga_jade_green', "Jade Green", 'Vallejo', '#007155', 'Teals & Greens', 'Game Air', false, 'O', 1.71],
+          ['vga_leather_brown', "Leather Brown", 'Vallejo', '#8D5E2A', 'Earths & Browns', 'Game Air', false, 'O', 1.65],
+          ['vga_lustful_purple', "Lustful Purple", 'Vallejo', '#B78BBC', 'Purples & Blues', 'Game Air', false, 'O', 1.41],
+          ['vga_magic_blue', "Magic Blue", 'Vallejo', '#0069AA', 'Purples & Blues', 'Game Air', false, 'O', 1.71],
+          ['vga_midnight_purple', "Midnight Purple", 'Vallejo', '#2D1E33', 'Purples & Blues', 'Game Air', false, 'O', 1.94],
+          ['vga_moon_yellow', "Moon Yellow", 'Vallejo', '#EEB800', 'Yellows & Oranges', 'Game Air', false, 'O', 1.28],
+          ['vga_neutral_grey', "Neutral Grey", 'Vallejo', '#6F6D61', 'Earths & Browns', 'Game Air', false, 'O', 1.61],
+          ['vga_night_blue', "Night Blue", 'Vallejo', '#202430', 'Purples & Blues', 'Game Air', false, 'O', 1.94],
+          ['vga_nocturnal_red', "Nocturnal Red", 'Vallejo', '#551C22', 'Reds & Magentas', 'Game Air', false, 'O', 1.92],
+          ['vga_orange_fire', "Orange Fire", 'Vallejo', '#EB5B1E', 'Reds & Magentas', 'Game Air', false, 'O', 1.57],
+          ['vga_pale_flesh', "Pale Flesh", 'Vallejo', '#CBA37F', 'Yellows & Oranges', 'Game Air', false, 'O', 1.34],
+          ['vga_parasite_brown', "Parasite Brown", 'Vallejo', '#A35C1E', 'Yellows & Oranges', 'Game Air', false, 'O', 1.64],
+          ['vga_rosy_flesh', "Rosy Flesh", 'Vallejo', '#E58A6B', 'Reds & Magentas', 'Game Air', false, 'O', 1.4],
+          ['vga_royal_purple', "Royal Purple", 'Vallejo', '#302337', 'Purples & Blues', 'Game Air', false, 'O', 1.92],
+          ['vga_scarlet_red', "Scarlet Red", 'Vallejo', '#761E1D', 'Reds & Magentas', 'Game Air', false, 'O', 1.88],
+          ['vga_scorpy_green', "Scorpy Green", 'Vallejo', '#4F8436', 'Teals & Greens', 'Game Air', false, 'O', 1.58],
+          ['vga_scurvy_green', "Scurvy Green", 'Vallejo', '#1F4D43', 'Teals & Greens', 'Game Air', false, 'O', 1.8],
+          ['vga_sombre_grey', "Sombre Grey", 'Vallejo', '#535D69', 'Purples & Blues', 'Game Air', false, 'O', 1.69],
+          ['vga_squid_pink', "Squid Pink", 'Vallejo', '#C778A5', 'Reds & Magentas', 'Game Air', false, 'O', 1.47],
+          ['vga_stonewall_grey', "Stonewall Grey", 'Vallejo', '#9C9384', 'Earths & Browns', 'Game Air', false, 'O', 1.43],
+          ['vga_sun_yellow', "Sun Yellow", 'Vallejo', '#F6A300', 'Yellows & Oranges', 'Game Air', false, 'O', 1.34],
+          ['vga_sunrise_blue', "Sunrise Blue", 'Vallejo', '#73C9EC', 'Purples & Blues', 'Game Air', false, 'O', 1.26],
+          ['vga_toxic_yellow', "Toxic Yellow", 'Vallejo', '#E8D457', 'Yellows & Oranges', 'Game Air', false, 'O', 1.17],
+          ['vga_turquoise', "Turquoise", 'Vallejo', '#016160', 'Teals & Greens', 'Game Air', false, 'O', 1.75],
+          ['vga_ultramarine_blue', "Ultramarine Blue", 'Vallejo', '#383967', 'Purples & Blues', 'Game Air', false, 'O', 1.83],
+          ['vga_warlord_purple', "Warlord Purple", 'Vallejo', '#841E4D', 'Reds & Magentas', 'Game Air', false, 'O', 1.85],
+          ['vga_wolf_grey', "Wolf Grey", 'Vallejo', '#C3D1D1', 'Whites', 'Game Air', false, 'O', 1.17],
+          // --- Vallejo · Xpress Color ---
+          ['vx_armor_green', "Armor Green", 'Vallejo', '#1E462B', 'Teals & Greens', 'Xpress Color', false, 'T', 1.25],
+          ['vx_bag_of_bones', "Bag of Bones", 'Vallejo', '#C1A16E', 'Earths & Browns', 'Xpress Color', false, 'T', 0.98],
+          ['vx_battledress_brown', "Battledress Brown", 'Vallejo', '#5D4C32', 'Earths & Browns', 'Xpress Color', false, 'T', 1.2],
+          ['vx_black_lotus', "Black Lotus", 'Vallejo', '#302627', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.3],
+          ['vx_camouflage_green', "Camouflage Green", 'Vallejo', '#605D32', 'Yellows & Oranges', 'Xpress Color', false, 'T', 1.17],
+          ['vx_cardinal_purple', "Cardinal Purple", 'Vallejo', '#C81928', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.24],
+          ['vx_caribbean_turquoise', "Caribbean Turquoise", 'Vallejo', '#005961', 'Teals & Greens', 'Xpress Color', false, 'T', 1.22],
+          ['vx_chameleon_orange', "Chameleon Orange", 'Vallejo', '#CE652E', 'Yellows & Oranges', 'Xpress Color', false, 'T', 1.1],
+          ['vx_commando_green', "Commando Green", 'Vallejo', '#3E4F3C', 'Teals & Greens', 'Xpress Color', false, 'T', 1.21],
+          ['vx_copper_brown', "Copper Brown", 'Vallejo', '#532C25', 'Earths & Browns', 'Xpress Color', false, 'T', 1.27],
+          ['vx_deep_purple', "Deep Purple", 'Vallejo', '#6F2B42', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.25],
+          ['vx_demonic_skin', "Demonic Skin", 'Vallejo', '#965C58', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.13],
+          ['vx_desert_ochre', "Desert Ochre", 'Vallejo', '#9D6729', 'Yellows & Oranges', 'Xpress Color', false, 'T', 1.12],
+          ['vx_dwarf_skin', "Dwarf Skin", 'Vallejo', '#833E2F', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.21],
+          ['vx_fairy_skin', "Fairy Skin", 'Vallejo', '#CA8774', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.02],
+          ['vx_fluid_pink', "Fluid Pink", 'Vallejo', '#C06793', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.08],
+          ['vx_forest_green', "Forest Green", 'Vallejo', '#11662D', 'Teals & Greens', 'Xpress Color', false, 'T', 1.2],
+          ['vx_gloomy_violet', "Gloomy Violet", 'Vallejo', '#402F59', 'Purples & Blues', 'Xpress Color', false, 'T', 1.26],
+          ['vx_greasy_black', "Greasy Black", 'Vallejo', '#413736', 'Earths & Browns', 'Xpress Color', false, 'T', 1.25],
+          ['vx_iceberg_grey', "Iceberg Grey", 'Vallejo', '#42576C', 'Purples & Blues', 'Xpress Color', false, 'T', 1.19],
+          ['vx_imperial_yellow', "Imperial Yellow", 'Vallejo', '#F59F2E', 'Yellows & Oranges', 'Xpress Color', false, 'T', 0.97],
+          ['vx_khaki_drill', "Khaki Drill", 'Vallejo', '#C7945B', 'Yellows & Oranges', 'Xpress Color', false, 'T', 1.01],
+          ['vx_landser_grey', "Landser Grey", 'Vallejo', '#524F48', 'Earths & Browns', 'Xpress Color', false, 'T', 1.2],
+          ['vx_lizard_green', "Lizard Green", 'Vallejo', '#223A2C', 'Teals & Greens', 'Xpress Color', false, 'T', 1.27],
+          ['vx_mahogany', "Mahogany", 'Vallejo', '#5A3930', 'Earths & Browns', 'Xpress Color', false, 'T', 1.24],
+          ['vx_martian_orange', "Martian Orange", 'Vallejo', '#CD4619', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.16],
+          ['vx_military_yellow', "Military Yellow", 'Vallejo', '#805E30', 'Earths & Browns', 'Xpress Color', false, 'T', 1.15],
+          ['vx_muddy_ground', "Muddy Ground", 'Vallejo', '#452E28', 'Earths & Browns', 'Xpress Color', false, 'T', 1.27],
+          ['vx_mummy_white', "Mummy White", 'Vallejo', '#CFB496', 'Yellows & Oranges', 'Xpress Color', false, 'T', 0.93],
+          ['vx_mystic_blue', "Mystic Blue", 'Vallejo', '#004A87', 'Purples & Blues', 'Xpress Color', false, 'T', 1.24],
+          ['vx_nuclear_yellow', "Nuclear Yellow", 'Vallejo', '#DD9213', 'Yellows & Oranges', 'Xpress Color', false, 'T', 1.01],
+          ['vx_omega_blue', "Omega Blue", 'Vallejo', '#3A365B', 'Purples & Blues', 'Xpress Color', false, 'T', 1.25],
+          ['vx_orc_skin', "Orc Skin", 'Vallejo', '#5E752D', 'Teals & Greens', 'Xpress Color', false, 'T', 1.13],
+          ['vx_plague_green', "Plague Green", 'Vallejo', '#4C4D2E', 'Yellows & Oranges', 'Xpress Color', false, 'T', 1.21],
+          ['vx_plasma_red', "Plasma Red", 'Vallejo', '#A52822', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.23],
+          ['vx_rotten_flesh', "Rotten Flesh", 'Vallejo', '#89763B', 'Earths & Browns', 'Xpress Color', false, 'T', 1.1],
+          ['vx_snake_green', "Snake Green", 'Vallejo', '#015A46', 'Teals & Greens', 'Xpress Color', false, 'T', 1.22],
+          ['vx_space_grey', "Space Grey", 'Vallejo', '#2D5A5D', 'Teals & Greens', 'Xpress Color', false, 'T', 1.19],
+          ['vx_starship_steel', "Starship Steel", 'Vallejo', '#517375', 'Teals & Greens', 'Xpress Color', false, 'T', 1.12],
+          ['vx_storm_blue', "Storm Blue", 'Vallejo', '#303A7F', 'Purples & Blues', 'Xpress Color', false, 'T', 1.24],
+          ['vx_tanned_skin', "Tanned Skin", 'Vallejo', '#81452D', 'Earths & Browns', 'Xpress Color', false, 'T', 1.2],
+          ['vx_templar_white', "Templar White", 'Vallejo', '#CCCECD', 'Whites', 'Xpress Color', false, 'T', 0.88],
+          ['vx_troll_green', "Troll Green", 'Vallejo', '#015E32', 'Teals & Greens', 'Xpress Color', false, 'T', 1.22],
+          ['vx_twilight_rose', "Twilight Rose", 'Vallejo', '#774755', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.19],
+          ['vx_vampiric_purple', "Vampiric Purple", 'Vallejo', '#492857', 'Purples & Blues', 'Xpress Color', false, 'T', 1.27],
+          ['vx_velvet_red', "Velvet Red", 'Vallejo', '#81282E', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.25],
+          ['vx_wagram_blue', "Wagram Blue", 'Vallejo', '#014461', 'Purples & Blues', 'Xpress Color', false, 'T', 1.26],
+          ['vx_wasteland_brown', "Wasteland Brown", 'Vallejo', '#684527', 'Earths & Browns', 'Xpress Color', false, 'T', 1.21],
+          ['vx_wicked_purple', "Wicked Purple", 'Vallejo', '#756566', 'Reds & Magentas', 'Xpress Color', false, 'T', 1.13],
+          ['vx_willow_bark', "Willow Bark", 'Vallejo', '#392B27', 'Earths & Browns', 'Xpress Color', false, 'T', 1.28],
+          ['vx_zombie_flesh', "Zombie Flesh", 'Vallejo', '#856B5A', 'Earths & Browns', 'Xpress Color', false, 'T', 1.12],
+          // --- Vallejo · Metal Color ---
+          ['vm_aluminium', "Aluminium", 'Vallejo', '#AEAEAE', 'Grays & Blacks', 'Metal Color', false, 'O', 1.32],
+          ['vm_burnt_iron', "Burnt Iron", 'Vallejo', '#7D7D7B', 'Grays & Blacks', 'Metal Color', false, 'O', 1.54],
+          ['vm_chrome', "Chrome", 'Vallejo', '#AFAFAF', 'Grays & Blacks', 'Metal Color', false, 'O', 1.31],
+          ['vm_copper', "Copper", 'Vallejo', '#9C8F87', 'Earths & Browns', 'Metal Color', false, 'O', 1.45],
+          ['vm_dark_aluminium', "Dark Aluminium", 'Vallejo', '#949496', 'Grays & Blacks', 'Metal Color', false, 'O', 1.43],
+          ['vm_dull_aluminium', "Dull Aluminium", 'Vallejo', '#BBBBBB', 'Grays & Blacks', 'Metal Color', false, 'O', 1.26],
+          ['vm_duraluminium', "Duraluminium", 'Vallejo', '#A4A4A4', 'Grays & Blacks', 'Metal Color', false, 'O', 1.36],
+          ['vm_exhaust_manifold', "Exhaust Manifold", 'Vallejo', '#7D7D7B', 'Grays & Blacks', 'Metal Color', false, 'O', 1.54],
+          ['vm_gold', "Gold", 'Vallejo', '#AAA184', 'Earths & Browns', 'Metal Color', false, 'O', 1.37],
+          ['vm_gunmetal_grey', "Gunmetal Grey", 'Vallejo', '#737373', 'Grays & Blacks', 'Metal Color', false, 'O', 1.58],
+          ['vm_jet_exhaust', "Jet Exhaust", 'Vallejo', '#797979', 'Grays & Blacks', 'Metal Color', false, 'O', 1.55],
+          ['vm_magnesium', "Magnesium", 'Vallejo', '#858585', 'Grays & Blacks', 'Metal Color', false, 'O', 1.5],
+          ['vm_pale_burnt_metal', "Pale Burnt Metal", 'Vallejo', '#A9A9A9', 'Grays & Blacks', 'Metal Color', false, 'O', 1.34],
+          ['vm_semi_matt_aluminium', "Semi Matt Aluminium", 'Vallejo', '#C0C1C3', 'Grays & Blacks', 'Metal Color', false, 'O', 1.23],
+          ['vm_silver', "Silver", 'Vallejo', '#A0A0A0', 'Grays & Blacks', 'Metal Color', false, 'O', 1.38],
+          ['vm_steel', "Steel", 'Vallejo', '#757573', 'Grays & Blacks', 'Metal Color', false, 'O', 1.57],
+          ['vm_white_aluminium', "White Aluminium", 'Vallejo', '#BAB9BE', 'Grays & Blacks', 'Metal Color', false, 'O', 1.26],
+          // --- Vallejo · Vallejo Wash ---
+          ['vw_black_76_518', "Black (76.518)", 'Vallejo', '#323031', 'Grays & Blacks', 'Vallejo Wash', false, 'T', 1.28],
+          ['vw_black_wash_73_301', "Black Wash (73.301)", 'Vallejo', '#0E0D0E', 'Grays & Blacks', 'Vallejo Wash', false, 'T', 1.37],
+          ['vw_black_wash_73_201', "Black Wash (73.201)", 'Vallejo', '#343235', 'Grays & Blacks', 'Vallejo Wash', false, 'T', 1.27],
+          ['vw_blue_grey', "Blue Grey", 'Vallejo', '#91A2A9', 'Purples & Blues', 'Vallejo Wash', false, 'T', 0.99],
+          ['vw_blue_wash', "Blue Wash", 'Vallejo', '#1A5B9B', 'Purples & Blues', 'Vallejo Wash', false, 'T', 1.19],
+          ['vw_brown', "Brown", 'Vallejo', '#7B5F47', 'Earths & Browns', 'Vallejo Wash', false, 'T', 1.15],
+          ['vw_dark_brown', "Dark Brown", 'Vallejo', '#6D504A', 'Reds & Magentas', 'Vallejo Wash', false, 'T', 1.18],
+          ['vw_dark_green', "Dark Green", 'Vallejo', '#74712A', 'Yellows & Oranges', 'Vallejo Wash', false, 'T', 1.12],
+          ['vw_dark_grey', "Dark Grey", 'Vallejo', '#52514F', 'Grays & Blacks', 'Vallejo Wash', false, 'T', 1.19],
+          ['vw_dark_khaki_green', "Dark Khaki Green", 'Vallejo', '#8C724F', 'Earths & Browns', 'Vallejo Wash', false, 'T', 1.1],
+          ['vw_dark_rust', "Dark Rust", 'Vallejo', '#B65A45', 'Reds & Magentas', 'Vallejo Wash', false, 'T', 1.12],
+          ['vw_dark_yellow', "Dark Yellow", 'Vallejo', '#CBB126', 'Yellows & Oranges', 'Vallejo Wash', false, 'T', 0.96],
+          ['vw_desert_dust', "Desert Dust", 'Vallejo', '#E3CDA4', 'Yellows & Oranges', 'Vallejo Wash', false, 'T', 0.87],
+          ['vw_european_dust', "European Dust", 'Vallejo', '#8C6B4A', 'Earths & Browns', 'Vallejo Wash', false, 'T', 1.12],
+          ['vw_flesh_wash', "Flesh Wash", 'Vallejo', '#B67C78', 'Reds & Magentas', 'Vallejo Wash', false, 'T', 1.05],
+          ['vw_green_wash', "Green Wash", 'Vallejo', '#72B25B', 'Teals & Greens', 'Vallejo Wash', false, 'T', 1.0],
+          ['vw_light_grey', "Light Grey", 'Vallejo', '#C3C3C1', 'Grays & Blacks', 'Vallejo Wash', false, 'T', 0.9],
+          ['vw_light_rust', "Light Rust", 'Vallejo', '#C97932', 'Yellows & Oranges', 'Vallejo Wash', false, 'T', 1.06],
+          ['vw_off_grey', "Off-Grey", 'Vallejo', '#656563', 'Grays & Blacks', 'Vallejo Wash', false, 'T', 1.14],
+          ['vw_oiled_earth', "Oiled Earth", 'Vallejo', '#665C53', 'Earths & Browns', 'Vallejo Wash', false, 'T', 1.16],
+          ['vw_olive_green', "Olive Green", 'Vallejo', '#455845', 'Teals & Greens', 'Vallejo Wash', false, 'T', 1.19],
+          ['vw_pale_grey_wash', "Pale Grey Wash", 'Vallejo', '#CACAD2', 'Whites', 'Vallejo Wash', false, 'T', 0.88],
+          ['vw_red_wash', "Red Wash", 'Vallejo', '#D55E86', 'Reds & Magentas', 'Vallejo Wash', false, 'T', 1.09],
+          ['vw_rust', "Rust", 'Vallejo', '#D07D5B', 'Reds & Magentas', 'Vallejo Wash', false, 'T', 1.04],
+          ['vw_sepia_wash_73_200', "Sepia Wash (73.200)", 'Vallejo', '#8B622C', 'Earths & Browns', 'Vallejo Wash', false, 'T', 1.14],
+          ['vw_sepia_wash_73_300', "Sepia Wash (73.300)", 'Vallejo', '#744300', 'Yellows & Oranges', 'Vallejo Wash', false, 'T', 1.21],
+          ['vw_umber_wash', "Umber Wash", 'Vallejo', '#766053', 'Earths & Browns', 'Vallejo Wash', false, 'T', 1.15],
+          ['vw_white', "White", 'Vallejo', '#FFFFFF', 'Whites', 'Vallejo Wash', false, 'T', 0.75],
+          // --- Army Painter · Warpaints Fanatic ---
+          ['apf_abyssal_blue', "Abyssal Blue", 'Army Painter', '#00506C', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.81],
+          ['apf_aegis_aqua', "Aegis Aqua", 'Army Painter', '#32B3D5', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.41],
+          ['apf_afterglow', "Afterglow", 'Army Painter', '#E4EA8D', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.08],
+          ['apf_agate_skin', "Agate Skin", 'Army Painter', '#D7877B', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.42],
+          ['apf_alpha_blue', "Alpha Blue", 'Army Painter', '#667DC0', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.54],
+          ['apf_amulet_aqua', "Amulet Aqua", 'Army Painter', '#68C5B6', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.31],
+          ['apf_ancient_stone', "Ancient Stone", 'Army Painter', '#D0C3A3', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.22],
+          ['apf_aqua_alchemy', "Aqua Alchemy", 'Army Painter', '#24BBA6', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.41],
+          ['apf_aquamarine', "Aquamarine", 'Army Painter', '#56C4CD', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.32],
+          ['apf_arctic_gem', "Arctic Gem", 'Army Painter', '#1995D4', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.53],
+          ['apf_augur_blue', "Augur Blue", 'Army Painter', '#ACBCE2', 'Whites', 'Warpaints Fanatic', false, 'O', 1.26],
+          ['apf_autumn_sage', "Autumn Sage", 'Army Painter', '#75AD98', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.38],
+          ['apf_baron_blue', "Baron Blue", 'Army Painter', '#7C95CC', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.43],
+          ['apf_basilisk_red', "Basilisk Red", 'Army Painter', '#6C2539', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.86],
+          ['apf_blood_chalice', "Blood Chalice", 'Army Painter', '#DB4B50', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.62],
+          ['apf_bootstrap_brown', "Bootstrap Brown", 'Army Painter', '#5D4D4D', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.74],
+          ['apf_brigadine_brown', "Brigadine Brown", 'Army Painter', '#443A40', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.83],
+          ['apf_bright_gold', "Bright Gold", 'Army Painter', '#987B1A', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.55],
+          ['apf_bright_sapphire', "Bright Sapphire", 'Army Painter', '#84CEF0', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.23],
+          ['apf_buffed_hide', "Buffed Hide", 'Army Painter', '#B3756A', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.52],
+          ['apf_burning_ore', "Burning Ore", 'Army Painter', '#F2653E', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.52],
+          ['apf_burnt_turf', "Burnt Turf", 'Army Painter', '#BE9859', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.4],
+          ['apf_carnelian_skin', "Carnelian Skin", 'Army Painter', '#5D3E46', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.79],
+          ['apf_cobalt_metal', "Cobalt Metal", 'Army Painter', '#2E4249', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.82],
+          ['apf_command_khaki', "Command Khaki", 'Army Painter', '#B49488', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.41],
+          ['apf_cultist_purple', "Cultist Purple", 'Army Painter', '#6962AB', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.63],
+          ['apf_dark_emerald', "Dark Emerald", 'Army Painter', '#3B4A25', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.79],
+          ['apf_death_metal', "Death Metal", 'Army Painter', '#2B2B2B', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.91],
+          ['apf_deep_azure', "Deep Azure", 'Army Painter', '#006B79', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.72],
+          ['apf_deep_ocean_blue', "Deep Ocean Blue", 'Army Painter', '#1B3044', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.9],
+          ['apf_demigod_flames', "Demigod Flames", 'Army Painter', '#D17B41', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.48],
+          ['apf_desert_yellow', "Desert Yellow", 'Army Painter', '#856D45', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.6],
+          ['apf_diviner_light', "Diviner Light", 'Army Painter', '#D59FC5', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.32],
+          ['apf_doomfire_drab', "Doomfire Drab", 'Army Painter', '#F9D9E6', 'Whites', 'Warpaints Fanatic', false, 'O', 1.09],
+          ['apf_dorado_skin', "Dorado Skin", 'Army Painter', '#EEC79E', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.18],
+          ['apf_dusty_skull', "Dusty Skull", 'Army Painter', '#8B7C68', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.53],
+          ['apf_elder_flower', "Elder Flower", 'Army Painter', '#A8577B', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.62],
+          ['apf_electric_lime', "Electric Lime", 'Army Painter', '#BDD532', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.22],
+          ['apf_emerald_forest', "Emerald Forest", 'Army Painter', '#5BBB4D', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.38],
+          ['apf_enchanted_pink', "Enchanted Pink", 'Army Painter', '#B66CAE', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.52],
+          ['apf_evergreen_fog', "Evergreen Fog", 'Army Painter', '#396360', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.69],
+          ['apf_evil_chrome', "Evil Chrome", 'Army Painter', '#5B3B2F', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.81],
+          ['apf_ferocious_green', "Ferocious Green", 'Army Painter', '#75C377', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.32],
+          ['apf_figgy_pink', "Figgy Pink", 'Army Painter', '#E3AFC9', 'Whites', 'Warpaints Fanatic', false, 'O', 1.25],
+          ['apf_flickering_flame', "Flickering Flame", 'Army Painter', '#F58B3D', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.4],
+          ['apf_forbidden_fruit', "Forbidden Fruit", 'Army Painter', '#CD88A9', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.41],
+          ['apf_forest_faun', "Forest Faun", 'Army Painter', '#A1C7AF', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.25],
+          ['apf_frost_blue', "Frost Blue", 'Army Painter', '#9ABEDE', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.27],
+          ['apf_glittering_green', "Glittering Green", 'Army Painter', '#2E794A', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.64],
+          ['apf_glowing_inferno', "Glowing Inferno", 'Army Painter', '#F79D42', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.34],
+          ['apf_gothic_blue', "Gothic Blue", 'Army Painter', '#2E3E79', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.82],
+          ['apf_great_hall_grey', "Great Hall Grey", 'Army Painter', '#BBB4A6', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.29],
+          ['apf_greedy_gold', "Greedy Gold", 'Army Painter', '#745218', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.72],
+          ['apf_grey_castle', "Grey Castle", 'Army Painter', '#929286', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.45],
+          ['apf_grotesque_green', "Grotesque Green", 'Army Painter', '#B3C29D', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.25],
+          ['apf_guardian_green', "Guardian Green", 'Army Painter', '#226248', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.73],
+          ['apf_gun_metal', "Gun Metal", 'Army Painter', '#4F5053', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.74],
+          ['apf_hexed_violet', "Hexed Violet", 'Army Painter', '#8D81BE', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.49],
+          ['apf_impish_rouge', "Impish Rouge", 'Army Painter', '#D957A0', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.56],
+          ['apf_inner_light', "Inner Light", 'Army Painter', '#FDCB5F', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.17],
+          ['apf_jasper_skin', "Jasper Skin", 'Army Painter', '#BA7372', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.51],
+          ['apf_kraken_lavender', "Kraken Lavender", 'Army Painter', '#D5CAE5', 'Whites', 'Warpaints Fanatic', false, 'O', 1.17],
+          ['apf_legendary_red', "Legendary Red", 'Army Painter', '#EF4B3E', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.61],
+          ['apf_leopard_stone_skin', "Leopard Stone Skin", 'Army Painter', '#E7B4B1', 'Whites', 'Warpaints Fanatic', false, 'O', 1.24],
+          ['apf_marine_mist', "Marine Mist", 'Army Painter', '#94D6D7', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.2],
+          ['apf_medieval_forest', "Medieval Forest", 'Army Painter', '#437C6D', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.6],
+          ['apf_mithril', "Mithril", 'Army Painter', '#9E9FA3', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.38],
+          ['apf_mocca_skin', "Mocca Skin", 'Army Painter', '#81655A', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.62],
+          ['apf_moldy_wine', "Moldy Wine", 'Army Painter', '#7D3451', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.79],
+          ['apf_molten_lava', "Molten Lava", 'Army Painter', '#F05A3E', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.56],
+          ['apf_moonstone_skin', "Moonstone Skin", 'Army Painter', '#C57B74', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.48],
+          ['apf_mossy_green', "Mossy Green", 'Army Painter', '#B1DCC0', 'Whites', 'Warpaints Fanatic', false, 'O', 1.16],
+          ['apf_mulled_berry', "Mulled Berry", 'Army Painter', '#623348', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.82],
+          ['apf_neptune_glow', "Neptune Glow", 'Army Painter', '#75CED4', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.25],
+          ['apf_night_sky', "Night Sky", 'Army Painter', '#304358', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.81],
+          ['apf_obsidian_skin', "Obsidian Skin", 'Army Painter', '#4A4046', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.8],
+          ['apf_onyx_skin', "Onyx Skin", 'Army Painter', '#664A4D', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.74],
+          ['apf_opal_skin', "Opal Skin", 'Army Painter', '#FFD2C8', 'Whites', 'Warpaints Fanatic', false, 'O', 1.11],
+          ['apf_paratrooper_tan', "Paratrooper Tan", 'Army Painter', '#9A776C', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.53],
+          ['apf_patagon_pine', "Patagon Pine", 'Army Painter', '#63917F', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.5],
+          ['apf_pearl_skin', "Pearl Skin", 'Army Painter', '#FFE3D8', 'Whites', 'Warpaints Fanatic', false, 'O', 1.05],
+          ['apf_phalanx_blue', "Phalanx Blue", 'Army Painter', '#048BAE', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.59],
+          ['apf_pharaoh_guard', "Pharaoh Guard", 'Army Painter', '#0C7C61', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.66],
+          ['apf_pink_potion', "Pink Potion", 'Army Painter', '#F4B9D4', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.2],
+          ['apf_plate_mail_metal', "Plate Mail Metal", 'Army Painter', '#686A6E', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.62],
+          ['apf_prairie_ochre', "Prairie Ochre", 'Army Painter', '#696242', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.66],
+          ['apf_pure_red', "Pure Red", 'Army Painter', '#CD151C', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.83],
+          ['apf_quartz_skin', "Quartz Skin", 'Army Painter', '#F0D0B4', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.14],
+          ['apf_raging_rose', "Raging Rose", 'Army Painter', '#E96663', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.52],
+          ['apf_raging_rouge', "Raging Rouge", 'Army Painter', '#F68F82', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.36],
+          ['apf_rainforest', "Rainforest", 'Army Painter', '#8BC63E', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.31],
+          ['apf_red_copper', "Red Copper", 'Army Painter', '#4D2C30', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.87],
+          ['apf_regal_blue', "Regal Blue", 'Army Painter', '#004F88', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.8],
+          ['apf_rough_iron', "Rough Iron", 'Army Painter', '#352D25', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.89],
+          ['apf_royal_blue', "Royal Blue", 'Army Painter', '#0162AF', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.73],
+          ['apf_ruby_skin', "Ruby Skin", 'Army Painter', '#FBB99D', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.21],
+          ['apf_ruddy_umber', "Ruddy Umber", 'Army Painter', '#985951', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.64],
+          ['apf_runic_cobalt', "Runic Cobalt", 'Army Painter', '#7496B4', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.45],
+          ['apf_sacred_scarlet', "Sacred Scarlet", 'Army Painter', '#F1634C', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.52],
+          ['apf_scarab_green', "Scarab Green", 'Army Painter', '#193C44', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.86],
+          ['apf_shieldwall_blue', "Shieldwall Blue", 'Army Painter', '#08A1CC', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.51],
+          ['apf_shining_silver', "Shining Silver", 'Army Painter', '#86888C', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.49],
+          ['apf_skeleton_bone', "Skeleton Bone", 'Army Painter', '#C2B293', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.29],
+          ['apf_space_dust', "Space Dust", 'Army Painter', '#FFE388', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.08],
+          ['apf_spellbound_fuchsia', "Spellbound Fuchsia", 'Army Painter', '#AD4DA0', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.63],
+          ['apf_stratos_blue', "Stratos Blue", 'Army Painter', '#33658F', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.68],
+          ['apf_tainted_gold', "Tainted Gold", 'Army Painter', '#575235', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.73],
+          ['apf_talisman_teal', "Talisman Teal", 'Army Painter', '#1FAE91', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.46],
+          ['apf_temple_gate_teal', "Temple Gate Teal", 'Army Painter', '#046154', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.76],
+          ['apf_terrestial_titan', "Terrestial Titan", 'Army Painter', '#303149', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.87],
+          ['apf_thunderous_blue', "Thunderous Blue", 'Army Painter', '#34577B', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.73],
+          ['apf_tidal_blue', "Tidal Blue", 'Army Painter', '#026B93', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.71],
+          ['apf_tiger_s_eye_skin', "Tiger's Eye Skin", 'Army Painter', '#904D52', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.69],
+          ['apf_tomb_king_tan', "Tomb King Tan", 'Army Painter', '#A29278', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.43],
+          ['apf_topaz_skin', "Topaz Skin", 'Army Painter', '#B25A53', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.61],
+          ['apf_tourmaline_skin', "Tourmaline Skin", 'Army Painter', '#E3988B', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.35],
+          ['apf_tree_ancient', "Tree Ancient", 'Army Painter', '#513430', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.84],
+          ['apf_triumphant_navy', "Triumphant Navy", 'Army Painter', '#1A2C53', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.91],
+          ['apf_true_brass', "True Brass", 'Army Painter', '#635D58', 'Grays & Blacks', 'Warpaints Fanatic', false, 'O', 1.68],
+          ['apf_true_copper', "True Copper", 'Army Painter', '#6B4731', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.75],
+          ['apf_tundra_taupe', "Tundra Taupe", 'Army Painter', '#4B4D3E', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.76],
+          ['apf_turquoise_siren', "Turquoise Siren", 'Army Painter', '#29B3B9', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.42],
+          ['apf_urban_buff', "Urban Buff", 'Army Painter', '#DBB9AB', 'Whites', 'Warpaints Fanatic', false, 'O', 1.24],
+          ['apf_violent_vermillion', "Violent Vermillion", 'Army Painter', '#F37964', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.44],
+          ['apf_violet_coven', "Violet Coven", 'Army Painter', '#A999C7', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.38],
+          ['apf_vivid_volt', "Vivid Volt", 'Army Painter', '#CFDC51', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.17],
+          ['apf_warlock_magenta', "Warlock Magenta", 'Army Painter', '#834D9F', 'Purples & Blues', 'Warpaints Fanatic', false, 'O', 1.67],
+          ['apf_warped_yellow', "Warped Yellow", 'Army Painter', '#FED548', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.15],
+          ['apf_wasteland_clay', "Wasteland Clay", 'Army Painter', '#A38755', 'Earths & Browns', 'Warpaints Fanatic', false, 'O', 1.48],
+          ['apf_weapon_bronze', "Weapon Bronze", 'Army Painter', '#955610', 'Yellows & Oranges', 'Warpaints Fanatic', false, 'O', 1.67],
+          ['apf_weird_elixir', "Weird Elixir", 'Army Painter', '#E092BF', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.35],
+          ['apf_wild_green', "Wild Green", 'Army Painter', '#46B758', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.41],
+          ['apf_wilted_rose', "Wilted Rose", 'Army Painter', '#ECC5D7', 'Whites', 'Warpaints Fanatic', false, 'O', 1.17],
+          ['apf_woodland_camo', "Woodland Camo", 'Army Painter', '#4B6149', 'Teals & Greens', 'Warpaints Fanatic', false, 'O', 1.69],
+          ['apf_wyvern_fury', "Wyvern Fury", 'Army Painter', '#993243', 'Reds & Magentas', 'Warpaints Fanatic', false, 'O', 1.77],
+          // --- Army Painter · Fanatic Wash ---
+          ['apw_blue_tone', "Blue Tone", 'Army Painter', '#132B47', 'Purples & Blues', 'Fanatic Wash', false, 'T', 1.3],
+          ['apw_dark_blue_tone', "Dark Blue Tone", 'Army Painter', '#17202E', 'Purples & Blues', 'Fanatic Wash', false, 'T', 1.32],
+          ['apw_dark_red_tone', "Dark Red Tone", 'Army Painter', '#2E131A', 'Reds & Magentas', 'Fanatic Wash', false, 'T', 1.34],
+          ['apw_dark_skin_shade', "Dark Skin Shade", 'Army Painter', '#443638', 'Reds & Magentas', 'Fanatic Wash', false, 'T', 1.25],
+          ['apw_dark_tone', "Dark Tone", 'Army Painter', '#1F1F1F', 'Grays & Blacks', 'Fanatic Wash', false, 'T', 1.32],
+          ['apw_green_tone', "Green Tone", 'Army Painter', '#1F3625', 'Teals & Greens', 'Fanatic Wash', false, 'T', 1.28],
+          ['apw_light_tone', "Light Tone", 'Army Painter', '#7F5216', 'Yellows & Oranges', 'Fanatic Wash', false, 'T', 1.18],
+          ['apw_magenta_tone', "Magenta Tone", 'Army Painter', '#590135', 'Reds & Magentas', 'Fanatic Wash', false, 'T', 1.34],
+          ['apw_military_shade', "Military Shade", 'Army Painter', '#23270E', 'Teals & Greens', 'Fanatic Wash', false, 'T', 1.31],
+          ['apw_orange_tone', "Orange Tone", 'Army Painter', '#64300F', 'Yellows & Oranges', 'Fanatic Wash', false, 'T', 1.26],
+          ['apw_purple_tone', "Purple Tone", 'Army Painter', '#241C31', 'Purples & Blues', 'Fanatic Wash', false, 'T', 1.32],
+          ['apw_red_tone', "Red Tone", 'Army Painter', '#531F28', 'Reds & Magentas', 'Fanatic Wash', false, 'T', 1.29],
+          ['apw_rust_tone', "Rust Tone", 'Army Painter', '#452A11', 'Yellows & Oranges', 'Fanatic Wash', false, 'T', 1.28],
+          ['apw_sepia_tone', "Sepia Tone", 'Army Painter', '#734014', 'Yellows & Oranges', 'Fanatic Wash', false, 'T', 1.22],
+          ['apw_soft_tone', "Soft Tone", 'Army Painter', '#563D2A', 'Earths & Browns', 'Fanatic Wash', false, 'T', 1.23],
+          ['apw_strong_skin_shade', "Strong Skin Shade", 'Army Painter', '#442824', 'Earths & Browns', 'Fanatic Wash', false, 'T', 1.28],
+          ['apw_strong_tone', "Strong Tone", 'Army Painter', '#211913', 'Earths & Browns', 'Fanatic Wash', false, 'T', 1.33],
+          // --- Army Painter · Speedpaint 2.0 ---
+          ['aps_absolution_green', "Absolution Green", 'Army Painter', '#214A28', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.24],
+          ['aps_aged_hide', "Aged Hide", 'Army Painter', '#D56C4F', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.07],
+          ['aps_algae_green', "Algae Green", 'Army Painter', '#9CAA53', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 0.99],
+          ['aps_ancient_honey', "Ancient Honey", 'Army Painter', '#EBBD21', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.92],
+          ['aps_ashen_stone', "Ashen Stone", 'Army Painter', '#B3B9B9', 'Grays & Blacks', 'Speedpaint 2.0', false, 'T', 0.93],
+          ['aps_aztec_gold', "Aztec Gold", 'Army Painter', '#62732F', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.13],
+          ['aps_battleship_grey', "Battleship Grey", 'Army Painter', '#B7C6C9', 'Whites', 'Speedpaint 2.0', false, 'T', 0.9],
+          ['aps_beowulf_blue', "Beowulf Blue", 'Army Painter', '#0C3F80', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.26],
+          ['aps_blinding_light', "Blinding Light", 'Army Painter', '#F5F4EF', 'Whites', 'Speedpaint 2.0', false, 'T', 0.78],
+          ['aps_blood_red', "Blood Red", 'Army Painter', '#DB3016', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.19],
+          ['aps_bony_matter', "Bony Matter", 'Army Painter', '#B69471', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.01],
+          ['aps_brazen_copper', "Brazen Copper", 'Army Painter', '#6A3D37', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.22],
+          ['aps_bright_red', "Bright Red", 'Army Painter', '#E15A3D', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.1],
+          ['aps_broadsword_silver', "Broadsword Silver", 'Army Painter', '#595854', 'Grays & Blacks', 'Speedpaint 2.0', false, 'T', 1.18],
+          ['aps_brownish_decay', "Brownish Decay", 'Army Painter', '#7B6C33', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.13],
+          ['aps_burnished_red', "Burnished Red", 'Army Painter', '#633B33', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.23],
+          ['aps_burnt_moss', "Burnt Moss", 'Army Painter', '#4D5A50', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.18],
+          ['aps_camo_cloak', "Camo Cloak", 'Army Painter', '#5A713B', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.13],
+          ['aps_caribbean_ocean', "Caribbean Ocean", 'Army Painter', '#09A6B5', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.06],
+          ['aps_carmine_dragon', "Carmine Dragon", 'Army Painter', '#DC3058', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.18],
+          ['aps_charming_chartreuse', "Charming Chartreuse", 'Army Painter', '#C9CF47', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.9],
+          ['aps_cloudburst_blue', "Cloudburst Blue", 'Army Painter', '#3C4258', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.23],
+          ['aps_crusader_skin', "Crusader Skin", 'Army Painter', '#EB9A5B', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.98],
+          ['aps_dark_wood', "Dark Wood", 'Army Painter', '#482D1A', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.27],
+          ['aps_desolate_brown', "Desolate Brown", 'Army Painter', '#7A703B', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.12],
+          ['aps_dusk_red', "Dusk Red", 'Army Painter', '#603E3D', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.22],
+          ['aps_enchanted_steel', "Enchanted Steel", 'Army Painter', '#4F595B', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.18],
+          ['aps_familiar_pink', "Familiar Pink", 'Army Painter', '#D62F7F', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.17],
+          ['aps_fire_drake', "Fire Drake", 'Army Painter', '#D2916B', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.0],
+          ['aps_fire_giant_orange', "Fire Giant Orange", 'Army Painter', '#E77924', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.05],
+          ['aps_forest_sprite', "Forest Sprite", 'Army Painter', '#6FA045', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.04],
+          ['aps_ghillie_dew', "Ghillie Dew", 'Army Painter', '#90AC23', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.0],
+          ['aps_ghoul_green', "Ghoul Green", 'Army Painter', '#44A963', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.04],
+          ['aps_glittering_loot', "Glittering Loot", 'Army Painter', '#836608', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.14],
+          ['aps_goddess_glow', "Goddess Glow", 'Army Painter', '#9A5751', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.14],
+          ['aps_golden_armour', "Golden Armour", 'Army Painter', '#714808', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.21],
+          ['aps_gravelord_grey', "Gravelord Grey", 'Army Painter', '#44474C', 'Grays & Blacks', 'Speedpaint 2.0', false, 'T', 1.22],
+          ['aps_grim_black', "Grim Black", 'Army Painter', '#161511', 'Grays & Blacks', 'Speedpaint 2.0', false, 'T', 1.35],
+          ['aps_gunner_camo', "Gunner Camo", 'Army Painter', '#325141', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.21],
+          ['aps_hardened_leather', "Hardened Leather", 'Army Painter', '#8C501E', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.17],
+          ['aps_highlord_blue', "Highlord Blue", 'Army Painter', '#1B5682', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.2],
+          ['aps_hive_dweller_purple', "Hive Dweller Purple", 'Army Painter', '#57366B', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.23],
+          ['aps_hoard_bronze', "Hoard Bronze", 'Army Painter', '#867240', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.11],
+          ['aps_holy_white', "Holy White", 'Army Painter', '#E2E1DC', 'Whites', 'Speedpaint 2.0', false, 'T', 0.83],
+          ['aps_hoplite_gold', "Hoplite Gold", 'Army Painter', '#907317', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.11],
+          ['aps_howling_sand', "Howling Sand", 'Army Painter', '#CECFB0', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.88],
+          ['aps_lizardfolk_cyan', "Lizardfolk Cyan", 'Army Painter', '#39989C', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.06],
+          ['aps_maggot_skin', "Maggot Skin", 'Army Painter', '#CBC861', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.91],
+          ['aps_magic_blue', "Magic Blue", 'Army Painter', '#0B79AE', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.14],
+          ['aps_maize_yellow', "Maize Yellow", 'Army Painter', '#F6D31F', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.88],
+          ['aps_malignant_green', "Malignant Green", 'Army Painter', '#BECB3D', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.92],
+          ['aps_moody_mauve', "Moody Mauve", 'Army Painter', '#A14F7D', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.15],
+          ['aps_moonlake_coral', "Moonlake Coral", 'Army Painter', '#A5396D', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.19],
+          ['aps_mummified_grime', "Mummified Grime", 'Army Painter', '#666748', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.14],
+          ['aps_murder_scene', "Murder Scene", 'Army Painter', '#6E2A39', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.25],
+          ['aps_noble_skin', "Noble Skin", 'Army Painter', '#4F493D', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.21],
+          ['aps_nuclear_sunrise', "Nuclear Sunrise", 'Army Painter', '#E56F25', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.07],
+          ['aps_occultist_cloak', "Occultist Cloak", 'Army Painter', '#30323E', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.27],
+          ['aps_ochre_clay', "Ochre Clay", 'Army Painter', '#B8A936', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.98],
+          ['aps_orc_skin', "Orc Skin", 'Army Painter', '#258335', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.13],
+          ['aps_pallid_bone', "Pallid Bone", 'Army Painter', '#E1CC95', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.88],
+          ['aps_pastel_indigo', "Pastel Indigo", 'Army Painter', '#9FBCDA', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 0.93],
+          ['aps_pastel_lavender', "Pastel Lavender", 'Army Painter', '#D5BFD4', 'Whites', 'Speedpaint 2.0', false, 'T', 0.9],
+          ['aps_pastel_salmon', "Pastel Salmon", 'Army Painter', '#F3C498', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.88],
+          ['aps_pastel_seafoam', "Pastel Seafoam", 'Army Painter', '#B8D7C8', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 0.87],
+          ['aps_pastel_yellow', "Pastel Yellow", 'Army Painter', '#F6E178', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.83],
+          ['aps_peachy_flesh', "Peachy Flesh", 'Army Painter', '#EDA668', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.95],
+          ['aps_periwinkle_purple', "Periwinkle Purple", 'Army Painter', '#585396', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.17],
+          ['aps_plasmatic_bolt', "Plasmatic Bolt", 'Army Painter', '#0A9B8C', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.09],
+          ['aps_polished_silver', "Polished Silver", 'Army Painter', '#888782', 'Grays & Blacks', 'Speedpaint 2.0', false, 'T', 1.06],
+          ['aps_poppy_red', "Poppy Red", 'Army Painter', '#C8453B', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.15],
+          ['aps_princess_pink', "Princess Pink", 'Army Painter', '#E29FB0', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 0.96],
+          ['aps_purple_alchemy', "Purple Alchemy", 'Army Painter', '#AE3F6A', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.17],
+          ['aps_purple_swarm', "Purple Swarm", 'Army Painter', '#653483', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.23],
+          ['aps_raging_sea', "Raging Sea", 'Army Painter', '#1B95A4', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.08],
+          ['aps_rigor_mortis', "Rigor Mortis", 'Army Painter', '#ADAD6F', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.97],
+          ['aps_royal_robes', "Royal Robes", 'Army Painter', '#5363A1', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.14],
+          ['aps_ruddy_fur', "Ruddy Fur", 'Army Painter', '#9D4925', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.18],
+          ['aps_runic_grey', "Runic Grey", 'Army Painter', '#557989', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.11],
+          ['aps_sand_golem', "Sand Golem", 'Army Painter', '#CB9413', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 1.02],
+          ['aps_satchel_brown', "Satchel Brown", 'Army Painter', '#583D32', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.23],
+          ['aps_shamrock_green', "Shamrock Green", 'Army Painter', '#60AB2C', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 1.03],
+          ['aps_slaughter_red', "Slaughter Red", 'Army Painter', '#991926', 'Reds & Magentas', 'Speedpaint 2.0', false, 'T', 1.26],
+          ['aps_talos_bronze', "Talos Bronze", 'Army Painter', '#6B3B27', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.23],
+          ['aps_thunderbird_blue', "Thunderbird Blue", 'Army Painter', '#66B797', 'Teals & Greens', 'Speedpaint 2.0', false, 'T', 0.98],
+          ['aps_tidal_wave', "Tidal Wave", 'Army Painter', '#1278B6', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.14],
+          ['aps_tyrian_navy', "Tyrian Navy", 'Army Painter', '#2A414F', 'Purples & Blues', 'Speedpaint 2.0', false, 'T', 1.24],
+          ['aps_warrior_skin', "Warrior Skin", 'Army Painter', '#A37051', 'Earths & Browns', 'Speedpaint 2.0', false, 'T', 1.09],
+          ['aps_zealot_yellow', "Zealot Yellow", 'Army Painter', '#F4D008', 'Yellows & Oranges', 'Speedpaint 2.0', false, 'T', 0.89]
         ])
       }
     };
@@ -1079,6 +1935,8 @@
     let ownedOverrides = safeJsonParse(localStorage.getItem('studiomix_owned_overrides'), {});
     let calibratedHexOverrides = safeJsonParse(localStorage.getItem('studiomix_hex_overrides'), {});
     let savedBoard = safeJsonParse(localStorage.getItem('studiomix_saved_board'), []);
+    let deletedBoardKeys = safeJsonParse(localStorage.getItem('studiomix_deleted_board_keys'), []);
+    let deletedCustomPaintIds = safeJsonParse(localStorage.getItem('studiomix_deleted_custom_ids'), []);
     let pinsByPhoto = safeJsonParse(localStorage.getItem('studiomix_photo_pins'), {});
     let driveSyncUrl = (localStorage.getItem('studiomix_drive_url') || DEFAULT_DRIVE_SYNC_URL || '').trim();
     let driveSyncKey = (localStorage.getItem('studiomix_drive_key') || DEFAULT_DRIVE_SYNC_KEY || '').trim();
@@ -1105,6 +1963,9 @@
     let clearBoardArmed = false;
     let savedPhotos = [];
     let stateSyncTimer = null;
+    let isSyncingDrive = false;
+    let statePushInFlight = false;
+    let statePushQueued = false;
     let lastDriveSyncAt = 0;
     let showValueTrio = false;
     let tipDismissedForHex = '';
@@ -1115,6 +1976,7 @@
     let dragRafPending = false;
     let pendingPointerEvent = null;
     let activeBrandFilter = 'ALL';
+    let activeLineFilter = 'ALL';
     let ownedOnlyFilter = false;
     let openBuckets = new Set(['Whites', 'Yellows & Oranges']);
     let calibratingPaint = null;
@@ -1155,6 +2017,8 @@
         localStorage.setItem('studiomix_owned_overrides', JSON.stringify(ownedOverrides));
         localStorage.setItem('studiomix_hex_overrides', JSON.stringify(calibratedHexOverrides));
         localStorage.setItem('studiomix_saved_board', JSON.stringify(savedBoard));
+        localStorage.setItem('studiomix_deleted_board_keys', JSON.stringify(deletedBoardKeys.slice(-200)));
+        localStorage.setItem('studiomix_deleted_custom_ids', JSON.stringify(deletedCustomPaintIds.slice(-200)));
         localStorage.setItem('studiomix_photo_pins', JSON.stringify(pinsByPhoto));
         localStorage.setItem('studiomix_active_photo_id', activePhotoId || '');
         localStorage.setItem('studiomix_state_updated_at', String(localStateUpdatedAt));
@@ -1266,7 +2130,7 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.15)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.19)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -1294,7 +2158,12 @@ function doGet(e) {
   if (!checkKey_(key)) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized' })).setMimeType(ContentService.MimeType.JSON);
   const action = (e && e.parameter && e.parameter.action) || 'sync';
   if (action === 'photo' && e.parameter.id) {
+    const folderId = getPhotoFolder_().getId();
     const f = DriveApp.getFileById(e.parameter.id);
+    const parents = f.getParents();
+    let inFolder = false;
+    while (parents.hasNext()) { if (parents.next().getId() === folderId) { inFolder = true; break; } }
+    if (!inFolder) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Forbidden' })).setMimeType(ContentService.MimeType.JSON);
     const b64 = Utilities.base64Encode(f.getBlob().getBytes());
     const mime = f.getMimeType() || 'image/jpeg';
     return ContentService.createTextOutput(JSON.stringify({ ok: true, dataUrl: 'data:' + mime + ';base64,' + b64 })).setMimeType(ContentService.MimeType.JSON);
@@ -1314,21 +2183,29 @@ function doGet(e) {
   return ContentService.createTextOutput(JSON.stringify({ ok: true, state, photos })).setMimeType(ContentService.MimeType.JSON);
 }
 function doPost(e) {
-  const body = JSON.parse(e.postData.contents || '{}');
-  if (!checkKey_(body.key || '')) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized' })).setMimeType(ContentService.MimeType.JSON);
-  if (body.action === 'uploadPhoto' && body.dataUrl) {
-    const parts = body.dataUrl.split(',');
-    const mime = (parts[0].match(/data:(.*?);/) || [null, 'image/jpeg'])[1];
-    const bytes = Utilities.base64Decode(parts[1]);
-    const blob = Utilities.newBlob(bytes, mime, body.name || ('Photo_' + Date.now() + '.jpg'));
-    const f = getPhotoFolder_().createFile(blob);
-    return ContentService.createTextOutput(JSON.stringify({ ok: true, driveFileId: f.getId() })).setMimeType(ContentService.MimeType.JSON);
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(10000);
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (!checkKey_(body.key || '')) return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unauthorized' })).setMimeType(ContentService.MimeType.JSON);
+    if (body.action === 'uploadPhoto' && body.dataUrl) {
+      const parts = body.dataUrl.split(',');
+      const mime = (parts[0].match(/data:(.*?);/) || [null, 'image/jpeg'])[1];
+      const bytes = Utilities.base64Decode(parts[1]);
+      const blob = Utilities.newBlob(bytes, mime, body.name || ('Photo_' + Date.now() + '.jpg'));
+      const f = getPhotoFolder_().createFile(blob);
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, driveFileId: f.getId() })).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (body.action === 'saveState' && body.state) {
+      getStateFile_().setContent(JSON.stringify(body.state));
+      return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unknown action' })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    try { lock.releaseLock(); } catch (err) {}
   }
-  if (body.action === 'saveState' && body.state) {
-    getStateFile_().setContent(JSON.stringify(body.state));
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-  }
-  return ContentService.createTextOutput(JSON.stringify({ ok: false })).setMimeType(ContentService.MimeType.JSON);
 }`;
 
     function setPhotoStatus(text) {
@@ -1337,9 +2214,15 @@ function doPost(e) {
     }
 
     async function pushStateToDrive() {
-      if (!driveSyncUrl) return;
+      if (!driveSyncUrl) return false;
+      if (statePushInFlight) {
+        statePushQueued = true;
+        return false;
+      }
+      statePushInFlight = true;
+      let ok = false;
       try {
-        await fetch(driveSyncUrl, {
+        const res = await fetch(driveSyncUrl, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
@@ -1350,13 +2233,33 @@ function doPost(e) {
               calibratedHexOverrides,
               customPaintsByMedium,
               savedBoard,
+              deletedBoardKeys: deletedBoardKeys.slice(-200),
+              deletedCustomPaintIds: deletedCustomPaintIds.slice(-200),
               pinsByPhoto,
               activePhotoId,
               updatedAt: localStateUpdatedAt || Date.now()
             }
           })
         });
-      } catch {}
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json().catch(() => null);
+        ok = !!(data && data.ok);
+        if (ok) {
+          lastDriveSyncAt = Date.now();
+          updateDriveDbSummary();
+        } else {
+          setPhotoStatus('Cloud save failed (will retry on next sync)');
+        }
+      } catch {
+        setPhotoStatus('Saved locally (offline)');
+      } finally {
+        statePushInFlight = false;
+        if (statePushQueued) {
+          statePushQueued = false;
+          pushStateToDrive();
+        }
+      }
+      return ok;
     }
 
     async function uploadPhotoToDrive(photoObj) {
@@ -1388,7 +2291,8 @@ function doPost(e) {
     }
 
     async function syncFromDrive(quiet = false) {
-      if (!driveSyncUrl) return;
+      if (!driveSyncUrl || isSyncingDrive) return;
+      isSyncingDrive = true;
       const statusEl = document.getElementById('drive-modal-status');
       if (statusEl) statusEl.textContent = 'Syncing with Google Drive...';
       try {
@@ -1423,19 +2327,31 @@ function doPost(e) {
               ? { ...pinsByPhoto, ...data.state.pinsByPhoto }
               : { ...data.state.pinsByPhoto, ...pinsByPhoto };
           }
+          if (Array.isArray(data.state.deletedBoardKeys)) {
+            deletedBoardKeys = Array.from(new Set([...deletedBoardKeys, ...data.state.deletedBoardKeys])).slice(-200);
+          }
+          if (Array.isArray(data.state.deletedCustomPaintIds)) {
+            deletedCustomPaintIds = Array.from(new Set([...deletedCustomPaintIds, ...data.state.deletedCustomPaintIds])).slice(-200);
+          }
+          const delBoardSet = new Set(deletedBoardKeys);
+          const delCustomSet = new Set(deletedCustomPaintIds);
+
           if (data.state.customPaintsByMedium) {
             for (const m of Object.keys(data.state.customPaintsByMedium)) {
-              const localIds = new Set((customPaintsByMedium[m] || []).map(p => p.id));
+              customPaintsByMedium[m] = (customPaintsByMedium[m] || []).filter(p => !delCustomSet.has(p.id));
+              const localIds = new Set(customPaintsByMedium[m].map(p => p.id));
               for (const p of (data.state.customPaintsByMedium[m] || [])) {
-                if (!localIds.has(p.id)) (customPaintsByMedium[m] = customPaintsByMedium[m] || []).push(p);
+                if (!delCustomSet.has(p.id) && !localIds.has(p.id)) customPaintsByMedium[m].push(p);
               }
             }
           }
           if (Array.isArray(data.state.savedBoard)) {
-            const localKeys = new Set(savedBoard.map(b => `${b.hex}|${b.name}|${b.medium}`));
+            const boardKey = b => `${b.hex}|${b.name}|${b.medium}`;
+            savedBoard = savedBoard.filter(b => !delBoardSet.has(boardKey(b)));
+            const localKeys = new Set(savedBoard.map(boardKey));
             for (const item of data.state.savedBoard) {
-              const k = `${item.hex}|${item.name}|${item.medium}`;
-              if (!localKeys.has(k)) savedBoard.push(item);
+              const k = boardKey(item);
+              if (!delBoardSet.has(k) && !localKeys.has(k)) savedBoard.push(item);
             }
           }
           if (remoteIsNewer) localStateUpdatedAt = remoteTs;
@@ -1512,6 +2428,8 @@ function doPost(e) {
         if (!quiet) showToast('Synced with Google Drive!');
       } catch {
         if (statusEl) statusEl.textContent = 'Offline or unreachable';
+      } finally {
+        isSyncingDrive = false;
       }
     }
 
@@ -1523,7 +2441,7 @@ function doPost(e) {
       const boardCount = Array.isArray(savedBoard) ? savedBoard.length : 0;
       const syncedLabel = lastDriveSyncAt ? `Last synced ${new Date(lastDriveSyncAt).toLocaleTimeString()}` : 'Waiting for first cloud read';
       el.innerHTML =
-        `Database: <strong>StudioMix_State.json</strong> (JSON in Shared Drive <code>1rEhtaShzzZ5p57VB7ZjUXSfQ_cScUGgu</code>) · ` +
+        `Database: <strong>StudioMix_State.json</strong> in <code>My Drive\David Apps and Websites\Paint Mixer App</code> · ` +
         `<strong>${ownedCount}</strong> owned paints, <strong>${tunedCount}</strong> tuned, <strong>${boardCount}</strong> board recipes · <em>${escapeHtml(syncedLabel)}</em>.`;
     }
 
@@ -1671,15 +2589,16 @@ function doPost(e) {
       return { rgb, ks, lab: rgbToOklab(rgb) };
     }
 
-    function getOpticalProfile(paint) {
-      const key = `${(paint.hex || '#808080').toUpperCase()}|${(paint.tintHex || '').toUpperCase()}`;
+    function getOpticalProfile(paint, isWatercolor = (currentMedium === 'watercolor')) {
+      const paperHex = isWatercolor ? '#FFFFFF' : '#F5F4EE';
+      const key = `${(paint.hex || '#808080').toUpperCase()}|${(paint.tintHex || '').toUpperCase()}|${paperHex}`;
       let prof = paintOpticalCache.get(key);
       if (prof) return prof;
       const base = hexToKS(paint.hex);
       let tintKS = null;
       if (paint.tintHex) {
         const t = hexToKS(paint.tintHex);
-        const w = hexToKS('#F5F4EE');
+        const w = hexToKS(paperHex);
         tintKS = new Float32Array(SPEC_BANDS);
         for (let k = 0; k < SPEC_BANDS; k++) {
           tintKS[k] = Math.max(0.004, 2 * t.ks[k] - w.ks[k]);
@@ -1752,7 +2671,7 @@ function doPost(e) {
       const d = oklabDist(lab1, lab2);
       if (d < 0.055) return 0.06;
       if (p1.group === 'Whites' && p2.group === 'Whites' && d < 0.12) return 0.04;
-      if (p1.pigment && p2.pigment && p1.pigment === p2.pigment && !/^(Base|Layer|Game Color|Warpaints)$/i.test(p1.pigment)) {
+      if (p1.pigment && p2.pigment && p1.pigment === p2.pigment && !/^(Custom|Base|Layer|Game Color|Warpaints)$/i.test(p1.pigment)) {
         return 0.035;
       }
       return 0;
@@ -1779,47 +2698,55 @@ function doPost(e) {
       }
 
       const step = fastOnly ? 10 : 5;
-      let bestPair = null;
-      let bestPairScore = Infinity;
+      const topPairs = [];
       for (let i = 0; i < pool.length; i++) {
         for (let j = i + 1; j < pool.length; j++) {
           const dup = duplicatePenalty(pool[i], pool[j]);
+          let pairBestScore = Infinity;
+          let pairBestCand = null;
           for (let w1 = step; w1 <= 100 - step; w1 += step) {
             const w2 = 100 - w1;
             const cand = [{ paint: pool[i], w: w1 }, { paint: pool[j], w: w2 }];
             const lab = rgbToOklab(mixPigments(cand));
             const rawD = oklabDist(targetLab, lab, 1.0);
             const score = oklabDist(targetLab, lab, valWeight) + dup;
-            if (score < bestPairScore) { bestPairScore = score; bestPair = cand; }
+            if (score < pairBestScore) { pairBestScore = score; pairBestCand = cand; }
             if (score < bestScore) { bestScore = score; bestRawDist = rawD; bestMix = cand; }
+          }
+          if (pairBestCand) {
+            topPairs.push({ score: pairBestScore, cand: pairBestCand });
           }
         }
       }
+      topPairs.sort((a, b) => a.score - b.score);
 
-      if (!fastOnly && bestPair && bestRawDist > 0.012) {
-        const baseA = bestPair[0], baseB = bestPair[1];
+      if (!fastOnly && topPairs.length > 0 && bestRawDist > 0.012) {
         const extraSteps = [1, 2, 5, 10, 15, 20, 25, 30];
-        for (let k = 0; k < pool.length; k++) {
-          const extra = pool[k];
-          if (extra.id === baseA.paint.id || extra.id === baseB.paint.id) continue;
-          const dup3 = duplicatePenalty(baseA.paint, extra) + duplicatePenalty(baseB.paint, extra);
-          for (let s = 0; s < extraSteps.length; s++) {
-            const ew = extraSteps[s];
-            const rem = 100 - ew;
-            const wA = Math.max(1, Math.round((baseA.w / 100) * rem));
-            const wB = Math.max(1, rem - wA);
-            const cand = [
-              { paint: baseA.paint, w: wA },
-              { paint: baseB.paint, w: wB },
-              { paint: extra, w: ew }
-            ];
-            const lab = rgbToOklab(mixPigments(cand));
-            const rawD = oklabDist(targetLab, lab, 1.0);
-            const score = oklabDist(targetLab, lab, valWeight) + dup3 + 0.003;
-            if (score < bestScore) {
-              bestScore = score;
-              bestRawDist = rawD;
-              bestMix = cand;
+        const seedPairs = topPairs.slice(0, 3);
+        for (let pIdx = 0; pIdx < seedPairs.length; pIdx++) {
+          const baseA = seedPairs[pIdx].cand[0], baseB = seedPairs[pIdx].cand[1];
+          for (let k = 0; k < pool.length; k++) {
+            const extra = pool[k];
+            if (extra.id === baseA.paint.id || extra.id === baseB.paint.id) continue;
+            const dup3 = duplicatePenalty(baseA.paint, extra) + duplicatePenalty(baseB.paint, extra);
+            for (let s = 0; s < extraSteps.length; s++) {
+              const ew = extraSteps[s];
+              const rem = 100 - ew;
+              const wA = Math.max(1, Math.round((baseA.w / 100) * rem));
+              const wB = Math.max(1, rem - wA);
+              const cand = [
+                { paint: baseA.paint, w: wA },
+                { paint: baseB.paint, w: wB },
+                { paint: extra, w: ew }
+              ];
+              const lab = rgbToOklab(mixPigments(cand));
+              const rawD = oklabDist(targetLab, lab, 1.0);
+              const score = oklabDist(targetLab, lab, valWeight) + dup3 + 0.003;
+              if (score < bestScore) {
+                bestScore = score;
+                bestRawDist = rawD;
+                bestMix = cand;
+              }
             }
           }
         }
@@ -2393,14 +3320,40 @@ function doPost(e) {
         const active = activeBrandFilter === b;
         btn.className = `text-[11px] font-semibold px-2.5 py-1 rounded-full shrink-0 border transition ${active ? 'bg-[#2D241E] text-white border-[#2D241E]' : 'bg-[#EFE5D1] text-[#4A3D32] border-[#DFD1B8]'}`;
         btn.textContent = b === 'ALL' ? 'All Brands' : b;
-        btn.onclick = () => { activeBrandFilter = b; renderPaintsTab(); };
+        btn.onclick = () => { activeBrandFilter = b; activeLineFilter = 'ALL'; renderPaintsTab(); };
         pillWrap.appendChild(btn);
       });
+
+      const lineWrap = document.getElementById('line-filter-pills');
+      const brandScoped = activeBrandFilter === 'ALL' ? catalog : catalog.filter(p => p.brand === activeBrandFilter);
+      const lines = Array.from(new Set(brandScoped.map(p => p.pigment).filter(Boolean)));
+      if (lineWrap) {
+        if (currentMedium === 'citadel' && lines.length > 1) {
+          lineWrap.classList.remove('hidden');
+          lineWrap.classList.add('flex');
+          lineWrap.innerHTML = '';
+          ['ALL', ...lines].forEach(ln => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const active = activeLineFilter === ln;
+            btn.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 border transition ${active ? 'bg-[#6E5D4F] text-white border-[#6E5D4F]' : 'bg-white text-[#5C4B3E] border-[#DFD1B8]'}`;
+            btn.textContent = ln === 'ALL' ? 'All Sub-Lines' : ln;
+            btn.onclick = () => { activeLineFilter = ln; renderPaintsTab(); };
+            lineWrap.appendChild(btn);
+          });
+        } else {
+          lineWrap.classList.add('hidden');
+          lineWrap.classList.remove('flex');
+          lineWrap.innerHTML = '';
+          activeLineFilter = 'ALL';
+        }
+      }
 
       const q = (document.getElementById('paint-search').value || '').trim().toLowerCase();
       const filtered = catalog.filter(p => {
         if (ownedOnlyFilter && !p.owned) return false;
         if (activeBrandFilter !== 'ALL' && p.brand !== activeBrandFilter) return false;
+        if (activeLineFilter !== 'ALL' && (p.pigment || '') !== activeLineFilter) return false;
         if (q) {
           const hay = `${p.name} ${p.brand} ${p.group} ${p.pigment || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
@@ -2478,6 +3431,7 @@ function doPost(e) {
           if (delBtn) {
             delBtn.onclick = () => {
               customPaintsByMedium[currentMedium] = (customPaintsByMedium[currentMedium] || []).filter(c => c.id !== p.id);
+              if (!deletedCustomPaintIds.includes(p.id)) deletedCustomPaintIds.push(p.id);
               delete ownedOverrides[p.id];
               delete calibratedHexOverrides[p.id];
               persistAllState();
@@ -2843,7 +3797,7 @@ function doPost(e) {
             currentMedium = entry.medium;
             document.getElementById('medium-select').value = currentMedium;
             document.getElementById('medium-subtitle').textContent = PAINT_CATALOGS[currentMedium].label;
-            document.getElementById('add-paint-medium-label').textContent = currentMedium;
+            document.getElementById('add-paint-medium-label').textContent = currentMedium === 'citadel' ? 'Model Painting' : currentMedium;
             syncUnitButtons();
             renderPaintsTab();
             markChartDirty();
@@ -2870,7 +3824,7 @@ function doPost(e) {
           const val = renameInput.value.trim();
           if (val) { savedBoard[idx].name = val; persistAllState(); renderBoardTab(); showToast('Recipe renamed'); }
         };
-        card.querySelector('.del-btn').onclick = () => { savedBoard.splice(idx, 1); persistAllState(); renderBoardTab(); };
+        card.querySelector('.del-btn').onclick = () => { const [removed] = savedBoard.splice(idx, 1); if (removed) { const k = `${removed.hex}|${removed.name}|${removed.medium}`; if (!deletedBoardKeys.includes(k)) deletedBoardKeys.push(k); } persistAllState(); renderBoardTab(); };
         list.appendChild(card);
       });
     }
@@ -2880,7 +3834,17 @@ function doPost(e) {
     // =========================================================================
     async function init() {
       if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        navigator.serviceWorker.register('./sw.js').then(reg => {
+          reg.addEventListener('updatefound', () => {
+            const nw = reg.installing;
+            if (!nw) return;
+            nw.addEventListener('statechange', () => {
+              if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                showToast('Update ready — reload for latest StudioMix');
+              }
+            });
+          });
+        }).catch(() => {});
       }
 
       try {
@@ -2904,12 +3868,13 @@ function doPost(e) {
       const medSel = document.getElementById('medium-select');
       medSel.value = currentMedium;
       document.getElementById('medium-subtitle').textContent = PAINT_CATALOGS[currentMedium].label;
-      document.getElementById('add-paint-medium-label').textContent = currentMedium;
+      document.getElementById('add-paint-medium-label').textContent = currentMedium === 'citadel' ? 'Model Painting' : currentMedium;
       medSel.addEventListener('change', () => {
         currentMedium = medSel.value;
         document.getElementById('medium-subtitle').textContent = PAINT_CATALOGS[currentMedium].label;
-        document.getElementById('add-paint-medium-label').textContent = currentMedium;
+        document.getElementById('add-paint-medium-label').textContent = currentMedium === 'citadel' ? 'Model Painting' : currentMedium;
         activeBrandFilter = 'ALL';
+        activeLineFilter = 'ALL';
         chartFocusPaintId = 'ALL';
         syncUnitButtons();
         persistAllState();
@@ -3337,6 +4302,7 @@ function doPost(e) {
         }
         clearBoardArmed = false;
         clearBtn.textContent = 'Clear All';
+        savedBoard.forEach(b => { const k = `${b.hex}|${b.name}|${b.medium}`; if (!deletedBoardKeys.includes(k)) deletedBoardKeys.push(k); });
         savedBoard = [];
         persistAllState();
         renderBoardTab();
