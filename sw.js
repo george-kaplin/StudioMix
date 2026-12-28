@@ -1,5 +1,5 @@
-// StudioMix Offline Service Worker (v1.0.19)
-const CACHE_NAME = 'studiomix-offline-v1.0.19';
+// StudioMix Offline Service Worker (v1.0.20)
+const CACHE_NAME = 'studiomix-offline-v1.0.20';
 const CORE_ASSETS = [
   './',
   './index.html',

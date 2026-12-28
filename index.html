@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.19)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.20)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -117,7 +117,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.19</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.20</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -691,7 +691,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.19</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.20</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -812,7 +812,7 @@
             <div class="mt-2 pt-2 border-t border-[#EFE5D1] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
               <p><strong>Scroll-Safe Checkboxes:</strong> In <strong>Paints</strong>, only tapping the checkbox on the far left toggles a tube as owned—scrolling over names or swatches won't accidentally uncheck anything.</p>
               <p><strong>Tune (Auto-Save &amp; Individual Reset):</strong> If a real tube looks warmer/cooler than its default swatch, tap <strong>Tune</strong>. Sample a dab of the paint on white paper (with <strong>WB</strong> on) or use the 6 nudge buttons (<strong>Warmer / Cooler / Lighter / Darker / More Vivid / More Muted</strong>). Every tweak <strong>auto-saves and syncs to Google Drive</strong> immediately. Tap <strong>Reset Default</strong> to revert <em>only that single paint</em> back to its factory color.</p>
-              <p><strong>Built-In Catalog (945 Paints):</strong> Includes the full Gamblin 1980 &amp; Artist's Oil lines (149 oils incl. 2026/2027 releases, <strong>Hot Pink</strong> &amp; fluorescents) + Lukas Studio (6), separate <strong>Liquitex / Golden Acrylic</strong> (25), Watercolor (22), and unified <strong>Model Painting (743 paints)</strong> across <strong>Citadel</strong> (Base, Layer, Contrast, Shade, Dry, Technical), <strong>Vallejo</strong> (Game Color, Game Air, Xpress Color, Metal Color, Wash), and <strong>Army Painter</strong> (Warpaints Fanatic, Fanatic Wash, Speedpaint 2.0). Filter by Brand &amp; Sub-Line in the Paints tab. Note: 1980 fluorescent colors are rated Lightfastness V* by Gamblin.</p>
+              <p><strong>Built-In Catalog (945 Paints):</strong> Includes the full Gamblin 1980 &amp; Artist's Oil lines (149 oils incl. 2026/2027 releases, <strong>Hot Pink</strong> &amp; fluorescents) + Lukas Studio (6), separate <strong>Liquitex / Golden Acrylic</strong> (25), Watercolor (22), and unified <strong>Model Painting (743 paints)</strong> across <strong>Citadel</strong> (Base, Layer, Contrast, Shade, Dry, Technical), <strong>Vallejo</strong> (Game Color, Game Air, Xpress Color, Metal Color, Wash), and <strong>Army Painter</strong> (Warpaints Fanatic, Fanatic Wash, Speedpaint 2.0). Filter by Brand &amp; Sub-Line in the Paints tab. Note: 1980 fluorescent colors are rated Lightfastness V* by Gamblin. For oil paint purchase tips, StudioMix prioritizes cost-effective <strong>Gamblin 1980</strong> before suggesting Gamblin Artist.</p>
               <p><strong>Google Drive Auto-Sync:</strong> Every photo saves locally so refreshes never lose it, and syncs automatically with your pre-wired shared <strong>Reference Photos</strong> Drive folder on every device—no per-phone setup required.</p>
             </div>
           </details>
@@ -2130,7 +2130,7 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.19)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.20)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -2816,18 +2816,49 @@ function doPost(e) {
         return;
       }
       const targetLab = rgbToOklab(targetRgb);
-      let bestExtra = null;
-      let bestDist = currentDist;
       const topOwned = ownedPool.slice(0, 8);
-      for (const cand of unowned) {
-        const soloD = oklabDist(targetLab, getOpticalProfile(cand).lab);
-        if (soloD < bestDist) { bestDist = soloD; bestExtra = cand; }
-        for (const own of topOwned) {
-          for (const w1 of [20, 40, 60, 80]) {
-            const d = oklabDist(targetLab, rgbToOklab(mixPigments([{ paint: cand, w: w1 }, { paint: own, w: 100 - w1 }])));
-            if (d < bestDist) { bestDist = d; bestExtra = cand; }
+      const evaluateBest = (pool) => {
+        let pBest = null;
+        let dBest = currentDist;
+        for (const cand of pool) {
+          const soloD = oklabDist(targetLab, getOpticalProfile(cand).lab);
+          if (soloD < dBest) { dBest = soloD; pBest = cand; }
+          for (const own of topOwned) {
+            for (const w1 of [20, 40, 60, 80]) {
+              const d = oklabDist(targetLab, rgbToOklab(mixPigments([{ paint: cand, w: w1 }, { paint: own, w: 100 - w1 }])));
+              if (d < dBest) { dBest = d; pBest = cand; }
+            }
           }
         }
+        return { paint: pBest, dist: dBest };
+      };
+
+      let bestExtra = null;
+      let bestDist = currentDist;
+      if (currentMedium === 'oil') {
+        // Prefer cost-effective Gamblin 1980 before falling back to Gamblin Artist
+        const g1980 = unowned.filter(p => p.brand === 'Gamblin 1980');
+        const gArtist = unowned.filter(p => p.brand === 'Gamblin Artist');
+        const otherOil = unowned.filter(p => p.brand !== 'Gamblin 1980' && p.brand !== 'Gamblin Artist');
+        const res1980 = evaluateBest(g1980);
+        if (res1980.paint && oklabToMatchPct(res1980.dist) >= currentPct + 4) {
+          bestExtra = res1980.paint;
+          bestDist = res1980.dist;
+        } else {
+          const resArtist = evaluateBest(gArtist);
+          if (resArtist.paint && oklabToMatchPct(resArtist.dist) >= currentPct + 4) {
+            bestExtra = resArtist.paint;
+            bestDist = resArtist.dist;
+          } else {
+            const resOther = evaluateBest(otherOil);
+            bestExtra = resOther.paint;
+            bestDist = resOther.dist;
+          }
+        }
+      } else {
+        const resAll = evaluateBest(unowned);
+        bestExtra = resAll.paint;
+        bestDist = resAll.dist;
       }
       const newPct = oklabToMatchPct(bestDist);
       if (bestExtra && newPct >= currentPct + 4) {
