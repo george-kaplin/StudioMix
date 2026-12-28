@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.22)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.24)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -117,7 +117,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.22</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.24</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -231,6 +231,12 @@
             <button id="btn-zoom-in" type="button" class="px-1.5 font-bold" aria-label="Zoom in">+</button>
             <button id="btn-zoom-fit" type="button" class="ml-1 px-1.5 py-0.5 rounded bg-white/20 text-[10px]">Fit</button>
           </div>
+        </div>
+        <div class="flex justify-end px-0.5 -mt-0.5">
+          <button id="btn-iphone-tips-link" type="button"
+                  class="text-[11px] font-medium text-[#7A1C1C]/85 hover:text-[#7A1C1C] underline decoration-[#7A1C1C]/35 underline-offset-2 transition">
+            Color looking off? iPhone Photo Tips
+          </button>
         </div>
       </section>
 
@@ -449,6 +455,14 @@
     </section>
   </div>
 
+  <!-- Subtle Always-Accessible Footer -->
+  <footer class="max-w-2xl w-full mx-auto px-3 pt-1 pb-5 safe-bottom text-center">
+    <button id="btn-open-bug-report" type="button"
+            class="text-[11px] font-semibold text-[#6E5D4F] hover:text-[#7A1C1C] px-3 py-1.5 rounded-lg border border-transparent hover:border-[#DFD1B8] hover:bg-[#FAF5EB]/80 transition">
+      Report a Bug
+    </button>
+  </footer>
+
   <!-- ==================== MODALS ==================== -->
 
   <!-- Interactive Chart Mix Inspector Modal -->
@@ -555,6 +569,60 @@
   </div>
 
   <!-- Save Recipe Modal -->
+  <!-- ==================== REPORT A BUG MODAL ==================== -->
+  <div id="bug-report-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#FAF5EB] border border-[#DFD1B8] shadow-xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="px-4 py-3 border-b border-[#EFE5D1] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-serif-title font-bold text-sm">Report a Bug</h3>
+          <p class="text-[11px] text-[#6E5D4F]">Send a screenshot &amp; note straight to David</p>
+        </div>
+        <button id="btn-close-bug-report" type="button" class="w-7 h-7 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] font-bold text-xs shrink-0" aria-label="Close bug report">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto flex flex-col gap-3">
+        <div>
+          <label for="bug-description" class="block text-xs font-semibold text-[#2D241E] mb-1">What went wrong or looked off? <span class="text-[#7A1C1C]">*</span></label>
+          <textarea id="bug-description" rows="3" placeholder="Describe what happened, which color looked off, or what you expected..."
+                    class="w-full text-xs px-3 py-2 rounded-xl bg-white border border-[#DFD1B8] focus:outline-none focus:border-[#7A1C1C]"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="bug-screenshot-input" class="text-xs font-semibold text-[#2D241E]">Screenshot (optional)</label>
+            <button id="btn-bug-remove-shot" type="button" class="hidden text-[11px] font-semibold text-[#7A1C1C] underline">Remove</button>
+          </div>
+          <input id="bug-screenshot-input" type="file" accept="image/*"
+                 class="w-full text-[11px] file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[#DFD1B8] file:bg-[#EFE5D1] file:text-[#2D241E] file:font-semibold file:text-[11px] hover:file:bg-[#E5D7BC]" />
+          <div id="bug-screenshot-wrap" class="hidden mt-2 p-2 rounded-xl bg-white border border-[#DFD1B8] flex items-center gap-2.5">
+            <img id="bug-screenshot-preview" alt="Attached screenshot preview" class="w-16 h-16 object-cover rounded-lg border border-black/10 shrink-0" />
+            <div class="min-w-0 text-[10px] text-[#6E5D4F]">
+              <div id="bug-screenshot-name" class="font-semibold text-[#2D241E] truncate"></div>
+              <div id="bug-screenshot-meta">Resized for fast email delivery</div>
+            </div>
+          </div>
+        </div>
+
+        <details class="rounded-xl bg-[#EFE5D1]/60 border border-[#DFD1B8] px-3 py-2 text-[11px] text-[#4A3D32]">
+          <summary class="font-semibold cursor-pointer select-none">Auto-attached diagnostics</summary>
+          <pre id="bug-diagnostics-preview" class="mt-2 text-[10px] font-mono whitespace-pre-wrap break-words text-[#5C4B3E]"></pre>
+        </details>
+
+        <div id="bug-report-status" class="hidden text-[11px] px-3 py-2 rounded-xl border"></div>
+
+        <div class="flex items-center gap-2 pt-0.5">
+          <button id="btn-bug-send" type="button"
+                  class="flex-1 text-xs font-semibold py-2 px-3 rounded-xl bg-[#7A1C1C] hover:bg-[#5D1518] text-white shadow-sm transition">
+            Send Report
+          </button>
+          <a id="btn-bug-mailto" href="mailto:avlisdivad39@gmail.com"
+             class="hidden text-xs font-semibold py-2 px-3 rounded-xl bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] text-[#2D241E] shrink-0">
+            Email App
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== SWAP PAINT MODAL ==================== -->
   <div id="swap-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="w-full max-w-sm rounded-2xl bg-[#FAF5EB] border border-[#DFD1B8] shadow-xl overflow-hidden flex flex-col max-h-[82vh]">
@@ -748,7 +816,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.22</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.24</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -788,6 +856,20 @@
           </details>
         </div>
 
+        <!-- Accurate iPhone Color Tips -->
+        <div id="how-iphone-color-tips" class="p-2.5 rounded-xl bg-[#FDF9F0] border border-[#CBB99B] scroll-mt-2">
+          <div class="font-bold text-[#2D241E]">Accurate iPhone Color Tips</div>
+          <p class="text-[11px] text-[#5B4B3E] mt-0.5">Quick camera &amp; display settings so sampled colors match your real-world paint closer.</p>
+          <div class="mt-2 pt-2 border-t border-[#E6DAC2] text-[11px] text-[#4A3D32] flex flex-col gap-1.5">
+            <p><strong>Photographic Styles → Standard:</strong> Open <em>Settings → Camera → Photographic Styles</em> and choose <strong>Standard</strong> so your iPhone doesn't bake in extra contrast or saturation.</p>
+            <p><strong>True Tone &amp; Night Shift off while matching:</strong> Open <em>Settings → Display &amp; Brightness</em> and turn off both <strong>True Tone</strong> and <strong>Night Shift</strong> so the screen doesn't shift warm or cool under room light.</p>
+            <p><strong>One consistent light source + white paper:</strong> Shoot in even daylight (avoid mixing warm lamps with window light) with a small strip of plain white paper in frame so <strong>WB</strong> can lock onto a clean neutral.</p>
+            <p><strong>AE/AF Lock:</strong> Tap and hold on the paint or subject before shooting until <em>AE/AF Lock</em> appears so exposure and focus stay locked.</p>
+            <p><strong>ProRAW (Pro models, optional):</strong> Turn on <strong>Apple ProRAW</strong> in <em>Settings → Camera → Formats → Apple ProRAW</em> to skip most automatic saturation and HDR processing.</p>
+            <p class="text-[#6E5D4F] italic">Note: iPhones still apply mild Smart HDR / Photonic Engine processing, so <strong>Palette Knife Nudge</strong> (<em>Too Dull / Too Vibrant / Too Warm / Too Cool / Too Dark / Too Light</em>) is always there for fine-tuning.</p>
+          </div>
+        </div>
+
         <!-- 3. Pigment Physics & Units -->
         <div class="p-2.5 rounded-xl bg-white border border-[#DFD1B8]">
           <div class="font-bold text-[#2D241E]">3. Real Pigment Physics (% / Parts / Drops)</div>
@@ -822,6 +904,7 @@
               <p><strong>Session Palette (Off by default):</strong> Turn <strong>Session: On</strong> to restrict recipes to just the 4–8 wet paints squeezed out on your easel—without unchecking your full Inventory.</p>
               <p><strong>Clean-Mix Priority:</strong> For saturated colors, the solver penalizes muddy earth/complement shortcuts (like Teal + Burnt Sienna for forest green) when a cleaner same-hue mix achieves a comparable match—while leaving neutrals, grays, and browns untouched.</p>
               <p><strong>Palette Knife Nudge:</strong> Includes <strong>Too Warm</strong>, <strong>Too Cool</strong>, <strong>Too Dark</strong>, <strong>Too Light</strong>, <strong>Too Dull</strong> (boosts chroma), and <strong>Too Vibrant</strong> (softens chroma while preserving value).</p>
+              <p><strong>Report a Bug:</strong> Tap <strong>Report a Bug</strong> at the very bottom of the screen to send David a note with an attached screenshot and automatic mix diagnostics (app version, target/predicted hex, recipe, and device info).</p>
               <p><strong>Awake:</strong> Prevents your phone/iPad from auto-locking when your hands have paint on them.</p>
             </div>
           </details>
@@ -2207,7 +2290,8 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.22)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync & Bug Reporter
+// Version: v1.0.24 (Matches StudioMix v1.0.24)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -2276,6 +2360,32 @@ function doPost(e) {
     if (body.action === 'saveState' && body.state) {
       getStateFile_().setContent(JSON.stringify(body.state));
       return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (body.action === 'reportBug' && body.description) {
+      try {
+        const subject = '[StudioMix Bug ' + (body.version || 'v1.0.24') + '] ' + String(body.description).replace(/\s+/g, ' ').slice(0, 60);
+        const textBody = 'StudioMix Bug Report\n' +
+          '====================\n' +
+          String(body.description).trim() + '\n\n' +
+          'Diagnostics:\n' +
+          String(body.diagnostics || '') + '\n';
+        const mailOpts = {
+          to: 'avlisdivad39@gmail.com',
+          subject: subject,
+          body: textBody
+        };
+        if (body.screenshotDataUrl && body.screenshotDataUrl.indexOf(',') !== -1) {
+          const parts = body.screenshotDataUrl.split(',');
+          const mime = (parts[0].match(/data:(.*?);/) || [null, 'image/jpeg'])[1];
+          const bytes = Utilities.base64Decode(parts[1]);
+          const filename = body.screenshotName || ('studiomix-bug-' + Date.now() + '.jpg');
+          mailOpts.attachments = [Utilities.newBlob(bytes, mime, filename)];
+        }
+        MailApp.sendEmail(mailOpts);
+        return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+      } catch (mailErr) {
+        return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Email send failed: ' + String(mailErr) })).setMimeType(ContentService.MimeType.JSON);
+      }
     }
     return ContentService.createTextOutput(JSON.stringify({ ok: false, error: 'Unknown action' })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -3254,6 +3364,170 @@ function doPost(e) {
         };
         wrap.appendChild(label);
       });
+    }
+
+
+    // ==================== REPORT A BUG (Screenshot + MailApp + Mailto Fallback) ====================
+    const BUG_REPORT_RECIPIENT = 'avlisdivad39@gmail.com';
+    let bugScreenshotDataUrl = '';
+    let bugScreenshotName = '';
+
+    function getActiveTabName() {
+      const ids = ['tab-mix', 'tab-chart', 'tab-paints', 'tab-board'];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) return id.replace('tab-', '');
+      }
+      return 'mix';
+    }
+
+    function buildBugDiagnostics() {
+      const targetHex = typeof targetRgb !== 'undefined' ? rgbToHex(targetRgb.r, targetRgb.g, targetRgb.b) : 'N/A';
+      const predHex = typeof lastPredictedHex !== 'undefined' && lastPredictedHex ? lastPredictedHex : 'N/A';
+      const total = Array.isArray(currentRecipe) ? (currentRecipe.reduce((s, m) => s + m.w, 0) || 1) : 1;
+      const recipeSummary = Array.isArray(currentRecipe) && currentRecipe.length
+        ? currentRecipe.map(m => `${Math.round((m.w / total) * 100)}% ${m.paint.name} (${m.paint.brand})`).join(' + ')
+        : 'None';
+      const lines = [
+        'Version: v1.0.24',
+        'Tab: ' + getActiveTabName(),
+        'Medium: ' + (currentMedium === 'citadel' ? 'Model Painting' : currentMedium),
+        'Target Hex: ' + targetHex,
+        'Predicted Hex: ' + predHex,
+        'Recipe: ' + recipeSummary,
+        'No Black: ' + (avoidBlack ? 'On' : 'Off'),
+        'Lock Value: ' + (lockValueMode ? 'On' : 'Off'),
+        'Session: ' + (isSessionActiveForCurrentMedium() ? `On (${getActiveSessionIds(currentMedium).length})` : 'Off'),
+        'Device: ' + (navigator.userAgent || 'Unknown'),
+        'Time: ' + new Date().toISOString()
+      ];
+      return lines.join('\n');
+    }
+
+    function setBugStatus(msg, kind = 'info') {
+      const el = document.getElementById('bug-report-status');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-red-50', 'border-red-200', 'text-red-900', 'bg-amber-50', 'border-amber-200', 'text-amber-950');
+      if (kind === 'ok') el.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+      else if (kind === 'error') el.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+      else el.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-950');
+    }
+
+    function updateBugMailtoFallback(desc, diagnostics) {
+      const link = document.getElementById('btn-bug-mailto');
+      if (!link) return;
+      const subject = `[StudioMix Bug v1.0.24] ${(desc || 'Issue').replace(/\s+/g, ' ').slice(0, 60)}`;
+      const bodyParts = [desc || '(Describe the issue here)', '', 'Diagnostics:', diagnostics];
+      if (bugScreenshotDataUrl) {
+        bodyParts.push('', '(Note: Please attach your screenshot manually in your email app.)');
+      }
+      link.href = `mailto:${BUG_REPORT_RECIPIENT}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyParts.join('\n'))}`;
+      link.classList.remove('hidden');
+    }
+
+    function clearBugScreenshot() {
+      bugScreenshotDataUrl = '';
+      bugScreenshotName = '';
+      const inp = document.getElementById('bug-screenshot-input');
+      if (inp) inp.value = '';
+      document.getElementById('bug-screenshot-wrap').classList.add('hidden');
+      document.getElementById('btn-bug-remove-shot').classList.add('hidden');
+    }
+
+    function compressBugScreenshot(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read image file.'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image file.'));
+          img.onload = () => {
+            const maxW = 1200;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+            resolve({ dataUrl, width: w, height: h });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function buildBugReportPayload(description, diagnostics) {
+      return {
+        action: 'reportBug',
+        key: driveSyncKey || '',
+        version: 'v1.0.24',
+        description: String(description || '').trim(),
+        diagnostics: String(diagnostics || ''),
+        screenshotDataUrl: bugScreenshotDataUrl || '',
+        screenshotName: bugScreenshotName || ''
+      };
+    }
+
+    function openBugReportModal() {
+      const diag = buildBugDiagnostics();
+      document.getElementById('bug-diagnostics-preview').textContent = diag;
+      document.getElementById('bug-report-status').classList.add('hidden');
+      document.getElementById('btn-bug-mailto').classList.add('hidden');
+      document.getElementById('btn-bug-send').disabled = false;
+      document.getElementById('btn-bug-send').textContent = 'Send Report';
+      document.getElementById('bug-report-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('bug-description').focus(), 40);
+    }
+
+    async function sendBugReport() {
+      const desc = (document.getElementById('bug-description').value || '').trim();
+      const diagnostics = buildBugDiagnostics();
+      document.getElementById('bug-diagnostics-preview').textContent = diagnostics;
+      if (!desc) {
+        setBugStatus('Please describe what went wrong before sending.', 'error');
+        document.getElementById('bug-description').focus();
+        return;
+      }
+
+      if (!driveSyncUrl) {
+        updateBugMailtoFallback(desc, diagnostics);
+        setBugStatus('Drive Sync URL is not set yet. Tap "Email App" to send via your mail app (attach the screenshot manually).', 'info');
+        return;
+      }
+
+      const sendBtn = document.getElementById('btn-bug-send');
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Sending...';
+      setBugStatus('Sending bug report to David...', 'info');
+      try {
+        const res = await fetch(driveSyncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(buildBugReportPayload(desc, diagnostics))
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json().catch(() => null);
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || 'Apps Script did not accept reportBug (redeploy latest script?)');
+        }
+        setBugStatus('Sent! David received your report and diagnostics.', 'ok');
+        sendBtn.textContent = 'Sent';
+        document.getElementById('bug-description').value = '';
+        clearBugScreenshot();
+        showToast('Bug report sent to David!');
+      } catch (err) {
+        updateBugMailtoFallback(desc, diagnostics);
+        setBugStatus(`Could not send automatically (${err.message}). Tap "Email App" to send via mail (attach screenshot manually).`, 'error');
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Retry';
+      }
     }
 
     function renderValueTrio() {
@@ -4510,6 +4784,34 @@ function doPost(e) {
       };
       document.getElementById('swap-search').oninput = renderSwapOptions;
 
+      document.getElementById('btn-open-bug-report').onclick = openBugReportModal;
+      document.getElementById('btn-close-bug-report').onclick = () => {
+        document.getElementById('bug-report-modal').classList.add('hidden');
+      };
+      document.getElementById('bug-report-modal').onclick = (e) => {
+        if (e.target.id === 'bug-report-modal') document.getElementById('bug-report-modal').classList.add('hidden');
+      };
+      document.getElementById('btn-bug-remove-shot').onclick = clearBugScreenshot;
+      document.getElementById('bug-screenshot-input').onchange = async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) { clearBugScreenshot(); return; }
+        try {
+          const { dataUrl, width, height } = await compressBugScreenshot(file);
+          bugScreenshotDataUrl = dataUrl;
+          bugScreenshotName = (file.name || 'screenshot').replace(/\.[^.]+$/, '') + '.jpg';
+          const approxKb = Math.round((dataUrl.length * 0.75) / 1024);
+          document.getElementById('bug-screenshot-preview').src = dataUrl;
+          document.getElementById('bug-screenshot-name').textContent = bugScreenshotName;
+          document.getElementById('bug-screenshot-meta').textContent = `${width}×${height} JPEG · ~${approxKb} KB`;
+          document.getElementById('bug-screenshot-wrap').classList.remove('hidden');
+          document.getElementById('btn-bug-remove-shot').classList.remove('hidden');
+        } catch (err) {
+          clearBugScreenshot();
+          setBugStatus(err.message || 'Could not process screenshot.', 'error');
+        }
+      };
+      document.getElementById('btn-bug-send').onclick = sendBugReport;
+
       document.querySelectorAll('.quick-nudge-btn').forEach(btn => {
         btn.onclick = () => {
           const dir = btn.dataset.nudge;
@@ -4948,6 +5250,13 @@ function doPost(e) {
       document.getElementById('btn-open-info').onclick = () => infoModal.classList.remove('hidden');
       document.getElementById('btn-close-info').onclick = () => infoModal.classList.add('hidden');
       document.getElementById('btn-got-it').onclick = () => infoModal.classList.add('hidden');
+      document.getElementById('btn-iphone-tips-link').onclick = () => {
+        infoModal.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          const tipsEl = document.getElementById('how-iphone-color-tips');
+          if (tipsEl) tipsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      };
 
       window.addEventListener('resize', resizeSamplerCanvas);
       resizeSamplerCanvas();
