@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>StudioMix — Artist Color Mixer (v1.0.20)</title>
+  <title>StudioMix — Artist Color Mixer (v1.0.21)</title>
 
   <!-- PWA / Borderless Home Screen Tags -->
   <meta name="mobile-web-app-capable" content="yes" />
@@ -117,7 +117,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="font-serif-title font-bold text-lg leading-tight tracking-tight">StudioMix</h1>
-            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.20</span>
+            <span class="text-[11px] font-medium text-[#6E5D4F]">v1.0.21</span>
           </div>
           <p id="medium-subtitle" class="text-[11px] text-[#6E5D4F] truncate">Gamblin &amp; Lukas Oil Palette</p>
         </div>
@@ -293,6 +293,14 @@
                     class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] text-[#2D241E] transition">
               Trio
             </button>
+            <button id="btn-session-toggle" type="button" title="Restrict mixing to the wet paints squeezed out on your easel (Off by default)"
+                    class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-[#EFE5D1] border border-[#DFD1B8] text-[#2D241E] transition">
+              Session: <span id="session-state">Off</span>
+            </button>
+            <button id="btn-edit-session" type="button" title="Choose which owned paints are on your easel right now"
+                    class="hidden text-[11px] font-semibold px-2 py-1.5 rounded-lg bg-white hover:bg-[#EFE5D1] border border-[#DFD1B8] text-[#5C4B3E] transition">
+              Edit (<span id="session-count">0</span>)
+            </button>
           </div>
           <div class="flex items-center gap-1.5">
             <div class="flex items-center bg-[#EFE5D1] p-0.5 rounded-lg border border-[#DFD1B8] text-xs font-semibold">
@@ -311,6 +319,12 @@
 
         <!-- Visual Mix Bar -->
         <div id="mix-bar" class="w-full h-3.5 rounded-full overflow-hidden flex border border-black/10 bg-[#E6D9C2]"></div>
+
+        <!-- Swapped Recipe Indicator -->
+        <div id="swapped-recipe-banner" class="hidden items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#EFE5D1]/80 border border-[#DFD1B8] text-[11px] text-[#4A3D32]">
+          <span>Custom swap active &bull; ratios re-optimized for your target</span>
+          <button id="btn-reset-swap" type="button" class="font-bold text-[#7A1C1C] underline shrink-0">Reset</button>
+        </div>
 
         <!-- Recipe Ingredients List -->
         <div id="recipe-list" class="flex flex-col gap-2"></div>
@@ -539,6 +553,47 @@
   </div>
 
   <!-- Save Recipe Modal -->
+  <!-- ==================== SWAP PAINT MODAL ==================== -->
+  <div id="swap-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#FAF5EB] border border-[#DFD1B8] shadow-xl overflow-hidden flex flex-col max-h-[82vh]">
+      <div class="px-4 py-3 border-b border-[#EFE5D1] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-serif-title font-bold text-sm truncate">Swap Paint</h3>
+          <p id="swap-modal-subtitle" class="text-[11px] text-[#6E5D4F] truncate"></p>
+        </div>
+        <button id="btn-close-swap" type="button" class="w-7 h-7 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] font-bold text-xs shrink-0" aria-label="Close swap picker">✕</button>
+      </div>
+      <div class="p-3 border-b border-[#EFE5D1]">
+        <input id="swap-search" type="search" placeholder="Search owned paints by name, brand, or line..."
+               class="w-full text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+      </div>
+      <div id="swap-options-list" class="p-3 overflow-y-auto flex flex-col gap-1.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ACTIVE SESSION PALETTE MODAL ==================== -->
+  <div id="session-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-2xl bg-[#FAF5EB] border border-[#DFD1B8] shadow-xl overflow-hidden flex flex-col max-h-[82vh]">
+      <div class="px-4 py-3 border-b border-[#EFE5D1] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 class="font-serif-title font-bold text-sm">Active Session Palette</h3>
+          <p class="text-[11px] text-[#6E5D4F]">Check the paints squeezed out on your easel right now (leaves Inventory untouched).</p>
+        </div>
+        <button id="btn-close-session" type="button" class="w-7 h-7 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] font-bold text-xs shrink-0" aria-label="Close session picker">✕</button>
+      </div>
+      <div class="p-3 border-b border-[#EFE5D1] flex items-center gap-2">
+        <input id="session-search" type="search" placeholder="Search owned paints..."
+               class="flex-1 text-xs px-3 py-2 rounded-lg bg-white border border-[#DFD1B8]" />
+        <button id="btn-session-clear" type="button" class="text-[11px] font-semibold px-2.5 py-2 rounded-lg bg-[#EFE5D1] hover:bg-[#E5D7BC] border border-[#DFD1B8] shrink-0">Clear</button>
+      </div>
+      <div id="session-checklist" class="p-3 overflow-y-auto flex flex-col gap-1.5"></div>
+      <div class="px-4 py-2.5 border-t border-[#EFE5D1] flex items-center justify-between gap-2 bg-[#F3E9D6]/60">
+        <span id="session-modal-count" class="text-[11px] font-semibold text-[#5C4B3E]">0 selected</span>
+        <button id="btn-session-done" type="button" class="text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-[#2D241E] text-white">Done</button>
+      </div>
+    </div>
+  </div>
+
   <div id="save-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
     <div class="card w-full max-w-sm p-4 flex flex-col gap-3">
       <h3 class="font-serif-title font-bold text-base">Save to Studio Board</h3>
@@ -691,7 +746,7 @@
     <div class="card w-full max-w-md p-4 flex flex-col gap-3 max-h-[86vh] overflow-y-auto">
       <div class="flex items-center justify-between gap-2">
         <div>
-          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.20</span></h3>
+          <h3 class="font-serif-title font-bold text-base">How StudioMix Works <span class="text-xs font-sans font-semibold text-[#6E5D4F]">v1.0.21</span></h3>
           <p class="text-[11px] text-[#6E5D4F]">Quick studio overview · Tap <strong>More info</strong> for real-world tips</p>
         </div>
         <button id="btn-close-info" type="button" class="text-xs font-bold px-2 py-1 rounded bg-[#EFE5D1] shrink-0">✕</button>
@@ -761,6 +816,8 @@
               <p><strong>No Black:</strong> Excludes Ivory/Mars Black so shadows mix from Ultramarine, Burnt Umber, and Burnt Sienna—great for rich, luminous oil shadows that never look muddy.</p>
               <p><strong>Lock Value:</strong> Prioritizes exact lightness over hue. In realistic painting, getting the value dead-on matters more than a tiny hue shift.</p>
               <p><strong>Trio:</strong> Generates matching <strong>Highlight, Midtone &amp; Shadow</strong> mixes for the sampled color in one tap—ideal for blocking in form quickly.</p>
+              <p><strong>Tap-to-Swap (Recipe Rows):</strong> Tap <strong>Swap</strong> on any paint row to replace it with another owned paint. StudioMix immediately re-optimizes the optimal <strong>% / Parts</strong> ratios for your target color. Tap <strong>Reset</strong> anytime to return to the auto-solved mix.</p>
+              <p><strong>Session Palette (Off by default):</strong> Turn <strong>Session: On</strong> to restrict recipes to just the 4–8 wet paints squeezed out on your easel—without unchecking your full Inventory.</p>
               <p><strong>Awake:</strong> Prevents your phone/iPad from auto-locking when your hands have paint on them.</p>
             </div>
           </details>
@@ -1931,6 +1988,20 @@
     let samplePatchSize = parseInt(localStorage.getItem('studiomix_patch_size') || '9', 10) || 9;
     let avoidBlack = localStorage.getItem('studiomix_avoid_black') === 'true';
     let lockValueMode = localStorage.getItem('studiomix_lock_value') === 'true';
+    let sessionPaletteEnabled = localStorage.getItem('studiomix_session_enabled') === 'true';
+    let sessionPaintIdsByMedium = safeJsonParse(localStorage.getItem('studiomix_session_paints'), { oil: [], acrylic: [], watercolor: [], citadel: [] });
+    if (!sessionPaintIdsByMedium || typeof sessionPaintIdsByMedium !== 'object') {
+      sessionPaintIdsByMedium = { oil: [], acrylic: [], watercolor: [], citadel: [] };
+    }
+    ['oil', 'acrylic', 'watercolor', 'citadel'].forEach(m => {
+      if (!Array.isArray(sessionPaintIdsByMedium[m])) sessionPaintIdsByMedium[m] = [];
+    });
+    // Safety guard: never stay enabled if the current medium has 0 session paints selected
+    if (sessionPaletteEnabled && sessionPaintIdsByMedium[currentMedium].length === 0) {
+      sessionPaletteEnabled = false;
+    }
+    let isRecipeSwapped = false;
+    let swapSlotIndex = -1;
     let customPaintsByMedium = safeJsonParse(localStorage.getItem('studiomix_custom_paints'), { oil: [], acrylic: [], watercolor: [], citadel: [] });
     let ownedOverrides = safeJsonParse(localStorage.getItem('studiomix_owned_overrides'), {});
     let calibratedHexOverrides = safeJsonParse(localStorage.getItem('studiomix_hex_overrides'), {});
@@ -2013,6 +2084,8 @@
         localStorage.setItem('studiomix_patch_size', String(samplePatchSize));
         localStorage.setItem('studiomix_avoid_black', String(avoidBlack));
         localStorage.setItem('studiomix_lock_value', String(lockValueMode));
+        localStorage.setItem('studiomix_session_enabled', String(sessionPaletteEnabled));
+        localStorage.setItem('studiomix_session_paints', JSON.stringify(sessionPaintIdsByMedium));
         localStorage.setItem('studiomix_custom_paints', JSON.stringify(customPaintsByMedium));
         localStorage.setItem('studiomix_owned_overrides', JSON.stringify(ownedOverrides));
         localStorage.setItem('studiomix_hex_overrides', JSON.stringify(calibratedHexOverrides));
@@ -2130,7 +2203,7 @@
     // =========================================================================
     // 4. GOOGLE DRIVE AUTO-SYNC (Bidirectional Photos + Timestamp-Aware State)
     // =========================================================================
-    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.20)
+    const APPS_SCRIPT_TEMPLATE = `// StudioMix Google Drive Sync (v1.0.21)
 // Saves Reference Photos in a "Reference Photos" subfolder next to this Google Sheet
 const SECRET_KEY = ''; // Optional: set a passphrase and enter the same one in StudioMix
 
@@ -2237,6 +2310,8 @@ function doPost(e) {
               deletedCustomPaintIds: deletedCustomPaintIds.slice(-200),
               pinsByPhoto,
               activePhotoId,
+              sessionPaletteEnabled,
+              sessionPaintIdsByMedium,
               updatedAt: localStateUpdatedAt || Date.now()
             }
           })
@@ -2353,6 +2428,16 @@ function doPost(e) {
               const k = boardKey(item);
               if (!delBoardSet.has(k) && !localKeys.has(k)) savedBoard.push(item);
             }
+          }
+          if (data.state.sessionPaintIdsByMedium && typeof data.state.sessionPaintIdsByMedium === 'object') {
+            ['oil', 'acrylic', 'watercolor', 'citadel'].forEach(m => {
+              if (Array.isArray(data.state.sessionPaintIdsByMedium[m])) {
+                sessionPaintIdsByMedium[m] = Array.from(new Set(data.state.sessionPaintIdsByMedium[m]));
+              }
+            });
+          }
+          if (typeof data.state.sessionPaletteEnabled === 'boolean' && remoteIsNewer) {
+            sessionPaletteEnabled = data.state.sessionPaletteEnabled && (sessionPaintIdsByMedium[currentMedium] || []).length > 0;
           }
           if (remoteIsNewer) localStateUpdatedAt = remoteTs;
           persistAllState(false);
@@ -2778,9 +2863,22 @@ function doPost(e) {
       };
     }
 
+    function getActiveSessionIds(med = currentMedium) {
+      return Array.isArray(sessionPaintIdsByMedium[med]) ? sessionPaintIdsByMedium[med] : [];
+    }
+
+    function isSessionActiveForCurrentMedium() {
+      return sessionPaletteEnabled && getActiveSessionIds(currentMedium).length > 0;
+    }
+
     function getActivePaintPool() {
       const catalog = getCatalogForMedium();
       let pool = catalog.filter(p => p.owned);
+      if (isSessionActiveForCurrentMedium()) {
+        const sSet = new Set(getActiveSessionIds(currentMedium));
+        const sessionPool = pool.filter(p => sSet.has(p.id));
+        if (sessionPool.length > 0) pool = sessionPool;
+      }
       if (avoidBlack) pool = pool.filter(p => !/black/i.test(p.name));
       if (currentMedium === 'watercolor') {
         pool = [WATER_DILUTION_PAINT, ...pool];
@@ -2789,9 +2887,82 @@ function doPost(e) {
       return { catalog, pool };
     }
 
+    function optimizeWeightsForFixedPaints(target, paints) {
+      const unique = [];
+      const seen = new Set();
+      for (const p of paints) {
+        if (p && !seen.has(p.id)) {
+          seen.add(p.id);
+          unique.push(p);
+        }
+      }
+      if (unique.length === 0) return [];
+      if (unique.length === 1) return [{ paint: unique[0], w: 100 }];
+
+      const targetLab = rgbToOklab(target);
+      const valWeight = lockValueMode ? 2.6 : 1.0;
+
+      if (unique.length === 2) {
+        let bestW = 50;
+        let bestScore = Infinity;
+        for (let w = 1; w <= 99; w++) {
+          const cand = [{ paint: unique[0], w }, { paint: unique[1], w: 100 - w }];
+          const score = oklabDist(targetLab, rgbToOklab(mixPigments(cand)), valWeight);
+          if (score < bestScore) {
+            bestScore = score;
+            bestW = w;
+          }
+        }
+        return [{ paint: unique[0], w: bestW }, { paint: unique[1], w: 100 - bestW }].sort((a, b) => b.w - a.w);
+      }
+
+      // 3-paint simplex grid search (step 5%) + local refinement (step 1%)
+      let bestWs = [34, 33, 33];
+      let bestScore = Infinity;
+      for (let w0 = 0; w0 <= 100; w0 += 5) {
+        for (let w1 = 0; w1 <= 100 - w0; w1 += 5) {
+          const w2 = 100 - w0 - w1;
+          if (w0 === 0 && w1 === 0) continue;
+          const cand = [
+            { paint: unique[0], w: w0 },
+            { paint: unique[1], w: w1 },
+            { paint: unique[2], w: w2 }
+          ].filter(x => x.w > 0);
+          const score = oklabDist(targetLab, rgbToOklab(mixPigments(cand)), valWeight);
+          if (score < bestScore) {
+            bestScore = score;
+            bestWs = [w0, w1, w2];
+          }
+        }
+      }
+      // Fine refinement around bestWs
+      const [b0, b1] = bestWs;
+      for (let w0 = Math.max(0, b0 - 5); w0 <= Math.min(100, b0 + 5); w0++) {
+        for (let w1 = Math.max(0, b1 - 5); w1 <= Math.min(100 - w0, b1 + 5); w1++) {
+          const w2 = 100 - w0 - w1;
+          if (w2 < 0 || w2 > 100) continue;
+          const cand = [
+            { paint: unique[0], w: w0 },
+            { paint: unique[1], w: w1 },
+            { paint: unique[2], w: w2 }
+          ].filter(x => x.w > 0);
+          const score = oklabDist(targetLab, rgbToOklab(mixPigments(cand)), valWeight);
+          if (score < bestScore) {
+            bestScore = score;
+            bestWs = [w0, w1, w2];
+          }
+        }
+      }
+      return unique
+        .map((paint, i) => ({ paint, w: bestWs[i] }))
+        .filter(x => x.w > 0)
+        .sort((a, b) => b.w - a.w);
+    }
+
     function solveRecipe(fastOnly = false) {
       const { catalog, pool } = getActivePaintPool();
       const res = solveColorWithPool(targetRgb, pool, fastOnly);
+      isRecipeSwapped = false;
       currentRecipe = res.mix;
       renderRecipe();
       if (!fastOnly) {
@@ -2870,6 +3041,160 @@ function doPost(e) {
         banner.classList.add('hidden');
         banner.classList.remove('flex');
       }
+    }
+
+
+    // ==================== TAP-TO-SWAP & ACTIVE SESSION PALETTE ====================
+    function syncSessionUi() {
+      const btn = document.getElementById('btn-session-toggle');
+      const stateEl = document.getElementById('session-state');
+      const editBtn = document.getElementById('btn-edit-session');
+      const countEl = document.getElementById('session-count');
+      if (!btn || !stateEl || !editBtn || !countEl) return;
+      const count = getActiveSessionIds(currentMedium).length;
+      const active = sessionPaletteEnabled && count > 0;
+      stateEl.textContent = active ? 'On' : 'Off';
+      btn.classList.toggle('bg-[#2D241E]', active);
+      btn.classList.toggle('text-white', active);
+      countEl.textContent = String(count);
+      editBtn.classList.toggle('hidden', !active);
+    }
+
+    function openSwapModal(idx) {
+      if (!currentRecipe[idx]) return;
+      swapSlotIndex = idx;
+      const currentPaint = currentRecipe[idx].paint;
+      document.getElementById('swap-modal-subtitle').textContent = `Replacing ${currentPaint.name} (${currentPaint.brand})`;
+      document.getElementById('swap-search').value = '';
+      renderSwapOptions();
+      document.getElementById('swap-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('swap-search').focus(), 40);
+    }
+
+    function renderSwapOptions() {
+      const wrap = document.getElementById('swap-options-list');
+      const q = (document.getElementById('swap-search').value || '').trim().toLowerCase();
+      wrap.innerHTML = '';
+      const currentPaint = currentRecipe[swapSlotIndex] ? currentRecipe[swapSlotIndex].paint : null;
+      const catalog = getCatalogForMedium();
+      let owned = catalog.filter(p => p.owned);
+      if (currentMedium === 'watercolor') owned = [WATER_DILUTION_PAINT, ...owned];
+
+      const filtered = owned.filter(p => {
+        if (!q) return true;
+        return `${p.name} ${p.brand} ${p.pigment || ''} ${p.group || ''}`.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        wrap.innerHTML = '<div class="text-xs text-[#6E5D4F] text-center py-6">No matching owned paints found.</div>';
+        return;
+      }
+
+      const makeRow = (p) => {
+        const isCurrent = currentPaint && p.id === currentPaint.id;
+        const inOtherSlot = currentRecipe.some((r, i) => i !== swapSlotIndex && r.paint.id === p.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full flex items-center justify-between gap-2 p-2 rounded-xl text-left border transition ${isCurrent ? 'bg-amber-50 border-amber-400' : 'bg-white hover:bg-[#EFE5D1]/70 border-[#DFD1B8]'}`;
+        btn.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 h-6 rounded-md border border-black/15 shrink-0" style="background:${p.hex}"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[10px] text-[#6E5D4F] truncate">${escapeHtml(p.brand)} &middot; ${escapeHtml(p.pigment || '')}</div>
+            </div>
+          </div>
+          <span class="text-[10px] font-semibold shrink-0 ${isCurrent ? 'text-amber-800' : 'text-[#6E5D4F]'}">${isCurrent ? 'Current' : (inOtherSlot ? 'Merge' : 'Use')}</span>
+        `;
+        btn.onclick = () => {
+          if (isCurrent) {
+            document.getElementById('swap-modal').classList.add('hidden');
+            return;
+          }
+          const nextPaints = currentRecipe.map((r, i) => (i === swapSlotIndex ? p : r.paint));
+          currentRecipe = optimizeWeightsForFixedPaints(targetRgb, nextPaints);
+          isRecipeSwapped = true;
+          document.getElementById('swap-modal').classList.add('hidden');
+          renderRecipe();
+          showToast(`Swapped to ${p.name}`);
+        };
+        return btn;
+      };
+
+      if (isSessionActiveForCurrentMedium()) {
+        const sSet = new Set(getActiveSessionIds(currentMedium));
+        const inSession = filtered.filter(p => sSet.has(p.id) || p.isWater);
+        const others = filtered.filter(p => !sSet.has(p.id) && !p.isWater);
+        if (inSession.length > 0) {
+          const h = document.createElement('div');
+          h.className = 'text-[10px] font-bold uppercase tracking-wider text-[#6E5D4F] px-1 pt-0.5';
+          h.textContent = 'On Easel (Session)';
+          wrap.appendChild(h);
+          inSession.forEach(p => wrap.appendChild(makeRow(p)));
+        }
+        if (others.length > 0) {
+          const h = document.createElement('div');
+          h.className = 'text-[10px] font-bold uppercase tracking-wider text-[#6E5D4F] px-1 pt-2';
+          h.textContent = 'Other Owned Paints';
+          wrap.appendChild(h);
+          others.forEach(p => wrap.appendChild(makeRow(p)));
+        }
+      } else {
+        filtered.forEach(p => wrap.appendChild(makeRow(p)));
+      }
+    }
+
+    function openSessionModal() {
+      document.getElementById('session-search').value = '';
+      renderSessionChecklist();
+      document.getElementById('session-modal').classList.remove('hidden');
+    }
+
+    function renderSessionChecklist() {
+      const wrap = document.getElementById('session-checklist');
+      const q = (document.getElementById('session-search').value || '').trim().toLowerCase();
+      wrap.innerHTML = '';
+      const owned = getCatalogForMedium().filter(p => p.owned);
+      const selected = new Set(getActiveSessionIds(currentMedium));
+
+      document.getElementById('session-modal-count').textContent = `${selected.size} selected`;
+      const filtered = owned.filter(p => {
+        if (!q) return true;
+        return `${p.name} ${p.brand} ${p.pigment || ''} ${p.group || ''}`.toLowerCase().includes(q);
+      });
+
+      if (filtered.length === 0) {
+        wrap.innerHTML = '<div class="text-xs text-[#6E5D4F] text-center py-6">No matching owned paints found. Check off owned paints in the Paints tab first.</div>';
+        return;
+      }
+
+      filtered.forEach(p => {
+        const checked = selected.has(p.id);
+        const label = document.createElement('label');
+        label.className = `flex items-center justify-between gap-2 p-2 rounded-xl border cursor-pointer transition ${checked ? 'bg-amber-50/70 border-amber-400' : 'bg-white hover:bg-[#EFE5D1]/60 border-[#DFD1B8]'}`;
+        label.innerHTML = `
+          <div class="flex items-center gap-2.5 min-w-0">
+            <input type="checkbox" class="accent-[#2D241E] w-4 h-4 shrink-0" ${checked ? 'checked' : ''} />
+            <span class="w-5 h-5 rounded-md border border-black/15 shrink-0" style="background:${p.hex}"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[10px] text-[#6E5D4F] truncate">${escapeHtml(p.brand)} &middot; ${escapeHtml(p.pigment || '')}</div>
+            </div>
+          </div>
+        `;
+        label.querySelector('input').onchange = (e) => {
+          const cur = new Set(getActiveSessionIds(currentMedium));
+          if (e.target.checked) cur.add(p.id);
+          else cur.delete(p.id);
+          sessionPaintIdsByMedium[currentMedium] = Array.from(cur);
+          document.getElementById('session-modal-count').textContent = `${cur.size} selected`;
+          label.classList.toggle('bg-amber-50/70', e.target.checked);
+          label.classList.toggle('border-amber-400', e.target.checked);
+          label.classList.toggle('bg-white', !e.target.checked);
+          label.classList.toggle('border-[#DFD1B8]', !e.target.checked);
+        };
+        wrap.appendChild(label);
+      });
     }
 
     function renderValueTrio() {
@@ -2970,6 +3295,11 @@ function doPost(e) {
 
       const bar = document.getElementById('mix-bar');
       bar.innerHTML = '';
+      const swappedBanner = document.getElementById('swapped-recipe-banner');
+      if (swappedBanner) {
+        swappedBanner.classList.toggle('hidden', !isRecipeSwapped);
+        swappedBanner.classList.toggle('flex', isRecipeSwapped);
+      }
       const list = document.getElementById('recipe-list');
       list.innerHTML = '';
       const partWord = currentMedium === 'citadel' ? 'drop' : 'part';
@@ -3006,12 +3336,14 @@ function doPost(e) {
               <div class="text-[10px] text-[#6E5D4F] truncate">${escapeHtml(item.paint.brand)} · <span title="Opacity">${opSym}</span> ${escapeHtml(item.paint.pigment || '')}</div>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" class="swap-paint-btn text-[10px] font-semibold px-1.5 py-1 rounded-md bg-[#FAF5EB] hover:bg-[#EFE5D1] border border-[#DFD1B8] text-[#5C4B3E] transition" title="Swap this paint for another owned paint">Swap</button>
             <button type="button" class="nudge-minus w-6 h-6 rounded-md bg-[#EFE5D1] hover:bg-[#E5D7BC] font-bold text-xs">−</button>
-            <span class="text-xs font-mono font-bold min-w-[3.4rem] text-center">${unitLabel}</span>
+            <span class="text-xs font-mono font-bold min-w-[3.1rem] text-center">${unitLabel}</span>
             <button type="button" class="nudge-plus w-6 h-6 rounded-md bg-[#EFE5D1] hover:bg-[#E5D7BC] font-bold text-xs">+</button>
           </div>
         `;
+        row.querySelector('.swap-paint-btn').onclick = () => openSwapModal(idx);
         row.querySelector('.nudge-minus').onclick = () => {
           const step = currentRecipe[idx].w <= 5 ? 1 : 5;
           currentRecipe[idx].w = Math.max(0, currentRecipe[idx].w - step);
@@ -3907,6 +4239,10 @@ function doPost(e) {
         activeBrandFilter = 'ALL';
         activeLineFilter = 'ALL';
         chartFocusPaintId = 'ALL';
+        if (sessionPaletteEnabled && getActiveSessionIds(currentMedium).length === 0) {
+          sessionPaletteEnabled = false;
+        }
+        syncSessionUi();
         syncUnitButtons();
         persistAllState();
         renderPaintsTab();
@@ -4053,6 +4389,67 @@ function doPost(e) {
         solveRecipe(false);
         showToast(lockValueMode ? 'Lock Value On (prioritizing exact lightness)' : 'Lock Value Off');
       };
+
+      syncSessionUi();
+      document.getElementById('btn-session-toggle').onclick = () => {
+        if (!sessionPaletteEnabled) {
+          if (getActiveSessionIds(currentMedium).length === 0) {
+            openSessionModal();
+            showToast('Pick at least 1 paint for your easel session');
+            return;
+          }
+          sessionPaletteEnabled = true;
+          syncSessionUi();
+          persistAllState();
+          solveRecipe(false);
+          showToast(`Session On (${getActiveSessionIds(currentMedium).length} paints on easel)`);
+        } else {
+          sessionPaletteEnabled = false;
+          syncSessionUi();
+          persistAllState();
+          solveRecipe(false);
+          showToast('Session Off (using full owned palette)');
+        }
+      };
+      document.getElementById('btn-edit-session').onclick = openSessionModal;
+      document.getElementById('btn-close-session').onclick = () => {
+        if (sessionPaletteEnabled && getActiveSessionIds(currentMedium).length === 0) {
+          sessionPaletteEnabled = false;
+        }
+        document.getElementById('session-modal').classList.add('hidden');
+        syncSessionUi();
+        persistAllState();
+        solveRecipe(false);
+      };
+      document.getElementById('btn-session-done').onclick = () => {
+        const count = getActiveSessionIds(currentMedium).length;
+        if (count > 0) {
+          sessionPaletteEnabled = true;
+          showToast(`Session On (${count} paint${count === 1 ? '' : 's'} on easel)`);
+        } else {
+          sessionPaletteEnabled = false;
+          showToast('Session Off (no paints selected)');
+        }
+        document.getElementById('session-modal').classList.add('hidden');
+        syncSessionUi();
+        persistAllState();
+        solveRecipe(false);
+      };
+      document.getElementById('btn-session-clear').onclick = () => {
+        sessionPaintIdsByMedium[currentMedium] = [];
+        renderSessionChecklist();
+      };
+      document.getElementById('session-search').oninput = renderSessionChecklist;
+
+      document.getElementById('btn-reset-swap').onclick = () => {
+        isRecipeSwapped = false;
+        solveRecipe(false);
+        showToast('Reset to optimal auto-solved mix');
+      };
+      document.getElementById('btn-close-swap').onclick = () => {
+        document.getElementById('swap-modal').classList.add('hidden');
+      };
+      document.getElementById('swap-search').oninput = renderSwapOptions;
 
       document.querySelectorAll('.quick-nudge-btn').forEach(btn => {
         btn.onclick = () => {
